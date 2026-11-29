@@ -481,17 +481,17 @@ window.buildPreciseSvgRadar = function(r) {
 
     return `
         <div class="flex flex-col items-center justify-center">
-            <svg viewBox="0 0 220 124" class="w-44 h-24 overflow-visible">
+            <svg viewBox="0 0 220 120" class="w-[186px] h-[100px] mx-auto overflow-visible">
                 <polygon points="${bgOuterPoints}" fill="none" stroke="#EAE4DC" stroke-width="1.2"/>
                 <polygon points="${bgInnerPoints}" fill="none" stroke="#EAE4DC" stroke-width="1" stroke-dasharray="2,2"/>
                 ${angles.map(a => `<line x1="${cx}" y1="${cy}" x2="${Math.round((cx + maxR * Math.cos(a)) * 10) / 10}" y2="${Math.round((cy + maxR * Math.sin(a)) * 10) / 10}" stroke="#EAE4DC" stroke-width="1"/>`).join('')}
                 <polygon points="${polyPoints}" fill="rgba(216,105,121,0.28)" stroke="#D86979" stroke-width="2"/>
                 ${points.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6" fill="#D86979"/>`).join('')}
-                <text x="110" y="15" font-size="8.5" font-weight="bold" fill="#D86979" text-anchor="middle">❤️健康 ${health}%</text>
-                <text x="150" y="51" font-size="8" font-weight="bold" fill="#D99B4E" text-anchor="start">🪙財富 ${wealth}%</text>
-                <text x="136" y="113" font-size="8" font-weight="bold" fill="#8C76A6" text-anchor="start">🌸感情 ${love}%</text>
-                <text x="84" y="113" font-size="8" font-weight="bold" fill="#2E7D32" text-anchor="end">🏡家庭 ${family}%</text>
-                <text x="70" y="51" font-size="8" font-weight="bold" fill="#3D3531" text-anchor="end">💼事業 ${work}%</text>
+                <text x="110" y="14" font-size="8.5" font-weight="bold" fill="#D86979" text-anchor="middle">❤️健康 ${health}%</text>
+                <text x="150" y="50" font-size="8" font-weight="bold" fill="#D99B4E" text-anchor="start">🪙財富 ${wealth}%</text>
+                <text x="136" y="111" font-size="8" font-weight="bold" fill="#8C76A6" text-anchor="start">🌸感情 ${love}%</text>
+                <text x="84" y="111" font-size="8" font-weight="bold" fill="#2E7D32" text-anchor="end">🏡家庭 ${family}%</text>
+                <text x="70" y="50" font-size="8" font-weight="bold" fill="#3D3531" text-anchor="end">💼事業 ${work}%</text>
             </svg>
         </div>
     `;
@@ -931,9 +931,9 @@ window.filterClientByTag = function(tag) {
         group.querySelectorAll('button[data-tag]').forEach(btn => {
             const isMatch = btn.getAttribute('data-tag') === window.currentTagFilter;
             if (isMatch) {
-                btn.className = 'px-4 py-2 bg-gradient-to-r from-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-2xl shadow-sm cursor-pointer';
+                btn.className = 'px-3 py-1.5 bg-gradient-to-r from-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer';
             } else {
-                btn.className = 'px-4 py-2 bg-[#F5F2ED] hover:bg-[#EFEAE1] text-[#6B615B] font-bold text-xs rounded-2xl transition-all cursor-pointer';
+                btn.className = 'px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer';
             }
         });
     }
@@ -1019,9 +1019,9 @@ window.switchTab = function(tabId) {
         const btn = document.getElementById(btnId);
         if (!btn) return;
         if (btnId === `tab-${targetId}`) {
-            btn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-[#D86979] via-[#C97A75] to-[#8C76A6] text-white shadow-md transition-all font-bold text-xs cursor-pointer';
+            btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-[#D86979] via-[#C97A75] to-[#8C76A6] text-white shadow-md transition-all font-bold text-xs cursor-pointer';
         } else {
-            btn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer';
+            btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer';
         }
     });
 
@@ -1057,14 +1057,14 @@ window.switchSystemMode = function(mode) {
     if (mode === 'platform') {
         if (menuSaas) { menuSaas.classList.add('hidden'); menuSaas.style.display = 'none'; }
         if (menuPlatform) { menuPlatform.classList.remove('hidden'); menuPlatform.style.display = 'block'; }
-        if (btnSaas) btnSaas.className = 'py-2 px-3 rounded-xl font-extrabold text-xs transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
-        if (btnPlatform) btnPlatform.className = 'py-2 px-3 rounded-xl font-extrabold text-xs transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer';
+        if (btnSaas) btnSaas.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
+        if (btnPlatform) btnPlatform.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer';
         window.switchTab('matching');
     } else {
         if (menuPlatform) { menuPlatform.classList.add('hidden'); menuPlatform.style.display = 'none'; }
         if (menuSaas) { menuSaas.classList.remove('hidden'); menuSaas.style.display = 'block'; }
-        if (btnPlatform) btnPlatform.className = 'py-2 px-3 rounded-xl font-extrabold text-xs transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
-        if (btnSaas) btnSaas.className = 'py-2 px-3 rounded-xl font-extrabold text-xs transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer';
+        if (btnPlatform) btnPlatform.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
+        if (btnSaas) btnSaas.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer';
         window.switchTab('crm');
     }
 };
@@ -1102,7 +1102,7 @@ window.renderClientTable = function() {
     if (list.length === 0) {
         body.innerHTML = `
             <tr>
-                <td colspan="6" class="py-10 text-center space-y-3">
+                <td colspan="5" class="py-10 text-center space-y-3">
                     <p class="text-sm font-bold text-[#8C827A]">🔍 找不到符合條件的個案資料</p>
                     <button onclick="document.getElementById('crmSearchInput').value=''; filterClientByTag('ALL');" class="px-4 py-1.5 bg-[#FAF8F5] border border-[#F0EBE1] hover:bg-[#F0EBE1] text-[#3D3531] text-xs font-bold rounded-xl cursor-pointer">
                         🔄 清除搜尋與標籤篩選
@@ -1118,49 +1118,49 @@ window.renderClientTable = function() {
     list.forEach(c => {
         const isMyTenant = (currTenant === 'HQ' || c.tenantId === currTenant);
 
-        let tenantBadge = `<span class="px-1.5 py-0.5 bg-[#8C827A] text-white rounded text-[10px] font-black">${escapeHtml(c.tenantName || c.tenantId)}</span>`;
-        if (c.tenantId === 'B1') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#8C76A6] text-white rounded text-[10px] font-black">B1 源點</span>';
-        else if (c.tenantId === 'B2') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#D99B4E] text-white rounded text-[10px] font-black">B2 暖光苑</span>';
-        else if (c.tenantId === 'B3') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#2E7D32] text-white rounded text-[10px] font-black">B3 綠野</span>';
+        let tenantBadge = `<span class="px-1.5 py-0.5 bg-[#8C827A] text-white rounded text-[10px] font-black whitespace-nowrap">${escapeHtml(c.tenantName || c.tenantId)}</span>`;
+        if (c.tenantId === 'B1') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#8C76A6] text-white rounded text-[10px] font-black whitespace-nowrap">B1 源點</span>';
+        else if (c.tenantId === 'B2') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#D99B4E] text-white rounded text-[10px] font-black whitespace-nowrap">B2 暖光苑</span>';
+        else if (c.tenantId === 'B3') tenantBadge = '<span class="px-1.5 py-0.5 bg-[#2E7D32] text-white rounded text-[10px] font-black whitespace-nowrap">B3 綠野</span>';
 
         const rowBgClass = isMyTenant ? 'bg-white hover:bg-[#FAF8F5]' : 'bg-[#FAF8F5]/65 hover:bg-[#FAF8F5] opacity-90';
 
         const tagsHtml = (c.tags || []).map(t => {
-            let bgClass = 'bg-[#FAF8F5] text-[#8C76A6] border-[#F0EBE1]';
+            let bgClass = 'bg-[#FAF8F5] text-[#8C76A6] border-[#EAE4DC]';
             if (t.includes('紅') || t.includes('失眠') || t.includes('焦慮') || t.includes('退化')) bgClass = 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]';
             else if (t.includes('生活') || t.includes('習慣') || t.includes('成效佳')) bgClass = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]';
             const cleanTag = t.replace('#', '');
-            return `<span onclick="event.stopPropagation(); filterClientByTag('${escapeHtml(cleanTag)}')" class="px-2 py-0.5 border rounded-lg text-[10px] font-bold cursor-pointer hover:opacity-80 transition-all ${bgClass}">${escapeHtml(t)}</span>`;
-        }).join(' ');
+            return `<span onclick="event.stopPropagation(); filterClientByTag('${escapeHtml(cleanTag)}')" class="crm-tag-pill whitespace-nowrap inline-flex items-center px-2.5 py-1 border rounded-lg text-[11px] font-bold cursor-pointer hover:opacity-80 transition-all ${bgClass}">${escapeHtml(t)}</span>`;
+        }).join('');
 
         const svgRadar = window.buildPreciseSvgRadar(c.radar);
-        const simpleMeta = `${escapeHtml(c.gender)} | ${escapeHtml(c.ageGroup)} | ${escapeHtml(c.region)}`;
+        const simpleMeta = `${escapeHtml(c.gender)} · ${escapeHtml(c.ageGroup)} · ${escapeHtml(c.region)}`;
 
         body.innerHTML += `
             <tr class="${rowBgClass} transition-all cursor-pointer border-b border-[#F0EBE1]" onclick="openClientDetailModal('${escapeHtml(c.id)}')">
-                <td class="py-3 px-4 font-black text-[#3D3531] text-sm">
+                <td class="py-3 px-4">
                     <div class="flex items-center space-x-1.5 whitespace-nowrap">
-                        <span>${escapeHtml(c.id)}</span>
+                        <span class="font-black text-[#3D3531] text-sm">${escapeHtml(c.id)}</span>
                         ${tenantBadge}
                     </div>
-                </td>
-                <td class="py-3 px-4 font-extrabold text-xs text-[#3D3531] whitespace-nowrap">
-                    ${simpleMeta}
+                    <div class="text-[11px] text-[#7C726A] font-semibold mt-1 whitespace-nowrap">
+                        ${simpleMeta}
+                    </div>
                 </td>
                 <td class="py-3 px-4 font-bold text-xs">
-                    <div class="space-y-1 min-w-[130px]">
-                        <span class="px-2 py-0.5 ${getLightBadgeClass(c.bodyLight)} rounded block text-center">${escapeHtml(c.bodyLight)}</span>
-                        <span class="px-2 py-0.5 ${getLightBadgeClass(c.mindLight)} rounded block text-center">${escapeHtml(c.mindLight)}</span>
+                    <div class="space-y-1.5 min-w-[140px]">
+                        <span class="px-2.5 py-0.5 ${getLightBadgeClass(c.bodyLight)} rounded-md block text-center whitespace-nowrap">${escapeHtml(c.bodyLight)}</span>
+                        <span class="px-2.5 py-0.5 ${getLightBadgeClass(c.mindLight)} rounded-md block text-center whitespace-nowrap">${escapeHtml(c.mindLight)}</span>
                     </div>
                 </td>
                 <td class="py-3 px-4 text-center">
                     ${svgRadar}
                 </td>
                 <td class="py-3 px-4">
-                    <div class="flex flex-wrap gap-1">${tagsHtml}</div>
+                    <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
                 </td>
                 <td class="py-3 px-4 text-right whitespace-nowrap" onclick="event.stopPropagation()">
-                    <button onclick="openClientDetailModal('${escapeHtml(c.id)}')" class="px-3.5 py-2 bg-gradient-to-r from-[#8C827A] to-[#8C76A6] text-white font-bold rounded-xl text-xs shadow-xs hover:opacity-90 transition-all cursor-pointer">
+                    <button onclick="openClientDetailModal('${escapeHtml(c.id)}')" class="px-3 py-2 bg-gradient-to-r from-[#8C827A] to-[#8C76A6] text-white font-bold rounded-xl text-xs shadow-xs hover:opacity-90 transition-all cursor-pointer whitespace-nowrap">
                         📋 詳情與歷程
                     </button>
                 </td>

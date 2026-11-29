@@ -16,7 +16,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261129">
+    <link rel="stylesheet" href="crm-style.css?v=20261129b">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -31,7 +31,7 @@
     <!-- 頂部 Header (含總管理者/據點下拉切換) -->
     <header class="bg-white/95 backdrop-blur-xs border-b border-[#F0EBE1] sticky top-0 z-40 shadow-xs">
         <div
-            class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+            class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <!-- LOGO 與系統標題 -->
             <div class="flex items-center space-x-3 min-w-0">
                 <div
@@ -88,29 +88,28 @@
     </header>
 
     <!-- 中間 2 欄 Flexbox 主要佈局 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+    <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-6">
 
-        <!-- 左側側邊欄 320px (Aside Sidebar) -->
-        <aside class="w-full lg:w-80 shrink-0 space-y-6">
-            <div class="bg-white p-5 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-5">
+        <!-- 左側側邊欄 288px (Sticky Aside Sidebar) -->
+        <aside class="w-full lg:w-[288px] shrink-0 lg:sticky lg:top-[82px] lg:self-start aside-sticky space-y-5">
+            <div class="bg-white p-4 rounded-3xl border border-[#EAE4DC] shadow-sm space-y-4">
                 <!-- 角色登入狀態卡 -->
                 <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
                     <span class="text-[11px] font-extrabold text-[#8C827A] block">當前登入據點與角色：</span>
                     <div class="flex items-center space-x-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                        <span id="sidebarTenantLabel" class="text-xs font-extrabold text-[#3D3531]">HQ 生態圈總控大腦
-                            (總管理者)</span>
+                        <span id="sidebarTenantLabel" class="text-xs font-extrabold text-[#3D3531]">HQ 生態圈總控大腦 (總管理者)</span>
                     </div>
                 </div>
 
                 <!-- 模式切換按鈕 -->
                 <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-[#FAF8F5] rounded-2xl border border-[#F0EBE1]">
                     <button id="modeBtnSaas" onclick="switchSystemMode('saas')"
-                        class="py-2 px-3 rounded-xl font-extrabold text-xs transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer">
+                        class="py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer">
                         🏪 SaaS 租戶端
                     </button>
                     <button id="modeBtnPlatform" onclick="switchSystemMode('platform')"
-                        class="py-2 px-3 rounded-xl font-extrabold text-xs transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer">
+                        class="py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer">
                         🌐 平台管理端
                     </button>
                 </div>
@@ -122,38 +121,37 @@
                         租戶端選單</span>
 
                     <button id="tab-crm" onclick="switchTab('crm')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-[#D86979] via-[#C97A75] to-[#8C76A6] text-white shadow-md transition-all font-bold text-xs cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>📋</span><span>個案數據管理中心</span></div>
-                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full shrink-0">CRM</span>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-[#D86979] via-[#C97A75] to-[#8C76A6] text-white shadow-md transition-all font-bold text-xs cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>📋</span><span>個案數據管理中心</span></div>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">CRM</span>
                     </button>
 
                     <button id="tab-nlp" onclick="switchTab('nlp')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🧠</span><span>個案 AI 追蹤與多模態診斷</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🧠</span><span>個案 AI 多模態診斷</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0">AI
-                            追蹤</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0 whitespace-nowrap">AI 追蹤</span>
                     </button>
 
                     <button id="tab-survey" onclick="switchTab('survey')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>📋</span><span>雙軌問卷評估 (BSRS-5/EAP)</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>📋</span><span>雙軌問卷評估量表</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D86979] shrink-0">評估</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D86979] shrink-0 whitespace-nowrap">評估</span>
                     </button>
 
                     <button id="tab-analytics" onclick="switchTab('analytics')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>📊</span><span>BI 身心大盤與試算表同步</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>📊</span><span>BI 身心大盤分析</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#2E7D32] shrink-0">BI</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#2E7D32] shrink-0 whitespace-nowrap">BI</span>
                     </button>
 
                     <button id="tab-directory" onclick="switchTab('directory')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🏪</span><span>生態圈據點與健管師名冊</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🏪</span><span>生態圈據點名冊</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D99B4E] shrink-0">生態圈</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D99B4E] shrink-0 whitespace-nowrap">生態圈</span>
                     </button>
                 </div>
 
@@ -163,38 +161,38 @@
                         class="text-[10px] font-extrabold text-[#8C827A] uppercase tracking-wider px-3 block mb-1">平台總控端選單</span>
 
                     <button id="tab-matching" onclick="switchTab('matching')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🤝</span><span>跨 B 端轉介媒合管理</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🤝</span><span>跨 B 端轉介媒合管理</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0">媒合</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0 whitespace-nowrap">媒合</span>
                     </button>
 
                     <button id="tab-incentive" onclick="switchTab('incentive')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>💰</span><span>轉介激勵與利益分成</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>💰</span><span>轉介激勵與利益分成</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D99B4E] shrink-0">分潤</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D99B4E] shrink-0 whitespace-nowrap">分潤</span>
                     </button>
 
                     <button id="tab-powerteam" onclick="switchTab('powerteam')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🏢</span><span>跨業聯防 PowerTeam</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🏢</span><span>跨業聯防 PowerTeam</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#2E7D32] shrink-0">聯防</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#2E7D32] shrink-0 whitespace-nowrap">聯防</span>
                     </button>
 
                     <button id="tab-tenants" onclick="switchTab('tenants')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🏘️</span><span>SaaS 租戶夥伴管理</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🏘️</span><span>SaaS 租戶夥伴管理</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D86979] shrink-0">租戶</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D86979] shrink-0 whitespace-nowrap">租戶</span>
                     </button>
 
                     <button id="tab-mesh" onclick="switchTab('mesh')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-3"><span>🌐</span><span>網狀廣播與事件</span></div>
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🌐</span><span>網狀廣播與事件</span></div>
                         <span
-                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0">廣播</span>
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0 whitespace-nowrap">廣播</span>
                     </button>
                 </div>
             </div>
@@ -204,98 +202,137 @@
         <div id="mainRightContainer" class="flex-1 min-w-0 w-full space-y-6">
 
             <!-- 1. 個案數據管理中心 (view-crm) -->
-            <div id="view-crm" class="w-full min-w-0 flex flex-col space-y-6">
-                <!-- 本地沙盒獨立運作提示列與持久化按鈕 -->
+            <div id="view-crm" class="w-full min-w-0 flex flex-col space-y-5">
+                <!-- 本地沙盒獨立運作精簡狀態列 -->
                 <div
-                    class="bg-white p-5 rounded-3xl border border-[#F0EBE1] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full crm-card-safe">
-                    <div class="flex items-center space-x-3 min-w-0">
-                        <div
-                            class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-[#3D3531] flex flex-wrap items-center gap-2">
-                                <span>⚡ 本地獨立運作模式 (Local Sandbox)</span>
-                                <span
-                                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">離線持久化已啟用</span>
-                            </p>
-                            <p class="text-[11px] text-[#8C827A] mt-0.5">所有個案建檔、問卷量表、跨店轉介與 20% 分潤清算均於本機即時運算與儲存</p>
-                        </div>
+                    class="bg-white px-4 py-3 rounded-2xl border border-[#EAE4DC] shadow-2xs flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 w-full crm-card-safe">
+                    <div class="flex items-center space-x-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                        <p class="text-xs font-bold text-[#3D3531] flex flex-wrap items-center gap-2 min-w-0">
+                            <span>⚡ 本地獨立運作模式 (Local Sandbox)</span>
+                            <span
+                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] shrink-0">離線持久化已啟用</span>
+                            <span class="text-[11px] text-[#8C827A] font-medium hidden sm:inline">• 所有建檔與分潤即時運算與儲存</span>
+                        </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0 mobile-wrap-actions">
                         <button onclick="syncWithGoogleSheet()"
-                            class="px-3.5 py-2 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all shrink-0 cursor-pointer">
-                            💾 本地即時備份與持久化
+                            class="px-3 py-1.5 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all shrink-0 cursor-pointer">
+                            💾 本地即時備份
                         </button>
                         <button onclick="exportBackupJson()"
-                            class="px-3 py-2 bg-[#FAF8F5] border border-[#F0EBE1] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
+                            class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
                             📤 匯出備份 JSON
                         </button>
                         <button onclick="resetDemoData()"
-                            class="px-3 py-2 bg-white border border-[#F0EBE1] hover:bg-[#FFEBEE] hover:text-[#C62828] text-[#8C827A] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FFEBEE] hover:text-[#C62828] text-[#8C827A] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
                             🔄 重置示範資料
                         </button>
                     </div>
                 </div>
 
-                <!-- 4 大 KPI 參考面板 -->
+                <!-- 4 大白色立體 KPI 面板 -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
+                    <div class="kpi-card p-4 rounded-2xl space-y-1">
                         <span class="text-xs font-bold text-[#8C827A] block">列管個案總數</span>
-                        <span id="kpiTotalClients" class="text-2xl font-black text-[#3D3531]">10 位</span>
-                        <span class="text-[10px] text-[#2E7D32] block">🟢 100% 定期追蹤中</span>
+                        <span id="kpiTotalClients" class="text-2xl font-black text-[#3D3531] block">10 位</span>
+                        <span class="text-[10px] font-bold text-[#2E7D32] block">🟢 100% 定期追蹤中</span>
                     </div>
-                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
+                    <div class="kpi-card p-4 rounded-2xl space-y-1">
                         <span class="text-xs font-bold text-[#8C827A] block">本月健康和諧/關注穩定率</span>
-                        <span id="kpiImproveRate" class="text-2xl font-black text-[#2E7D32]">80.0%</span>
-                        <span class="text-[10px] text-[#2E7D32] block">依即時燈號動態計算</span>
+                        <span id="kpiImproveRate" class="text-2xl font-black text-[#2E7D32] block">80.0%</span>
+                        <span class="text-[10px] font-bold text-[#2E7D32] block">依即時燈號動態計算</span>
                     </div>
-                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
+                    <div class="kpi-card p-4 rounded-2xl space-y-1">
                         <span class="text-xs font-bold text-[#8C827A] block">AI 提取風險標籤</span>
-                        <span id="kpiRiskTags" class="text-2xl font-black text-[#D86979]">14 個</span>
-                        <span class="text-[10px] text-[#8C827A] block">主要為睡眠/焦慮/久坐</span>
+                        <span id="kpiRiskTags" class="text-2xl font-black text-[#D86979] block">14 個</span>
+                        <span class="text-[10px] font-bold text-[#8C827A] block">主要為睡眠/焦慮/久坐</span>
                     </div>
-                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
+                    <div class="kpi-card p-4 rounded-2xl space-y-1">
                         <span class="text-xs font-bold text-[#8C827A] block">五核心平均平衡度</span>
-                        <span id="kpiAvgTracking" class="text-2xl font-black text-[#8C76A6]">70.4%</span>
-                        <span class="text-[10px] text-[#2E7D32] block">包含語音/LINE/問卷</span>
+                        <span id="kpiAvgTracking" class="text-2xl font-black text-[#8C76A6] block">70.4%</span>
+                        <span class="text-[10px] font-bold text-[#2E7D32] block">包含語音/LINE/問卷</span>
                     </div>
                 </div>
 
-                <!-- 個案標籤快捷篩選 Card -->
-                <div
-                    class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full crm-card-safe">
-                    <div class="flex items-center space-x-4 min-w-0">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center shadow-md shrink-0">
-                            <span class="text-2xl">✦</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-lg font-extrabold text-[#3D3531]">個案標籤快捷篩選</h3>
-                                <span id="activeTagLabel"
-                                    class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#F0EBE1] text-[#8C76A6]">顯示:
-                                    全部個案</span>
+                <!-- 個案動態數據表格卡片 (含整合式快捷篩選工具列) -->
+                <div class="bg-white p-5 sm:p-6 rounded-3xl border border-[#EAE4DC] shadow-sm space-y-4 w-full crm-card-safe">
+                    <!-- 上排：標題 / 搜尋 / 排序 / 新增個案 -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full">
+                        <div class="flex items-center space-x-2.5 shrink-0">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center shadow-xs shrink-0 text-base">
+                                <span>✦</span>
                             </div>
-                            <p class="text-xs text-[#8C827A] mt-0.5 font-medium">
-                                點擊下方高頻標籤，快速篩選出有相同健康狀態或習慣的個案（再點「全部個案」可清除篩選）</p>
+                            <div>
+                                <h3 class="text-base font-extrabold text-[#3D3531]">列管個案健康數據總表</h3>
+                                <p class="text-[11px] text-[#8C827A] font-medium">點擊任一個案列或健康標籤可快速檢視與過濾</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl justify-end">
+                            <div class="relative flex-1 min-w-0">
+                                <span
+                                    class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#8C827A]">🔍</span>
+                                <input id="crmSearchInput" type="text" oninput="handleSearchSort()"
+                                    placeholder="搜尋個案 ID、區域、性別或標籤..."
+                                    class="w-full pl-9 pr-4 py-2 bg-[#FAF8F5] border border-[#EAE4DC] focus:border-[#D86979]/50 rounded-xl text-xs font-semibold text-[#3D3531] focus:outline-none">
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <select id="crmSortSelect" onchange="handleSearchSort()"
+                                    class="px-3 py-2 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl text-xs font-bold text-[#3D3531] focus:outline-none cursor-pointer">
+                                    <option value="default">預設排序 (ID)</option>
+                                    <option value="risk">高風險優先 (🔴 ➔ 🟢)</option>
+                                    <option value="health_asc">健康動力由低到高</option>
+                                </select>
+                                <button onclick="openAddClientModal()"
+                                    class="px-3.5 py-2 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap cursor-pointer">
+                                    <span>➕ 新增個案</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    <div id="tagFilterGroup" class="flex flex-wrap gap-2 items-center">
-                        <button data-tag="ALL" onclick="filterClientByTag('ALL')"
-                            class="px-4 py-2 bg-gradient-to-r from-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-2xl shadow-sm cursor-pointer">全部個案</button>
-                        <button data-tag="失眠困擾" onclick="filterClientByTag('失眠困擾')"
-                            class="px-4 py-2 bg-[#F5F2ED] hover:bg-[#EFEAE1] text-[#6B615B] font-bold text-xs rounded-2xl transition-all cursor-pointer">睡眠障礙</button>
-                        <button data-tag="焦慮不振" onclick="filterClientByTag('焦慮不振')"
-                            class="px-4 py-2 bg-[#F5F2ED] hover:bg-[#EFEAE1] text-[#6B615B] font-bold text-xs rounded-2xl transition-all cursor-pointer">焦慮過亢</button>
-                        <button data-tag="日常久坐" onclick="filterClientByTag('日常久坐')"
-                            class="px-4 py-2 bg-[#F5F2ED] hover:bg-[#EFEAE1] text-[#6B615B] font-bold text-xs rounded-2xl transition-all cursor-pointer">肩頸酸痛</button>
+
+                    <!-- 下排：整合標籤快捷篩選列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#F0EBE1]">
+                        <div id="tagFilterGroup" class="flex flex-wrap gap-2 items-center">
+                            <span class="text-[11px] font-bold text-[#8C827A] mr-1">🏷️ 快捷篩選：</span>
+                            <button data-tag="ALL" onclick="filterClientByTag('ALL')"
+                                class="px-3 py-1.5 bg-gradient-to-r from-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">全部個案</button>
+                            <button data-tag="失眠困擾" onclick="filterClientByTag('失眠困擾')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">睡眠障礙</button>
+                            <button data-tag="焦慮不振" onclick="filterClientByTag('焦慮不振')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">焦慮過亢</button>
+                            <button data-tag="日常久坐" onclick="filterClientByTag('日常久坐')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">肩頸酸痛</button>
+                        </div>
+                        <span id="activeTagLabel"
+                            class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#EAE4DC] text-[#8C76A6] whitespace-nowrap">顯示: 全部個案</span>
+                    </div>
+
+                    <!-- 5 欄黃金比例個案數據表格 -->
+                    <div class="table-scroll-smooth w-full rounded-2xl border border-[#EAE4DC]">
+                        <table class="crm-table w-full text-left border-collapse min-w-[880px]">
+                            <thead>
+                                <tr
+                                    class="bg-[#FAF8F5] border-b border-[#EAE4DC] text-[#7C726A] text-[11px] font-extrabold tracking-wider">
+                                    <th class="py-3 px-4 w-[175px]">個案資訊</th>
+                                    <th class="py-3 px-4 w-[180px]">身心風險燈號</th>
+                                    <th class="py-3 px-4 w-[196px] text-center">五核心人生動力</th>
+                                    <th class="py-3 px-4 min-w-[220px]">健康標籤 (點擊篩選)</th>
+                                    <th class="py-3 px-4 w-[120px] text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crmTableBody"
+                                class="divide-y divide-[#F0EBE1] text-xs font-medium text-[#3D3531]">
+                                <!-- 由 app_v2.js 動態渲染 -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
                 <!-- 🌟 健管師個人轉介上課追蹤與分潤收益看板 (My Referral Dashboard) -->
                 <div id="practitionerReferralCard"
-                    class="bg-gradient-to-r from-[#FAF8F5] via-white to-[#FAF8F5] p-6 rounded-3xl border border-[#F0EBE1] shadow-xs space-y-4 w-full crm-card-safe">
+                    class="bg-white p-5 sm:p-6 rounded-3xl border border-[#EAE4DC] shadow-sm space-y-4 w-full crm-card-safe">
                     <div
                         class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#F0EBE1]">
                         <div class="flex items-center space-x-3">
@@ -322,17 +359,17 @@
 
                     <!-- 健管師個人 3 大收益統計 -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
-                        <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] shadow-2xs space-y-1">
+                        <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
                             <span class="text-[11px] font-bold text-[#8C827A] block">🤝 我已入帳轉介分潤 (10%)</span>
                             <div id="mySettledCommissionText" class="text-xl font-black text-[#D86979]">NT$ 280</div>
                             <span class="text-[10px] text-[#2E7D32] block">✓ 已直接撥款至帳戶</span>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] shadow-2xs space-y-1">
+                        <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
                             <span class="text-[11px] font-bold text-[#8C827A] block">🧑‍⚕️ 協同個管照護津貼 (5%)</span>
                             <div id="mySupportAllowanceText" class="text-xl font-black text-[#D99B4E]">NT$ 140</div>
                             <span class="text-[10px] text-[#D99B4E] block">個案追蹤與關懷津貼</span>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] shadow-2xs space-y-1">
+                        <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
                             <span class="text-[11px] font-bold text-[#8C827A] block">⏳ 轉介上課中 (待結算)</span>
                             <div id="myPendingCommissionText" class="text-xl font-black text-[#8C76A6]">NT$ 600</div>
                             <span class="text-[10px] text-[#8C76A6] block">個案已排課上課中</span>
@@ -347,17 +384,17 @@
                             <span class="text-[11px] text-[#8C827A]">點擊個案可查看完整健康履歷</span>
                         </div>
 
-                        <div class="table-scroll-smooth rounded-2xl border border-[#F0EBE1] bg-white">
-                            <table class="w-full text-left border-collapse min-w-[650px]">
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] bg-white">
+                            <table class="crm-table w-full text-left border-collapse min-w-[780px]">
                                 <thead>
                                     <tr
-                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-[11px] border-b border-[#F0EBE1]">
-                                        <th class="py-2.5 px-3.5">轉介個案</th>
-                                        <th class="py-2.5 px-3.5">所上課程活動 / 服務項目</th>
-                                        <th class="py-2.5 px-3.5">承接主辦據點</th>
-                                        <th class="py-2.5 px-3.5">課程原價</th>
-                                        <th class="py-2.5 px-3.5">我可分得利潤</th>
-                                        <th class="py-2.5 px-3.5 text-center">上課與入帳狀態</th>
+                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-[11px] border-b border-[#EAE4DC]">
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">轉介個案</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">所上課程活動 / 服務項目</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">承接主辦據點</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">課程原價</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">我可分得利潤</th>
+                                        <th class="py-2.5 px-3.5 text-center whitespace-nowrap">上課與入帳狀態</th>
                                     </tr>
                                 </thead>
                                 <tbody id="myReferralListTableBody"
@@ -366,50 +403,6 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-                </div>
-
-                <!-- 個案動態數據表格 -->
-                <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-6 w-full crm-card-safe">
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
-                        <div class="relative flex-1 max-w-md">
-                            <span
-                                class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#8C827A]">🔍</span>
-                            <input id="crmSearchInput" type="text" oninput="handleSearchSort()"
-                                placeholder="搜尋個案 ID、區域、性別或標籤..."
-                                class="w-full pl-9 pr-4 py-2 bg-[#F6F4EF] border border-transparent focus:border-[#D86979]/40 rounded-xl text-xs font-semibold text-[#3D3531] focus:outline-none">
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <select id="crmSortSelect" onchange="handleSearchSort()"
-                                class="px-3 py-2 bg-[#F6F4EF] rounded-xl text-xs font-bold text-[#3D3531] focus:outline-none cursor-pointer">
-                                <option value="default">預設排序 (ID)</option>
-                                <option value="risk">高風險優先 (🔴 ➔ 🟢)</option>
-                                <option value="health_asc">健康動力由低到高</option>
-                            </select>
-                            <button onclick="openAddClientModal()"
-                                class="px-3.5 py-2 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap cursor-pointer">
-                                <span>➕ 新增個案</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="table-scroll-smooth w-full rounded-2xl border border-[#F0EBE1]">
-                        <table class="w-full text-left border-collapse min-w-[780px]">
-                            <thead>
-                                <tr
-                                    class="bg-[#FAF8F5] border-b border-[#F0EBE1] text-[#8C827A] text-[11px] font-extrabold uppercase tracking-wider">
-                                    <th class="py-3 px-4">個案 ID</th>
-                                    <th class="py-3 px-4">屬性 (性別/年齡層/區域)</th>
-                                    <th class="py-3 px-4">身心風險燈號</th>
-                                    <th class="py-3 px-4 text-center">五核心人生動力比重</th>
-                                    <th class="py-3 px-4">健康標籤 (點擊可篩選)</th>
-                                    <th class="py-3 px-4 text-right">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody id="crmTableBody"
-                                class="divide-y divide-[#F0EBE1] text-xs font-medium text-[#3D3531]">
-                                <!-- 由 app_v2.js 動態渲染 -->
-                            </tbody>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -1020,18 +1013,18 @@
                             </span>
                         </div>
 
-                        <div class="table-scroll-smooth rounded-2xl border border-[#F0EBE1]">
-                            <table class="w-full text-left border-collapse min-w-[750px]">
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
+                            <table class="crm-table w-full text-left border-collapse min-w-[860px]">
                                 <thead>
                                     <tr
-                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#F0EBE1]">
-                                        <th class="py-3 px-4">工單編號</th>
-                                        <th class="py-3 px-4">轉介個案</th>
-                                        <th class="py-3 px-4">轉出據點 (10%)</th>
-                                        <th class="py-3 px-4">承接據點 (80%)</th>
-                                        <th class="py-3 px-4">媒合課程 / 費用</th>
-                                        <th class="py-3 px-4">工單狀態</th>
-                                        <th class="py-3 px-4 text-center">操作與流轉</th>
+                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#EAE4DC]">
+                                        <th class="py-3 px-4 whitespace-nowrap">工單編號</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">轉介個案</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">轉出據點 (10%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">承接據點 (80%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">媒合課程 / 費用</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">工單狀態</th>
+                                        <th class="py-3 px-4 text-center whitespace-nowrap">操作與流轉</th>
                                     </tr>
                                 </thead>
                                 <tbody id="referralOrdersTableBody"
@@ -1108,19 +1101,19 @@
                             <span class="text-xs text-[#2E7D32] font-bold">修改即自動驗證並計算承接實收 %</span>
                         </div>
 
-                        <div class="table-scroll-smooth rounded-2xl border border-[#F0EBE1]">
-                            <table class="w-full text-left border-collapse min-w-[700px]">
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
+                            <table class="crm-table w-full text-left border-collapse min-w-[880px]">
                                 <thead>
                                     <tr
-                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#F0EBE1]">
-                                        <th class="py-3 px-4">課程活動名稱</th>
-                                        <th class="py-3 px-4">主辦承接據點</th>
-                                        <th class="py-3 px-4">課程原價 (NT$)</th>
-                                        <th class="py-3 px-4">轉介據點 (%)</th>
-                                        <th class="py-3 px-4">協助角色 (%)</th>
-                                        <th class="py-3 px-4">平台抽成 (%)</th>
-                                        <th class="py-3 px-4">承接實收 (%)</th>
-                                        <th class="py-3 px-4 text-center">操作</th>
+                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#EAE4DC]">
+                                        <th class="py-3 px-4 whitespace-nowrap">課程活動名稱</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">主辦承接據點</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">課程原價 (NT$)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">轉介據點 (%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">協助角色 (%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">平台抽成 (%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">承接實收 (%)</th>
+                                        <th class="py-3 px-4 text-center whitespace-nowrap">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody id="adminCommissionTableBody"
@@ -1141,19 +1134,19 @@
                             </button>
                         </div>
 
-                        <div class="table-scroll-smooth rounded-2xl border border-[#F0EBE1]">
-                            <table class="w-full text-left border-collapse min-w-[750px]">
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
+                            <table class="crm-table w-full text-left border-collapse min-w-[900px]">
                                 <thead>
                                     <tr
-                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#F0EBE1]">
-                                        <th class="py-3 px-4">單號 / 日期</th>
-                                        <th class="py-3 px-4">轉介個案</th>
-                                        <th class="py-3 px-4">交易總額</th>
-                                        <th class="py-3 px-4">轉介方分潤 (10%)</th>
-                                        <th class="py-3 px-4">協助角色 (5%)</th>
-                                        <th class="py-3 px-4">承接實收 (80%)</th>
-                                        <th class="py-3 px-4">結算狀態</th>
-                                        <th class="py-3 px-4 text-center">操作</th>
+                                        class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-xs border-b border-[#EAE4DC]">
+                                        <th class="py-3 px-4 whitespace-nowrap">單號 / 日期</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">轉介個案</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">交易總額</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">轉介方分潤 (10%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">協助角色 (5%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">承接實收 (80%)</th>
+                                        <th class="py-3 px-4 whitespace-nowrap">結算狀態</th>
+                                        <th class="py-3 px-4 text-center whitespace-nowrap">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody id="commissionLedgerTableBody"
@@ -1999,8 +1992,8 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：診斷資料庫 ➔ 主控應用程式） -->
-    <script src="wellness-diagnosis-db.js?v=20261129"></script>
-    <script src="app_v2.js?v=20261129"></script>
+    <script src="wellness-diagnosis-db.js?v=20261129b"></script>
+    <script src="app_v2.js?v=20261129b"></script>
 </body>
 
 </html>
