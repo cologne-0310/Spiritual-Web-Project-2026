@@ -366,4 +366,38 @@ html, body {
     }
 }
 
+/* SITI V3.5 合規橫幅與紅燈權責隔離樣式 */
+.compliance-banner {
+    background: linear-gradient(90deg, rgba(255, 248, 225, 0.92) 0%, rgba(255, 235, 238, 0.65) 100%);
+    border: 1px solid #F3D9B1;
+}
+
+.red-lock-btn-disabled {
+    background: #EFECE7 !important;
+    color: #9E948C !important;
+    border: 1px solid #DDD5CA !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+    opacity: 0.85;
+}
+
+.voice-card-input {
+    background: #FFFFFF;
+    border: 1px solid #EAE4DC;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3D3531;
+    width: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voice-card-input:focus {
+    outline: none;
+    border-color: #8C76A6;
+    box-shadow: 0 0 0 3px rgba(140, 118, 166, 0.12);
+}
+
+
 

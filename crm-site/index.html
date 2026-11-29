@@ -11,12 +11,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS v2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261129b">
+    <link rel="stylesheet" href="crm-style.css?v=20261129c">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -67,6 +69,15 @@
                     </select>
                 </div>
 
+                <!-- Google OAuth 雲端登入與權限控制區 -->
+                <div id="crmAuthActionArea" class="flex items-center shrink-0">
+                    <button type="button" onclick="crmSignInGoogle()"
+                        class="px-3 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531] font-extrabold text-xs rounded-2xl shadow-2xs flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap">
+                        <span>🔐</span>
+                        <span>Google 雲端登入</span>
+                    </button>
+                </div>
+
                 <!-- 登入帳戶頭像 -->
                 <div
                     class="flex items-center space-x-2 bg-[#FAF8F5] border border-[#F0EBE1] px-3 py-1.5 rounded-2xl shrink-0">
@@ -78,14 +89,30 @@
                 </div>
 
                 <!-- 連線狀態 -->
-                <span
-                    class="px-2.5 py-1 bg-[#E8F5E9] text-[#2E7D32] text-[11px] font-bold rounded-full border border-[#C8E6C9] hidden xl:flex items-center space-x-1 shrink-0">
-                    <span class="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse"></span>
-                    <span>AI 正常連線</span>
+                <span id="cloudStatusBadge"
+                    class="px-2.5 py-1 bg-[#E8F5E9] text-[#2E7D32] text-[11px] font-bold rounded-full border border-[#C8E6C9] hidden xl:flex items-center space-x-1.5 shrink-0">
+                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse"></span>
+                    <span id="cloudStatusText">☁️ 雙層解耦雲端連線</span>
                 </span>
             </div>
         </div>
     </header>
+
+    <!-- SITI V3.5 合規前置防線橫幅（《醫師法》＆《個資法》雙層解耦聲明） -->
+    <div id="complianceGlobalBanner" class="max-w-[1480px] w-full mx-auto px-4 sm:px-6 pt-3">
+        <div class="compliance-banner px-4 py-2.5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] shadow-2xs">
+            <div class="flex items-start md:items-center gap-2 text-[#5A4634] font-semibold">
+                <span class="px-2 py-0.5 rounded-full bg-[#D86979] text-white font-black text-[10px] shrink-0 whitespace-nowrap">⚖️ 法規合規宣告</span>
+                <p class="leading-relaxed">
+                    本系統嚴格遵守《醫師法》與《個資法》邊界：<strong>AI 僅執行文字/語音軟標籤分類、三色關懷燈號彙整與非藥物健康促進媒合，絕不提供醫療診斷或醫療行為</strong>；中台僅保存去識別化 <code class="px-1 bg-white/80 rounded font-mono text-[#8C76A6]">Token_XXXX</code>，真實個資隔離於各據點 RLS 加密庫；<strong>🔴 紅燈高危個案自動鎖定商業課程派單，僅供啟動特約醫療院所／長照 1966 行政轉介</strong>。
+                </p>
+            </div>
+            <button type="button" onclick="openExpertRulesModal()"
+                class="px-3 py-1 bg-white/90 hover:bg-white border border-[#E5D5BE] text-[#3D3531] font-extrabold rounded-xl shrink-0 whitespace-nowrap cursor-pointer">
+                📊 查看解耦專家對策庫
+            </button>
+        </div>
+    </div>
 
     <!-- 中間 2 欄 Flexbox 主要佈局 -->
     <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-6">
@@ -128,7 +155,7 @@
 
                     <button id="tab-nlp" onclick="switchTab('nlp')"
                         class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
-                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🧠</span><span>個案 AI 多模態診斷</span></div>
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🧠</span><span>個案 AI 多模態軟標籤</span></div>
                         <span
                             class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0 whitespace-nowrap">AI 追蹤</span>
                     </button>
@@ -203,22 +230,22 @@
 
             <!-- 1. 個案數據管理中心 (view-crm) -->
             <div id="view-crm" class="w-full min-w-0 flex flex-col space-y-5">
-                <!-- 本地沙盒獨立運作精簡狀態列 -->
+                <!-- 雙層解耦雲端 / 本地沙盒運作狀態列 -->
                 <div
                     class="bg-white px-4 py-3 rounded-2xl border border-[#EAE4DC] shadow-2xs flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 w-full crm-card-safe">
                     <div class="flex items-center space-x-2.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                         <p class="text-xs font-bold text-[#3D3531] flex flex-wrap items-center gap-2 min-w-0">
-                            <span>⚡ 本地獨立運作模式 (Local Sandbox)</span>
-                            <span
-                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] shrink-0">離線持久化已啟用</span>
-                            <span class="text-[11px] text-[#8C827A] font-medium hidden sm:inline">• 所有建檔與分潤即時運算與儲存</span>
+                            <span id="sandboxModeLabel">☁️ 雙層解耦雲端連線模式 (Privacy-by-Design)</span>
+                            <span id="sandboxSubBadge"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] shrink-0">去識別化中轉池同步</span>
+                            <span class="text-[11px] text-[#8C827A] font-medium hidden sm:inline">• B端個資 RLS 隔離＋中台軟標籤同步</span>
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0 mobile-wrap-actions">
-                        <button onclick="syncWithGoogleSheet()"
+                        <button onclick="openExpertRulesModal()"
                             class="px-3 py-1.5 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all shrink-0 cursor-pointer">
-                            💾 本地即時備份
+                            📊 專家對策庫 (Google Sheets)
                         </button>
                         <button onclick="exportBackupJson()"
                             class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
@@ -417,9 +444,9 @@
                                 <span>🧠</span>
                             </div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-[#3D3531]">個案 AI 多模態追蹤與診斷中心</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">整合 LINE OA 對話、語音口述錄音與健檢截圖 OCR
-                                    辨識，持續寫入個案追蹤歷程</p>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">個案 AI 多模態軟標籤與狀態追蹤中心</h3>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">整合 LINE OA 對話、15 秒結構化語音口述小卡與健檢截圖
+                                    OCR 歸一化，持續寫入去識別化時序追蹤（非醫療診斷）</p>
                             </div>
                         </div>
                     </div>
@@ -516,7 +543,7 @@
                                 1. LINE OA 對話分析</span></button>
                         <button onclick="switchDiagTab('voice')" id="diagTabVoice"
                             class="pb-3 font-bold text-[#8C827A] hover:text-[#3D3531] flex items-center space-x-1.5 whitespace-nowrap cursor-pointer"><span>🎙️
-                                2. 語音口述診斷錄音</span></button>
+                                2. 15秒結構化語音小卡</span></button>
                         <button onclick="switchDiagTab('ocr')" id="diagTabOcr"
                             class="pb-3 font-bold text-[#8C827A] hover:text-[#3D3531] flex items-center space-x-1.5 whitespace-nowrap cursor-pointer"><span>📸
                                 3. 健檢報告 Vision 分析</span></button>
@@ -568,47 +595,97 @@
                         </div>
                     </div>
 
-                    <!-- 頁籤 2: 語音口述診斷錄音 -->
+                    <!-- 頁籤 2: 15 秒結構化語音口述小卡 (SITI V3.5 標準 6 欄位模板) -->
                     <div id="diagPanelVoice" class="space-y-4 w-full hidden">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
                             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-4 w-full">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="text-xs font-bold text-[#7C726A]">🎙️ 健管師 / 個案現場口述錄音即時轉譯</h4>
-                                    <span id="voiceRecordStatus"
-                                        class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#F0EBE1] text-[#8C827A]">待命中</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center justify-center py-4 bg-white rounded-2xl border border-[#F0EBE1] space-y-3">
-                                    <button id="voiceRecordBtn" onclick="toggleVoiceRecording()"
-                                        class="ripple-button w-16 h-16 rounded-full bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center text-2xl shadow-md hover:opacity-90 transition-all cursor-pointer">
-                                        🎙️
-                                    </button>
-                                    <p class="text-xs font-bold text-[#3D3531]">點擊麥克風開始語音口述（支援即時語音轉文字）</p>
-                                    <div class="flex flex-wrap justify-center gap-2 px-3">
-                                        <button onclick="simulateVoiceSample('insomnia')"
-                                            class="px-2.5 py-1 bg-[#FAF8F5] hover:bg-[#F0EBE1] border border-[#F0EBE1] rounded-lg text-[11px] font-bold text-[#3D3531] cursor-pointer">▶
-                                            範例1：失眠焦慮</button>
-                                        <button onclick="simulateVoiceSample('shoulder')"
-                                            class="px-2.5 py-1 bg-[#FAF8F5] hover:bg-[#F0EBE1] border border-[#F0EBE1] rounded-lg text-[11px] font-bold text-[#3D3531] cursor-pointer">▶
-                                            範例2：久坐肩頸緊繃</button>
-                                        <button onclick="simulateVoiceSample('recovery')"
-                                            class="px-2.5 py-1 bg-[#FAF8F5] hover:bg-[#F0EBE1] border border-[#F0EBE1] rounded-lg text-[11px] font-bold text-[#3D3531] cursor-pointer">▶
-                                            範例3：療程後好轉</button>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-xs font-extrabold text-[#3D3531]">🎙️ 15 秒結構化語音口述小卡 (6 大標準欄位)</h4>
+                                        <p class="text-[11px] text-[#8C827A]">固定句式口述或填寫，AI 自動歸一化軟標籤並壓低整理耗時 ≥ 40%</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="voiceTimerBadge"
+                                            class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#8C76A6]/10 border border-[#8C76A6]/20 text-[#8C76A6]">⏱️ 15.0s 倒數</span>
+                                        <span id="voiceRecordStatus"
+                                            class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#F0EBE1] text-[#8C827A]">待命中</span>
                                     </div>
                                 </div>
-                                <div class="space-y-1">
-                                    <span class="text-[11px] font-bold text-[#8C827A]">語音逐字稿（可手動補充校正）：</span>
-                                    <textarea id="voiceTranscriptText" rows="3"
-                                        oninput="analyzeVoiceTranscript(this.value)"
-                                        placeholder="錄音或點選上方臨床語音範例後，逐字稿將顯示於此..."
-                                        class="w-full bg-white border border-[#F0EBE1] rounded-xl p-3 text-xs font-medium text-[#3D3531] focus:outline-none"></textarea>
+
+                                <!-- 麥克風與快速範例列 -->
+                                <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 bg-white rounded-2xl border border-[#F0EBE1]">
+                                    <button id="voiceRecordBtn" onclick="toggleVoiceRecording()"
+                                        class="ripple-button w-14 h-14 rounded-full bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center text-xl shadow-md hover:opacity-90 transition-all cursor-pointer shrink-0">
+                                        🎙️
+                                    </button>
+                                    <div class="flex-1 space-y-2 text-center sm:text-left">
+                                        <p class="text-xs font-bold text-[#3D3531]">點擊麥克風 15 秒口述，或一鍵帶入標準小卡範例：</p>
+                                        <div class="flex flex-wrap justify-center sm:justify-start gap-1.5">
+                                            <button onclick="simulateVoiceSample('insomnia')"
+                                                class="px-2.5 py-1 bg-[#FFEBEE] hover:opacity-85 border border-[#FFCDD2] rounded-lg text-[11px] font-bold text-[#C62828] cursor-pointer">▶
+                                                紅燈：失眠高壓轉介</button>
+                                            <button onclick="simulateVoiceSample('shoulder')"
+                                                class="px-2.5 py-1 bg-[#FFF8E1] hover:opacity-85 border border-[#FFE082] rounded-lg text-[11px] font-bold text-[#E65100] cursor-pointer">▶
+                                                黃燈：久坐肩頸緊繃</button>
+                                            <button onclick="simulateVoiceSample('recovery')"
+                                                class="px-2.5 py-1 bg-[#E8F5E9] hover:opacity-85 border border-[#C8E6C9] rounded-lg text-[11px] font-bold text-[#2E7D32] cursor-pointer">▶
+                                                綠燈：音療茶席改善</button>
+                                        </div>
+                                    </div>
                                 </div>
+
+                                <!-- 6 大標準欄位模板 -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">1. [個案編號]</label>
+                                        <input id="voiceFieldClientId" type="text" value="C001"
+                                            placeholder="如：C001 / Token_C001" class="voice-card-input">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">2. [生活健康數據]</label>
+                                        <input id="voiceFieldHealthData" type="text"
+                                            placeholder="如：睡眠 4.5h、飲水 800ml、久坐 9h" class="voice-card-input">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">3. [外顯狀態]</label>
+                                        <input id="voiceFieldAppearance" type="text"
+                                            placeholder="如：眼周疲憊、語速急促、雙肩緊繃" class="voice-card-input">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">4. [主訴/興趣]</label>
+                                        <input id="voiceFieldComplaint" type="text"
+                                            placeholder="如：半夜易醒、焦慮煩悶、對頌缽音療有興趣" class="voice-card-input">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">5. [今日討論主題]</label>
+                                        <input id="voiceFieldTopic" type="text"
+                                            placeholder="如：睡前減壓儀式與工作節奏調整" class="voice-card-input">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">6. [下一步追蹤項目]</label>
+                                        <input id="voiceFieldNextStep" type="text"
+                                            placeholder="如：48小時電話關懷或啟動醫療行政轉介" class="voice-card-input">
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-[#8C827A]">結構化組合摘要 / 語音逐字稿：</span>
+                                    <button type="button" onclick="composeVoiceCardAndAnalyze()"
+                                        class="px-3.5 py-1.5 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer">
+                                        ⚡ 組合 6 欄位並執行 AI 軟標籤分析
+                                    </button>
+                                </div>
+                                <textarea id="voiceTranscriptText" rows="3"
+                                    oninput="analyzeVoiceTranscript(this.value)"
+                                    placeholder="點擊「組合 6 欄位」或口述錄音後，結構化逐字稿將即時同步顯示並分析..."
+                                    class="w-full bg-white border border-[#F0EBE1] rounded-xl p-3 text-xs font-medium text-[#3D3531] focus:outline-none"></textarea>
                             </div>
+
                             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                                <h4 class="text-xs font-bold text-[#7C726A]">🧠 語音臨床關鍵字校正與多模態評估：</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">🧠 結構化軟標籤擷取、情緒維度與專家對策匹配：</h4>
                                 <div id="voiceNlpResult"
                                     class="p-4 rounded-xl bg-white border border-[#F0EBE1] space-y-3 text-xs">
-                                    <p class="text-[#8C827A]">尚未進行語音分析，請點擊左側「開始錄音」或選擇臨床口述範例。</p>
+                                    <p class="text-[#8C827A]">尚未進行分析，請點擊左側「紅/黃/綠燈範例」或填寫 6 大結構化小卡欄位後按分析。</p>
                                 </div>
                             </div>
                         </div>
@@ -1540,8 +1617,50 @@
             </div>
 
             <div class="space-y-1.5">
-                <span class="text-xs font-bold text-[#7C726A] block">個案健康標籤</span>
+                <span class="text-xs font-bold text-[#7C726A] block">個案健康軟標籤</span>
                 <div id="modalTagsContainer" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- 紅燈權責隔離警示橫幅 -->
+            <div id="modalRedLockBanner"
+                class="hidden p-4 rounded-2xl bg-[#FFEBEE] border border-[#FFCDD2] space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[#C62828] font-black text-xs">
+                        <span>🔒 紅燈高危權責隔離已啟動</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-[#FFCDD2] text-[10px]">《醫師法》邊界管制</span>
+                    </div>
+                    <button type="button" onclick="openMedicalReferralModal()"
+                        class="px-3.5 py-1.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">
+                        🏥 啟動特約醫療／長照行政轉介 ➔
+                    </button>
+                </div>
+                <p class="text-[11px] text-[#8E2424] font-semibold leading-relaxed">
+                    此個案綜合風險燈號為「🔴 紅燈」。系統已自動鎖定一般 B 端商業課程與健康活動推送，禁止承接開課；請健管師優先執行一對一關懷並協助轉介特約合作醫療院所或長照 1966 體系。
+                </p>
+            </div>
+
+            <!-- 第 2 層：B 端據點私有個資隔離卡 (RLS 保護) -->
+            <div id="modalPrivatePiiBox" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#3D3531]">🔐 第 2 層：B 端據點私有個資隔離庫 (絕不進入中央中轉池)</span>
+                    <span id="modalPrivatePiiBadge"
+                        class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#EAE4DC] text-[#8C827A]">未登入僅顯示去識別化 Token</span>
+                </div>
+                <div id="modalPrivatePiiContent" class="text-xs text-[#7C726A]">
+                    目前處於去識別化展示模式，中台僅顯示 Token 編號。點擊右上角「Google 雲端登入」驗證據點權限後，可讀取或編輯本據點個案之真實姓名與聯絡方式。
+                </div>
+            </div>
+
+            <!-- 個人歷史身心波動折線圖 (去識別化時序追蹤) -->
+            <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#3D3531]">📈 個人歷史身心波動折線圖 (去識別化時序追蹤)</span>
+                    <span id="modalTrendMetaText" class="text-[11px] font-bold text-[#8C76A6]">近 4 次追蹤紀錄</span>
+                </div>
+                <div class="w-full bg-white p-3 rounded-2xl border border-[#F0EBE1] h-56 flex items-center justify-center">
+                    <canvas id="clientTrendLineChart"></canvas>
+                </div>
+                <div id="modalTimelineList" class="space-y-1.5 max-h-32 overflow-y-auto text-[11px]"></div>
             </div>
 
             <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
@@ -1551,7 +1670,7 @@
             </div>
 
             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3">
-                <span class="text-xs font-bold text-[#7C726A] block">AI 招生處方與健康建議</span>
+                <span class="text-xs font-bold text-[#7C726A] block">AI 健康促進對策與狀態彙整（非醫療診斷）</span>
                 <div id="modalAiPrescriptionText" class="text-xs text-[#3D3531] font-medium space-y-3 leading-relaxed">
                 </div>
             </div>
@@ -1560,11 +1679,15 @@
                 class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-4 border-t border-[#F0EBE1]">
                 <span class="text-[11px] text-[#8C827A] font-medium">點擊空白處、Esc 或關閉按鈕可退出視窗</span>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="pushLinePrescriptionToClient()"
-                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs shadow-md hover:opacity-90 transition-all cursor-pointer">
-                        LINE OA 招生處方推送 ➔
+                    <button id="modalMedicalReferralBtn" type="button" onclick="openMedicalReferralModal()"
+                        class="hidden px-4 py-2.5 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+                        🏥 特約醫療／長照轉介
                     </button>
-                    <button onclick="closeClientDetailModal()"
+                    <button id="modalPushLineBtn" type="button" onclick="pushLinePrescriptionToClient()"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs shadow-md hover:opacity-90 transition-all cursor-pointer">
+                        LINE OA 活動對策推送 ➔
+                    </button>
+                    <button type="button" onclick="closeClientDetailModal()"
                         class="px-4 py-2.5 rounded-xl border border-[#F0EBE1] bg-white text-[#7C726A] font-bold text-xs hover:bg-[#FAF8F5] cursor-pointer">
                         關閉視窗
                     </button>
@@ -1635,6 +1758,14 @@
                     <input type="text" id="newClientTagsInput" value="#狀態:失眠困擾, #生活:日常久坐"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                 </div>
+
+                <!-- 前置個資去識別化授權條款 (v3.5-2026) -->
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] cursor-pointer">
+                    <input type="checkbox" id="newClientConsentCheck" checked class="mt-0.5 accent-[#8C76A6] shrink-0">
+                    <span class="text-[11px] text-[#5A4634] leading-relaxed">
+                        <strong>《個資法》前置去識別化授權 (v3.5-2026)</strong>：本人已向當事人說明並取得同意，真實姓名與聯絡資料僅隔離保存於本據點私有資料庫，傳送至中央大平台進行 AI 軟標籤與媒合分析之欄位全面以 <code class="font-mono text-[#8C76A6]">Token_XXXX</code> 去識別化處理，且系統不提供醫療診斷。
+                    </span>
+                </label>
             </div>
 
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0EBE1]">
@@ -1687,6 +1818,14 @@
             <div id="surveyQuestionsContainer" class="space-y-4 text-xs font-semibold text-[#3D3531]">
                 <!-- 由 app_v2.js 依據量表類型動態生成 -->
             </div>
+
+            <!-- 問卷去識別化授權確認 -->
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] cursor-pointer">
+                <input type="checkbox" id="surveyConsentCheck" checked class="mt-0.5 accent-[#8C76A6] shrink-0">
+                <span class="text-[11px] text-[#5A4634] leading-relaxed">
+                    <strong>前置授權與免責確認 (v3.5-2026)</strong>：本量表結果僅作為生活壓力評估、身心三色關懷燈號追蹤與非醫療健康促進建議，不取代醫師診斷；結果將以去識別化時序記錄於個案 <code class="font-mono text-[#8C76A6]">Token</code> 履歷。
+                </span>
+            </label>
 
             <!-- 底部提交 -->
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-[#F0EBE1]">
@@ -1952,6 +2091,17 @@
                     <p id="matchFitReason" class="text-[#8C827A] leading-relaxed">個案主訴睡眠障礙與身心高壓，與本課程之非藥物處方高度吻合！</p>
                 </div>
 
+                <div id="matchRedLockAlert" class="hidden p-3.5 rounded-2xl bg-[#FFEBEE] border border-[#FFCDD2] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-[#C62828]">🔒 紅燈個案權責隔離鎖定</span>
+                        <button type="button" onclick="closeMatchModal(); openMedicalReferralModal(document.getElementById('matchClientSelect').value);"
+                            class="px-2.5 py-1 bg-[#C62828] text-white text-[11px] font-bold rounded-lg cursor-pointer">
+                            🏥 改為醫療／長照轉介
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-[#8E2424] leading-relaxed">依《醫師法》邊界規範，🔴 紅燈高危個案禁止建立商業課程轉介工單，請改由特約醫療院所／長照行政轉介流程處理。</p>
+                </div>
+
                 <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <span class="font-bold text-[#7C726A]">💰 四方分潤拆帳試算：</span>
@@ -1980,9 +2130,110 @@
             <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end space-x-3">
                 <button onclick="closeMatchModal()"
                     class="px-4 py-2 rounded-xl border border-[#F0EBE1] text-[#7C726A] font-bold cursor-pointer">取消</button>
-                <button onclick="confirmMatchPush()"
+                <button id="confirmMatchPushBtn" onclick="confirmMatchPush()"
                     class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#2E7D32] to-[#D99B4E] text-white font-bold shadow-md cursor-pointer">確定一鍵派單傳接
                     ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 紅燈特約醫療／長照行政轉介 Modal -->
+    <div id="medicalReferralModal" onclick="if(event.target===this) closeMedicalReferralModal()"
+        class="hidden fixed inset-0 z-[60] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-[#FFCDD2] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#FFCDD2] bg-[#FFEBEE] flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-2xl bg-[#C62828] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>🏥</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#B71C1C]">紅燈高危權責隔離｜特約醫療／長照行政轉介單</h3>
+                        <p class="text-[11px] text-[#8E2424] font-medium">嚴守《醫師法》邊界，僅傳遞去識別化摘要並對接專業醫療／1966 資源</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMedicalReferralModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#FFCDD2] flex items-center justify-center text-[#8E2424] font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] flex items-center justify-between">
+                    <span class="font-bold text-[#7C726A]">轉介個案 Token：</span>
+                    <strong id="medRefClientLabel" class="font-black text-[#C62828]">C001 (Token_C001)</strong>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-[#7C726A]">轉介類型：</label>
+                    <select id="medRefTypeSelect"
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3.5 py-2.5 font-bold text-[#3D3531]">
+                        <option value="特約醫療院所門診行政轉介">🏥 特約醫療院所門診行政轉介（睡眠／身心／神經內科）</option>
+                        <option value="長照 1966 照顧管理中心轉介">👵 衛福部 1966 長照專線／社區照管中心轉介</option>
+                        <option value="社區心理衛生中心關懷轉介">💜 縣市社區心理衛生中心／家屬聯合關懷轉介</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-[#7C726A]">承接醫療院所／公衛機構名稱：</label>
+                    <input id="medRefInstitutionInput" type="text" value="臺北信義特約身心暨睡眠聯合診所"
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3.5 py-2.5 font-bold text-[#3D3531]">
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-[#7C726A]">去識別化轉介摘要與處置備註：</label>
+                    <textarea id="medRefReasonInput" rows="3"
+                        placeholder="簡述紅燈預警觸發原因、近 2 週睡眠或情緒波動觀察重點..."
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-3 font-medium text-[#3D3531]">近兩週睡眠低於 5 小時且壓力風險指數達紅燈警戒，依規定鎖定一般商業活動並轉請專業醫療評估。</textarea>
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end space-x-3">
+                <button type="button" onclick="closeMedicalReferralModal()"
+                    class="px-4 py-2 rounded-xl border border-[#EAE4DC] text-[#7C726A] font-bold cursor-pointer">取消</button>
+                <button type="button" onclick="submitMedicalReferral()"
+                    class="px-5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold shadow-md cursor-pointer">✅ 確立行政轉介單並留存稽核 Log</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 解耦式專家對策資料庫 (Google Sheets 同步) Modal -->
+    <div id="expertRulesModal" onclick="if(event.target===this) closeExpertRulesModal()"
+        class="hidden fixed inset-0 z-[60] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-4xl w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#2E7D32]/10 to-[#8C76A6]/10 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2E7D32] to-[#8C76A6] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>📊</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">解耦式專家對策資料庫（Google Sheets 即時同步）</h3>
+                        <p class="text-[11px] text-[#8C827A] font-medium">AI 僅輸出軟標籤與燈號；五行精油、432Hz/528Hz 音療、社區時間銀行對策由專家顧問團於試算表免寫程式維護</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeExpertRulesModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+                <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-[#3D3531]">🔗 專家維護 Google Sheets 試算表網址（需開啟「知道連結者可檢視」或發佈為 CSV）：</span>
+                        <span id="expertRulesSyncMeta" class="text-[11px] font-bold text-[#2E7D32]">來源：Supabase 專家快取庫</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="expertSheetUrlInput" type="url"
+                            placeholder="貼上 https://docs.google.com/spreadsheets/d/.../edit 或直接點右方立即同步雲端快取"
+                            class="flex-1 bg-white border border-[#EAE4DC] rounded-xl px-3.5 py-2 font-medium text-xs text-[#3D3531]">
+                        <button type="button" onclick="handleSyncExpertSheetClick()"
+                            class="px-4 py-2 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold rounded-xl shadow-xs hover:opacity-90 shrink-0 cursor-pointer">
+                            🔄 立即同步規則
+                        </button>
+                        <button type="button" onclick="downloadExpertRulesCsvTemplate()"
+                            class="px-3.5 py-2 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1]/50 text-[#3D3531] font-bold rounded-xl shrink-0 cursor-pointer">
+                            📥 下載 CSV 範本
+                        </button>
+                    </div>
+                </div>
+
+                <div id="expertRulesTableWrapper" class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
+                    <!-- 由 app_v2.js 動態渲染 -->
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end">
+                <button type="button" onclick="closeExpertRulesModal()"
+                    class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">關閉視窗</button>
             </div>
         </div>
     </div>
@@ -1991,9 +2242,10 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
-    <!-- JS 腳本引用（依賴順序：診斷資料庫 ➔ 主控應用程式） -->
-    <script src="wellness-diagnosis-db.js?v=20261129b"></script>
-    <script src="app_v2.js?v=20261129b"></script>
+    <!-- JS 腳本引用（依賴順序：診斷資料庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
+    <script src="wellness-diagnosis-db.js?v=20261129c"></script>
+    <script src="crm-cloud-sync.js?v=20261129c"></script>
+    <script src="app_v2.js?v=20261129c"></script>
 </body>
 
 </html>
