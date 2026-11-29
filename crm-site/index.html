@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI CRM 健管師個案中心 (AI 身心管理系統)</title>
+    <title>AI CRM 身心靈引導師中心 (AI 身心靈平衡系統)</title>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
     <!-- Tailwind CSS CDN -->
@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261129c">
+    <link rel="stylesheet" href="crm-style.css?v=20261130a">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -42,12 +42,12 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-base font-black tracking-tight text-[#3D3531]">AI 身心健康管理系統</h1>
+                        <h1 class="text-base font-black tracking-tight text-[#3D3531]">AI 身心靈平衡管理系統</h1>
                         <span id="roleBadge"
                             class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#D86979]/10 text-[#D86979] border border-[#D86979]/20 whitespace-nowrap">👑
                             總管理者視角</span>
                     </div>
-                    <p class="text-[11px] text-[#8C827A] font-semibold truncate">B1 源點身心靈 / B2 暖光苑 / B3 綠野健管 全台加盟連線中</p>
+                    <p class="text-[11px] text-[#8C827A] font-semibold truncate">B1 源點身心靈 / B2 暖光苑靜心館 / B3 綠野樂活 全台加盟連線中</p>
                 </div>
             </div>
 
@@ -64,8 +64,8 @@
                         class="bg-white border border-[#F0EBE1] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531] focus:outline-none cursor-pointer shadow-2xs min-w-0 max-w-full truncate">
                         <option value="HQ">👑 HQ : 生態圈總控大腦 (總管理者 - 全權限)</option>
                         <option value="B1">🏪 B1 : 源點身心靈管理中心 (台北大安)</option>
-                        <option value="B2">🏪 B2 : 暖光苑身心諮商診所 (台北信義)</option>
-                        <option value="B3">🏪 B3 : 綠野社區健康管理中心 (台中西屯)</option>
+                        <option value="B2">🏪 B2 : 暖光苑身心靈靜心館 (台北信義)</option>
+                        <option value="B3">🏪 B3 : 綠野樂活身心交流館 (台中西屯)</option>
                     </select>
                 </div>
 
@@ -104,7 +104,7 @@
             <div class="flex items-start md:items-center gap-2 text-[#5A4634] font-semibold">
                 <span class="px-2 py-0.5 rounded-full bg-[#D86979] text-white font-black text-[10px] shrink-0 whitespace-nowrap">⚖️ 法規合規宣告</span>
                 <p class="leading-relaxed">
-                    本系統嚴格遵守《醫師法》與《個資法》邊界：<strong>AI 僅執行文字/語音軟標籤分類、三色關懷燈號彙整與非藥物健康促進媒合，絕不提供醫療診斷或醫療行為</strong>；中台僅保存去識別化 <code class="px-1 bg-white/80 rounded font-mono text-[#8C76A6]">Token_XXXX</code>，真實個資隔離於各據點 RLS 加密庫；<strong>🔴 紅燈高危個案自動鎖定商業課程派單，僅供啟動特約醫療院所／長照 1966 行政轉介</strong>。
+                    本平台嚴格遵守《醫療法》《醫師法》與《個資法》非醫療邊界：<strong>所有標籤與三色燈號僅作為身心靈平衡判讀、生活關懷分類與非醫療舒壓活動媒合，絕不作為醫療評估或行為</strong>；中台僅保存去識別化 <code class="px-1 bg-white/80 rounded font-mono text-[#8C76A6]">Token_XXXX</code>，真實個資隔離於各據點 RLS 加密庫；<strong>🔴 紅燈深度關懷對象自動鎖定商業課程派單，僅供啟動外部專業／長照 1966 資源轉介</strong>。
                 </p>
             </div>
             <button type="button" onclick="openExpertRulesModal()"
@@ -266,19 +266,19 @@
                         <span class="text-[10px] font-bold text-[#2E7D32] block">🟢 100% 定期追蹤中</span>
                     </div>
                     <div class="kpi-card p-4 rounded-2xl space-y-1">
-                        <span class="text-xs font-bold text-[#8C827A] block">本月健康和諧/關注穩定率</span>
+                        <span class="text-xs font-bold text-[#8C827A] block">本月身心靈和諧/穩定率</span>
                         <span id="kpiImproveRate" class="text-2xl font-black text-[#2E7D32] block">80.0%</span>
-                        <span class="text-[10px] font-bold text-[#2E7D32] block">依即時燈號動態計算</span>
+                        <span class="text-[10px] font-bold text-[#2E7D32] block">依即時平衡燈號計算</span>
                     </div>
                     <div class="kpi-card p-4 rounded-2xl space-y-1">
-                        <span class="text-xs font-bold text-[#8C827A] block">AI 提取風險標籤</span>
+                        <span class="text-xs font-bold text-[#8C827A] block">AI 提取身心靈軟標籤</span>
                         <span id="kpiRiskTags" class="text-2xl font-black text-[#D86979] block">14 個</span>
-                        <span class="text-[10px] font-bold text-[#8C827A] block">主要為睡眠/焦慮/久坐</span>
+                        <span class="text-[10px] font-bold text-[#8C827A] block">主要為夜眠/心緒/久坐</span>
                     </div>
                     <div class="kpi-card p-4 rounded-2xl space-y-1">
                         <span class="text-xs font-bold text-[#8C827A] block">五核心平均平衡度</span>
                         <span id="kpiAvgTracking" class="text-2xl font-black text-[#8C76A6] block">70.4%</span>
-                        <span class="text-[10px] font-bold text-[#2E7D32] block">包含語音/LINE/問卷</span>
+                        <span class="text-[10px] font-bold text-[#2E7D32] block">包含語音/LINE/自評</span>
                     </div>
                 </div>
 
@@ -291,8 +291,8 @@
                                 <span>✦</span>
                             </div>
                             <div>
-                                <h3 class="text-base font-extrabold text-[#3D3531]">列管個案健康數據總表</h3>
-                                <p class="text-[11px] text-[#8C827A] font-medium">點擊任一個案列或健康標籤可快速檢視與過濾</p>
+                                <h3 class="text-base font-extrabold text-[#3D3531]">列管個案身心靈平衡數據總表</h3>
+                                <p class="text-[11px] text-[#8C827A] font-medium">點擊任一個案列或身心靈生活標籤可快速檢視與過濾</p>
                             </div>
                         </div>
 
@@ -308,8 +308,8 @@
                                 <select id="crmSortSelect" onchange="handleSearchSort()"
                                     class="px-3 py-2 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl text-xs font-bold text-[#3D3531] focus:outline-none cursor-pointer">
                                     <option value="default">預設排序 (ID)</option>
-                                    <option value="risk">高風險優先 (🔴 ➔ 🟢)</option>
-                                    <option value="health_asc">健康動力由低到高</option>
+                                    <option value="risk">深度關懷優先 (🔴 ➔ 🟢)</option>
+                                    <option value="health_asc">身心活力由低到高</option>
                                 </select>
                                 <button onclick="openAddClientModal()"
                                     class="px-3.5 py-2 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap cursor-pointer">
@@ -325,12 +325,12 @@
                             <span class="text-[11px] font-bold text-[#8C827A] mr-1">🏷️ 快捷篩選：</span>
                             <button data-tag="ALL" onclick="filterClientByTag('ALL')"
                                 class="px-3 py-1.5 bg-gradient-to-r from-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">全部個案</button>
-                            <button data-tag="失眠困擾" onclick="filterClientByTag('失眠困擾')"
-                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">睡眠障礙</button>
-                            <button data-tag="焦慮不振" onclick="filterClientByTag('焦慮不振')"
-                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">焦慮過亢</button>
-                            <button data-tag="日常久坐" onclick="filterClientByTag('日常久坐')"
-                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">肩頸酸痛</button>
+                            <button data-tag="夜眠淺眠" onclick="filterClientByTag('夜眠淺眠')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">夜眠淺眠</button>
+                            <button data-tag="心緒緊繃" onclick="filterClientByTag('心緒緊繃')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">心緒緊繃</button>
+                            <button data-tag="久坐僵硬" onclick="filterClientByTag('久坐僵硬')"
+                                class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#6B615B] font-bold text-xs rounded-xl transition-all cursor-pointer">久坐僵硬</button>
                         </div>
                         <span id="activeTagLabel"
                             class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#EAE4DC] text-[#8C76A6] whitespace-nowrap">顯示: 全部個案</span>
@@ -343,9 +343,9 @@
                                 <tr
                                     class="bg-[#FAF8F5] border-b border-[#EAE4DC] text-[#7C726A] text-[11px] font-extrabold tracking-wider">
                                     <th class="py-3 px-4 w-[175px]">個案資訊</th>
-                                    <th class="py-3 px-4 w-[180px]">身心風險燈號</th>
+                                    <th class="py-3 px-4 w-[180px]">身心靈平衡燈號</th>
                                     <th class="py-3 px-4 w-[196px] text-center">五核心人生動力</th>
-                                    <th class="py-3 px-4 min-w-[220px]">健康標籤 (點擊篩選)</th>
+                                    <th class="py-3 px-4 min-w-[220px]">身心靈生活標籤 (點擊篩選)</th>
                                     <th class="py-3 px-4 w-[120px] text-right">操作</th>
                                 </tr>
                             </thead>
@@ -357,7 +357,7 @@
                     </div>
                 </div>
 
-                <!-- 🌟 健管師個人轉介上課追蹤與分潤收益看板 (My Referral Dashboard) -->
+                <!-- 🌟 身心靈引導師個人轉介上課追蹤與分潤收益看板 (My Referral Dashboard) -->
                 <div id="practitionerReferralCard"
                     class="bg-white p-5 sm:p-6 rounded-3xl border border-[#EAE4DC] shadow-sm space-y-4 w-full crm-card-safe">
                     <div
@@ -374,8 +374,8 @@
                                         class="text-xs px-2.5 py-0.5 rounded-full bg-[#8C76A6]/10 text-[#8C76A6] border border-[#8C76A6]/20 font-bold">系統總管理者
                                         (HQ - 全台總覽)</span>
                                 </h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時追蹤我所介紹的個案上課歷程、承接據點進度與 10% 轉介獎金 (含
-                                    5% 協助津貼)</p>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時追蹤我所介紹的個案體驗歷程、承接據點進度與 10% 轉介勞務獎金 (含
+                                    5% 陪伴津貼)</p>
                             </div>
                         </div>
                         <div class="flex items-center space-x-2 shrink-0">
@@ -384,7 +384,7 @@
                         </div>
                     </div>
 
-                    <!-- 健管師個人 3 大收益統計 -->
+                    <!-- 引導師個人 3 大收益統計 -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
                         <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
                             <span class="text-[11px] font-bold text-[#8C827A] block">🤝 我已入帳轉介分潤 (10%)</span>
@@ -392,23 +392,23 @@
                             <span class="text-[10px] text-[#2E7D32] block">✓ 已直接撥款至帳戶</span>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
-                            <span class="text-[11px] font-bold text-[#8C827A] block">🧑‍⚕️ 協同個管照護津貼 (5%)</span>
+                            <span class="text-[11px] font-bold text-[#8C827A] block">🌿 協同個管陪伴津貼 (5%)</span>
                             <div id="mySupportAllowanceText" class="text-xl font-black text-[#D99B4E]">NT$ 140</div>
                             <span class="text-[10px] text-[#D99B4E] block">個案追蹤與關懷津貼</span>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
-                            <span class="text-[11px] font-bold text-[#8C827A] block">⏳ 轉介上課中 (待結算)</span>
+                            <span class="text-[11px] font-bold text-[#8C827A] block">⏳ 轉介體驗中 (待結算)</span>
                             <div id="myPendingCommissionText" class="text-xl font-black text-[#8C76A6]">NT$ 600</div>
-                            <span class="text-[10px] text-[#8C76A6] block">個案已排課上課中</span>
+                            <span class="text-[10px] text-[#8C76A6] block">個案已排課參與中</span>
                         </div>
                     </div>
 
-                    <!-- 健管師所介紹對象之上課明細表 -->
+                    <!-- 引導師所介紹對象之上課明細表 -->
                     <div class="space-y-2 w-full pt-1">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-[#7C726A] uppercase tracking-wider">📋
-                                我所介紹的個案上課與分潤明細清單：</span>
-                            <span class="text-[11px] text-[#8C827A]">點擊個案可查看完整健康履歷</span>
+                                我所介紹的個案體驗活動與分潤明細清單：</span>
+                            <span class="text-[11px] text-[#8C827A]">點擊個案可查看完整身心靈履歷</span>
                         </div>
 
                         <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] bg-white">
@@ -426,7 +426,7 @@
                                 </thead>
                                 <tbody id="myReferralListTableBody"
                                     class="divide-y divide-[#F0EBE1] text-xs font-semibold text-[#3D3531]">
-                                    <!-- 由 JS 動態依健管師身分渲染 -->
+                                    <!-- 由 JS 動態依引導師身分渲染 -->
                                 </tbody>
                             </table>
                         </div>
@@ -434,7 +434,7 @@
                 </div>
             </div>
 
-            <!-- 2. 個案 AI 追蹤與多模態診斷 (view-nlp) -->
+            <!-- 2. 個案 AI 追蹤與多模態軟標籤中心 (view-nlp) -->
             <div id="view-nlp" class="w-full min-w-0 flex flex-col space-y-6 hidden">
                 <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-6 w-full crm-card-safe">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
@@ -445,8 +445,7 @@
                             </div>
                             <div>
                                 <h3 class="text-xl font-extrabold text-[#3D3531]">個案 AI 多模態軟標籤與狀態追蹤中心</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">整合 LINE OA 對話、15 秒結構化語音口述小卡與健檢截圖
-                                    OCR 歸一化，持續寫入去識別化時序追蹤（非醫療診斷）</p>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">整合 LINE OA 對話、15 秒結構化語音口述小卡與穿戴生活圖卡辨識，持續寫入去識別化時序追蹤（僅作身心靈判讀）</p>
                             </div>
                         </div>
                     </div>
@@ -456,22 +455,22 @@
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
                             <span class="text-xs font-bold text-[#8C827A] block">本月 AI 多模態分析</span>
                             <span id="nlpKpiCount" class="text-2xl font-black text-[#8C76A6]">42 次</span>
-                            <span class="text-[10px] text-[#2E7D32] block">🟢 自動提取風險標籤</span>
+                            <span class="text-[10px] text-[#2E7D32] block">🟢 自動提取生活軟標籤</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">高頻情緒問題占比</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">高頻心緒緊繃占比</span>
                             <span id="nlpKpiMoodRate" class="text-2xl font-black text-[#D86979]">68.0%</span>
-                            <span class="text-[10px] text-[#D86979] block">主要為 #睡眠障礙</span>
+                            <span class="text-[10px] text-[#D86979] block">主要為 #夜眠淺眠</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
                             <span class="text-xs font-bold text-[#8C827A] block">語音逐字稿辨識率</span>
                             <span class="text-2xl font-black text-[#2E7D32]">98.2%</span>
-                            <span class="text-[10px] text-[#2E7D32] block">臨床專業詞彙校正</span>
+                            <span class="text-[10px] text-[#2E7D32] block">身心靈詞彙自動校正</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">Vision 健檢辨識份數</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">穿戴生活圖卡辨識份數</span>
                             <span id="nlpKpiOcrCount" class="text-2xl font-black text-[#D99B4E]">15 份</span>
-                            <span class="text-[10px] text-[#8C827A] block">自動對接臨床數據</span>
+                            <span class="text-[10px] text-[#8C827A] block">自動轉為生活軟標籤</span>
                         </div>
                     </div>
 
@@ -482,7 +481,7 @@
                             <div class="w-full bg-white p-4 rounded-2xl border border-[#F0EBE1] space-y-3">
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs font-bold text-[#3D3531]">
-                                        <span>#睡眠障礙與夜驚</span><span class="text-[#D86979]">68.0%</span></div>
+                                        <span>#夜眠淺眠與不易放鬆</span><span class="text-[#D86979]">68.0%</span></div>
                                     <div
                                         class="w-full h-2.5 bg-[#FAF8F5] rounded-full overflow-hidden border border-[#F0EBE1]">
                                         <div class="h-full bg-[#D86979] rounded-full" style="width: 68%;"></div>
@@ -490,7 +489,7 @@
                                 </div>
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs font-bold text-[#3D3531]">
-                                        <span>#高壓焦慮過亢</span><span class="text-[#D99B4E]">45.0%</span></div>
+                                        <span>#心緒緊繃與職場步調緊湊</span><span class="text-[#D99B4E]">45.0%</span></div>
                                     <div
                                         class="w-full h-2.5 bg-[#FAF8F5] rounded-full overflow-hidden border border-[#F0EBE1]">
                                         <div class="h-full bg-[#D99B4E] rounded-full" style="width: 45%;"></div>
@@ -498,7 +497,7 @@
                                 </div>
                                 <div class="space-y-1">
                                     <div class="flex justify-between text-xs font-bold text-[#3D3531]">
-                                        <span>#久坐肩頸酸痛</span><span class="text-[#8C76A6]">32.0%</span></div>
+                                        <span>#久坐僵硬與肩頸緊繃</span><span class="text-[#8C76A6]">32.0%</span></div>
                                     <div
                                         class="w-full h-2.5 bg-[#FAF8F5] rounded-full overflow-hidden border border-[#F0EBE1]">
                                         <div class="h-full bg-[#8C76A6] rounded-full" style="width: 32%;"></div>
@@ -507,15 +506,15 @@
                             </div>
                         </div>
                         <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                            <h4 class="text-xs font-bold text-[#7C726A]">🏷️ AI 自動提取健康風險標籤 Top 5</h4>
+                            <h4 class="text-xs font-bold text-[#7C726A]">🏷️ AI 自動提取身心靈生活標籤 Top 5</h4>
                             <div
                                 class="w-full bg-white p-4 rounded-2xl border border-[#F0EBE1] space-y-2 text-xs font-bold">
                                 <div class="flex justify-between p-2 rounded-xl bg-[#FFEBEE] text-[#C62828]"><span>1.
-                                        #睡眠不足 (頻率 24 次)</span><span>高風險</span></div>
+                                        #夜眠淺眠 (頻率 24 次)</span><span>深度關懷</span></div>
                                 <div class="flex justify-between p-2 rounded-xl bg-[#FFF3E0] text-[#E65100]"><span>2.
-                                        #焦慮過亢 (頻率 18 次)</span><span>中風險</span></div>
+                                        #心緒緊繃 (頻率 18 次)</span><span>溫和陪伴</span></div>
                                 <div class="flex justify-between p-2 rounded-xl bg-[#F3E5F5] text-[#6A1B9A]"><span>3.
-                                        #肩頸酸痛 (頻率 14 次)</span><span>關注</span></div>
+                                        #久坐僵硬 (頻率 14 次)</span><span>生活微調</span></div>
                             </div>
                         </div>
                     </div>
@@ -546,7 +545,7 @@
                                 2. 15秒結構化語音小卡</span></button>
                         <button onclick="switchDiagTab('ocr')" id="diagTabOcr"
                             class="pb-3 font-bold text-[#8C827A] hover:text-[#3D3531] flex items-center space-x-1.5 whitespace-nowrap cursor-pointer"><span>📸
-                                3. 健檢報告 Vision 分析</span></button>
+                                3. 穿戴與生活紀錄圖卡辨識</span></button>
                     </div>
 
                     <!-- 頁籤 1: LINE OA 對話分析 -->
@@ -562,7 +561,7 @@
                                             個案</div>
                                         <div
                                             class="bg-[#FAF8F5] p-3 rounded-2xl leading-relaxed text-[#3D3531] border border-[#F0EBE1]">
-                                            健管師您好，我最近這兩週工作壓力很大，晚上一直驚醒，睡眠不到 5 小時...
+                                            引導師您好，我最近這兩週工作節奏好緊湊，晚上一直醒來，休眠不到 5 小時...
                                         </div>
                                     </div>
                                 </div>
@@ -579,16 +578,16 @@
                                 <h4 class="text-xs font-bold text-[#7C726A]">⚡ LINE 對話 NLP 語意自動提取：</h4>
                                 <div class="p-4 rounded-xl bg-white border border-[#F0EBE1] space-y-3 text-xs w-full">
                                     <div><span class="text-[#8C827A] block mb-0.5">分析源：</span><strong id="nlpSourceText"
-                                            class="text-[#3D3531] block leading-relaxed bg-[#FAF8F5] p-2 rounded-lg border border-[#F0EBE1]">"工作壓力大，晚上驚醒，睡眠不到5小時"</strong>
+                                            class="text-[#3D3531] block leading-relaxed bg-[#FAF8F5] p-2 rounded-lg border border-[#F0EBE1]">"工作節奏緊湊，晚上醒來，休眠不到5小時"</strong>
                                     </div>
-                                    <div><span class="text-[#8C827A] block mb-0.5">身體判斷：</span><strong id="nlpIntention"
-                                            class="text-[#D86979] text-sm">🔴 身體：紅燈 (睡眠障礙)</strong></div>
-                                    <div><span class="text-[#8C827A] block mb-0.5">心理壓力：</span><strong id="nlpStress"
-                                            class="text-[#D99B4E] text-sm">🟡 心理：黃燈 (焦慮過亢)</strong></div>
-                                    <div><span class="text-[#8C827A] block mb-0.5">AI 提取標籤與推薦處方：</span>
+                                    <div><span class="text-[#8C827A] block mb-0.5">作息判讀：</span><strong id="nlpIntention"
+                                            class="text-[#D86979] text-sm">🔴 身:紅 (夜眠極短&lt;5h)</strong></div>
+                                    <div><span class="text-[#8C827A] block mb-0.5">心境判讀：</span><strong id="nlpStress"
+                                            class="text-[#D99B4E] text-sm">🟡 心:黃 (心緒緊繃)</strong></div>
+                                    <div><span class="text-[#8C827A] block mb-0.5">AI 提取軟標籤與身心靈建議：</span>
                                         <p id="nlpAdviceText"
                                             class="text-[#2E7D32] font-bold leading-relaxed bg-[#E8F5E9]/50 p-2 rounded-lg border border-[#C8E6C9]">
-                                            標籤：#狀態:失眠困擾、#狀態:焦慮不振｜推薦：528Hz 細胞修復與水晶缽睡眠放鬆工作坊</p>
+                                            標籤：#狀態:夜眠淺眠、#狀態:心緒緊繃｜建議：528Hz 水晶缽深層靜心與好眠放鬆工作坊</p>
                                     </div>
                                 </div>
                             </div>
@@ -623,13 +622,13 @@
                                         <div class="flex flex-wrap justify-center sm:justify-start gap-1.5">
                                             <button onclick="simulateVoiceSample('insomnia')"
                                                 class="px-2.5 py-1 bg-[#FFEBEE] hover:opacity-85 border border-[#FFCDD2] rounded-lg text-[11px] font-bold text-[#C62828] cursor-pointer">▶
-                                                紅燈：失眠高壓轉介</button>
+                                                紅燈：夜眠淺眠深度關懷</button>
                                             <button onclick="simulateVoiceSample('shoulder')"
                                                 class="px-2.5 py-1 bg-[#FFF8E1] hover:opacity-85 border border-[#FFE082] rounded-lg text-[11px] font-bold text-[#E65100] cursor-pointer">▶
                                                 黃燈：久坐肩頸緊繃</button>
                                             <button onclick="simulateVoiceSample('recovery')"
                                                 class="px-2.5 py-1 bg-[#E8F5E9] hover:opacity-85 border border-[#C8E6C9] rounded-lg text-[11px] font-bold text-[#2E7D32] cursor-pointer">▶
-                                                綠燈：音療茶席改善</button>
+                                                綠燈：音頻茶席平衡改善</button>
                                         </div>
                                     </div>
                                 </div>
@@ -642,29 +641,29 @@
                                             placeholder="如：C001 / Token_C001" class="voice-card-input">
                                     </div>
                                     <div class="space-y-1">
-                                        <label class="text-[11px] font-bold text-[#7C726A] block">2. [生活健康數據]</label>
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">2. [日常作息數據]</label>
                                         <input id="voiceFieldHealthData" type="text"
-                                            placeholder="如：睡眠 4.5h、飲水 800ml、久坐 9h" class="voice-card-input">
+                                            placeholder="如：休眠 4.5h、飲水 800ml、久坐 9h" class="voice-card-input">
                                     </div>
                                     <div class="space-y-1">
-                                        <label class="text-[11px] font-bold text-[#7C726A] block">3. [外顯狀態]</label>
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">3. [外顯氣色狀態]</label>
                                         <input id="voiceFieldAppearance" type="text"
-                                            placeholder="如：眼周疲憊、語速急促、雙肩緊繃" class="voice-card-input">
+                                            placeholder="如：神情疲憊、語速急促、雙肩緊繃" class="voice-card-input">
                                     </div>
                                     <div class="space-y-1">
-                                        <label class="text-[11px] font-bold text-[#7C726A] block">4. [主訴/興趣]</label>
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">4. [近期感受/興趣]</label>
                                         <input id="voiceFieldComplaint" type="text"
-                                            placeholder="如：半夜易醒、焦慮煩悶、對頌缽音療有興趣" class="voice-card-input">
+                                            placeholder="如：夜眠淺眠易醒、心緒緊繃、對頌缽音頻有興趣" class="voice-card-input">
                                     </div>
                                     <div class="space-y-1">
-                                        <label class="text-[11px] font-bold text-[#7C726A] block">5. [今日討論主題]</label>
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">5. [今日交流主題]</label>
                                         <input id="voiceFieldTopic" type="text"
-                                            placeholder="如：睡前減壓儀式與工作節奏調整" class="voice-card-input">
+                                            placeholder="如：睡前靜心儀式與生活步調調整" class="voice-card-input">
                                     </div>
                                     <div class="space-y-1">
-                                        <label class="text-[11px] font-bold text-[#7C726A] block">6. [下一步追蹤項目]</label>
+                                        <label class="text-[11px] font-bold text-[#7C726A] block">6. [下一步關懷項目]</label>
                                         <input id="voiceFieldNextStep" type="text"
-                                            placeholder="如：48小時電話關懷或啟動醫療行政轉介" class="voice-card-input">
+                                            placeholder="如：48小時電話關懷或啟動外部資源轉介" class="voice-card-input">
                                     </div>
                                 </div>
 
@@ -682,7 +681,7 @@
                             </div>
 
                             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                                <h4 class="text-xs font-bold text-[#7C726A]">🧠 結構化軟標籤擷取、情緒維度與專家對策匹配：</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">🧠 結構化軟標籤擷取、心緒維度與專家對策匹配：</h4>
                                 <div id="voiceNlpResult"
                                     class="p-4 rounded-xl bg-white border border-[#F0EBE1] space-y-3 text-xs">
                                     <p class="text-[#8C827A]">尚未進行分析，請點擊左側「紅/黃/綠燈範例」或填寫 6 大結構化小卡欄位後按分析。</p>
@@ -691,36 +690,35 @@
                         </div>
                     </div>
 
-                    <!-- 頁籤 3: 健檢報告 Vision 分析 -->
+                    <!-- 頁籤 3: 穿戴裝置與生活紀錄圖卡辨識 (非醫療判讀) -->
                     <div id="diagPanelOcr" class="space-y-4 w-full hidden">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-4 w-full">
-                                <h4 class="text-xs font-bold text-[#7C726A]">📸 上傳健檢報告 / 生理量測截圖進行 Vision OCR 辨識</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">📸 上傳穿戴裝置／生活作息圖卡進行 AI 軟標籤歸一化（非醫療判讀）</h4>
                                 <label
                                     class="flex flex-col items-center justify-center p-5 bg-white border-2 border-dashed border-[#D86979]/40 rounded-2xl cursor-pointer hover:bg-[#FAF8F5] transition-all text-center space-y-2">
                                     <span class="text-2xl">📄</span>
-                                    <span class="text-xs font-bold text-[#3D3531]">點擊選擇健檢圖片檔 (.png / .jpg /
-                                        .webp)</span>
-                                    <span class="text-[11px] text-[#8C827A]">系統將自動擷取血壓、空腹血糖、HRV 心率變異與皮質醇指標</span>
+                                    <span class="text-xs font-bold text-[#3D3531]">點擊選擇生活紀錄或手環 App 截圖 (.png / .jpg / .webp)</span>
+                                    <span class="text-[11px] text-[#8C827A]">系統僅擷取日常休眠時長、靜心分鐘數、步數與補水打卡並轉換為軟標籤，不判讀醫療報告</span>
                                     <input type="file" id="ocrFileInput" accept="image/*"
                                         onchange="handleOcrFileUpload(this)" class="hidden">
                                 </label>
-                                <img id="ocrPreviewImg" alt="健檢報告預覽"
+                                <img id="ocrPreviewImg" alt="生活圖卡預覽"
                                     class="hidden w-full max-h-44 object-contain rounded-xl border border-[#F0EBE1] bg-white p-1">
                                 <div class="flex flex-wrap gap-2">
                                     <button onclick="simulateOcrSample('stress')"
                                         class="px-3 py-1.5 bg-white hover:bg-[#F0EBE1]/60 border border-[#F0EBE1] rounded-xl text-[11px] font-bold text-[#3D3531] cursor-pointer">🧪
-                                        模擬範例 A：自律神經與高皮質醇</button>
+                                        模擬範例 A：穿戴手環夜眠節奏與靜心紀錄</button>
                                     <button onclick="simulateOcrSample('metabolic')"
                                         class="px-3 py-1.5 bg-white hover:bg-[#F0EBE1]/60 border border-[#F0EBE1] rounded-xl text-[11px] font-bold text-[#3D3531] cursor-pointer">🧪
-                                        模擬範例 B：代謝與血壓偏高</button>
+                                        模擬範例 B：日常步數、補水與伸展紀錄</button>
                                 </div>
                             </div>
                             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                                <h4 class="text-xs font-bold text-[#7C726A]">🔬 Vision OCR 臨床數據擷取與風險判定：</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">🔬 生活圖卡歸一化與身心靈燈號判讀：</h4>
                                 <div id="ocrResultContainer"
                                     class="p-4 rounded-xl bg-white border border-[#F0EBE1] space-y-3 text-xs">
-                                    <p class="text-[#8C827A]">請上傳健檢報告圖片，或點擊左側模擬範例以檢視 AI Vision 解析結果。</p>
+                                    <p class="text-[#8C827A]">請上傳日常作息圖卡截圖，或點擊左側模擬範例以檢視 AI 軟標籤歸一化結果。</p>
                                 </div>
                             </div>
                         </div>
@@ -738,9 +736,9 @@
                                 <span>📋</span>
                             </div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-[#3D3531]">雙軌身心評估與問卷模組 (BSRS-5 & EAP)</h3>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">雙軌身心靈平衡與生活自評模組 (BSRS-5 & EAP)</h3>
                                 <p class="text-xs text-[#8C827A] mt-0.5 font-medium">包含 4
-                                    大臨床身心評估量表、互動測驗與問卷動態寫入，系統自動計算燈號與標籤</p>
+                                    大身心靈平衡自評表、互動填答與時序動態寫入，系統自動轉為軟標籤與關懷燈號</p>
                             </div>
                         </div>
                     </div>
@@ -748,22 +746,22 @@
                     <!-- 4 大問卷 KPI 參考數據面板 -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">BSRS-5 完成率</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">心情溫度計完成率</span>
                             <span class="text-2xl font-black text-[#2E7D32]">92.0%</span>
                             <span class="text-[10px] text-[#2E7D32] block">🟢 26 份已完成</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">EAP 心理滿意度</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">職場平衡舒緩指數</span>
                             <span class="text-2xl font-black text-[#D99B4E]">84.5分</span>
                             <span class="text-[10px] text-[#2E7D32] block">較前測提升 +12分</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">ISI 失眠指數均分</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">夜間休憩節奏均分</span>
                             <span class="text-2xl font-black text-[#D86979]">8.5 分</span>
-                            <span class="text-[10px] text-[#D86979] block">屬於輕度失眠警示</span>
+                            <span class="text-[10px] text-[#D86979] block">需溫和作息微調</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">處方體驗滿意度</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">體驗活動滿意度</span>
                             <span class="text-2xl font-black text-[#8C76A6]">4.8 ★</span>
                             <span class="text-[10px] text-[#2E7D32] block">高滿意度回報</span>
                         </div>
@@ -772,25 +770,25 @@
                     <!-- 雙軌問卷評估向量圖表區塊 -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                         <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                            <h4 class="text-xs font-bold text-[#7C726A]">🎯 BSRS-5 簡式健康量表五維困擾得分</h4>
+                            <h4 class="text-xs font-bold text-[#7C726A]">🎯 BSRS-5 心情溫度計五維自評分布</h4>
                             <div class="w-full bg-white p-4 rounded-2xl border border-[#F0EBE1] space-y-3">
                                 <div class="space-y-1">
-                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>1. 睡眠障礙
-                                            (夜驚/難入睡)</span><span class="text-[#D86979]">3.2分 (高)</span></div>
+                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>1. 夜眠淺眠
+                                            (不易入睡/易醒)</span><span class="text-[#D86979]">3.2分 (待關懷)</span></div>
                                     <div class="w-full h-2 bg-[#FAF8F5] rounded-full overflow-hidden">
                                         <div class="h-full bg-[#D86979] rounded-full" style="width: 80%;"></div>
                                     </div>
                                 </div>
                                 <div class="space-y-1">
-                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>2. 焦慮不安
-                                            (緊張過亢)</span><span class="text-[#D99B4E]">2.8分 (中)</span></div>
+                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>2. 心緒緊繃
+                                            (步調緊湊難放鬆)</span><span class="text-[#D99B4E]">2.8分 (微調)</span></div>
                                     <div class="w-full h-2 bg-[#FAF8F5] rounded-full overflow-hidden">
                                         <div class="h-full bg-[#D99B4E] rounded-full" style="width: 70%;"></div>
                                     </div>
                                 </div>
                                 <div class="space-y-1">
-                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>3. 憂鬱情緒
-                                            (低落不振)</span><span class="text-[#8C76A6]">2.1分 (中)</span></div>
+                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>3. 情緒低潮
+                                            (心情提不起勁)</span><span class="text-[#8C76A6]">2.1分 (微調)</span></div>
                                     <div class="w-full h-2 bg-[#FAF8F5] rounded-full overflow-hidden">
                                         <div class="h-full bg-[#8C76A6] rounded-full" style="width: 52%;"></div>
                                     </div>
@@ -799,18 +797,18 @@
                         </div>
 
                         <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
-                            <h4 class="text-xs font-bold text-[#7C726A]">📈 EAP 心理問卷介入前後測對比改善</h4>
+                            <h4 class="text-xs font-bold text-[#7C726A]">📈 體驗活動參與前後自我感受對比</h4>
                             <div class="w-full bg-white p-4 rounded-2xl border border-[#F0EBE1] space-y-3">
                                 <div class="space-y-1">
-                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>工作壓力指數 (前測
-                                            45 ➔ 後測 78)</span><span class="text-[#2E7D32]">+33% 改善</span></div>
+                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>生活鬆弛感指數 (前測
+                                            45 ➔ 後測 78)</span><span class="text-[#2E7D32]">+33% 提升</span></div>
                                     <div class="w-full h-2.5 bg-[#FAF8F5] rounded-full overflow-hidden">
                                         <div class="h-full bg-[#2E7D32] rounded-full" style="width: 78%;"></div>
                                     </div>
                                 </div>
                                 <div class="space-y-1">
-                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>睡眠質量評分 (前測
-                                            50 ➔ 後測 82)</span><span class="text-[#2E7D32]">+32% 改善</span></div>
+                                    <div class="flex justify-between text-xs font-bold text-[#3D3531]"><span>夜間安穩休眠感 (前測
+                                            50 ➔ 後測 82)</span><span class="text-[#2E7D32]">+32% 提升</span></div>
                                     <div class="w-full h-2.5 bg-[#FAF8F5] rounded-full overflow-hidden">
                                         <div class="h-full bg-[#2E7D32] rounded-full" style="width: 82%;"></div>
                                     </div>
@@ -819,23 +817,23 @@
                         </div>
                     </div>
 
-                    <!-- 完整 4 大問卷量表卡片 Grid (All 4 Survey Cards) -->
+                    <!-- 完整 4 大自評量表卡片 Grid (All 4 Survey Cards) -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                         <!-- 1. BSRS-5 -->
                         <div
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex justify-between items-start gap-2">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">1. BSRS-5 簡式健康量表</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">1. BSRS-5 心情溫度計自評表</h4>
                                     <span
-                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D86979]/10 text-[#D86979] shrink-0">心情溫度計</span>
+                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D86979]/10 text-[#D86979] shrink-0">情緒覺察</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A] leading-relaxed">評估睡眠、緊張、易怒、憂鬱、劣勢感 5
-                                    大維度，快速篩檢心理健康狀態與臨床指標。</p>
+                                <p class="text-xs text-[#8C827A] leading-relaxed">自我覺察休眠、緊繃、煩躁、情緒低潮與自我接納 5
+                                    大生活感受，轉換為關懷軟標籤（非醫療評估）。</p>
                             </div>
                             <button onclick="openSurveyModal('bsrs')"
                                 class="px-4 py-2 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all w-full cursor-pointer">
-                                啟動 BSRS-5 測驗 ➔
+                                啟動心情溫度計自評 ➔
                             </button>
                         </div>
 
@@ -844,58 +842,58 @@
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex justify-between items-start gap-2">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">2. EAP 員工協助計畫身心調查</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">2. EAP 職場平衡與減壓自評</h4>
                                     <span
-                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D99B4E]/10 text-[#D99B4E] shrink-0">職場壓力</span>
+                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D99B4E]/10 text-[#D99B4E] shrink-0">職場平衡</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A] leading-relaxed">評估工作壓力、職業倦怠、專注力與組織支持感，協助企業進行職場健康促進管理。
+                                <p class="text-xs text-[#8C827A] leading-relaxed">覺察工作負荷、心緒疲憊感、專注力與同儕支持感，媒合適合企業的減壓沙龍活動。
                                 </p>
                             </div>
                             <button onclick="openSurveyModal('eap')"
                                 class="px-4 py-2 bg-gradient-to-r from-[#D99B4E] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all w-full cursor-pointer">
-                                啟動 EAP 測驗 ➔
+                                啟動職場平衡自評 ➔
                             </button>
                         </div>
 
-                        <!-- 3. 處方體驗前後測 -->
+                        <!-- 3. 體驗前後對比 -->
                         <div
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex justify-between items-start gap-2">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">3. 處方體驗前後測對比問卷</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">3. 身心靈體驗前後感受對比表</h4>
                                     <span
-                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#2E7D32]/10 text-[#2E7D32] shrink-0">處方追蹤</span>
+                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#2E7D32]/10 text-[#2E7D32] shrink-0">體驗回饋</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A] leading-relaxed">追蹤 432Hz 音療或動態肌力處方體驗前後之舒壓感受與主觀滿意度回饋。
+                                <p class="text-xs text-[#8C827A] leading-relaxed">追蹤 432Hz 音頻或樂齡伸展體驗前後之身心舒壓感受與主觀滿意度回饋。
                                 </p>
                             </div>
                             <button onclick="openSurveyModal('perception')"
                                 class="px-4 py-2 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all w-full cursor-pointer">
-                                啟動處方反饋 ➔
+                                啟動體驗回饋表 ➔
                             </button>
                         </div>
 
-                        <!-- 4. ISI 失眠指數 -->
+                        <!-- 4. 夜間休眠節奏自評 -->
                         <div
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex justify-between items-start gap-2">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">4. ISI 失眠嚴重度指數評估</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">4. 夜間休眠節奏自評表 (ISI 參考)</h4>
                                     <span
-                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#8C76A6]/10 text-[#8C76A6] shrink-0">睡眠量表</span>
+                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#8C76A6]/10 text-[#8C76A6] shrink-0">作息節奏</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A] leading-relaxed">針對入睡困難、夜間驚醒與早醒問題進行臨床級失眠程度分級與調適建議。</p>
+                                <p class="text-xs text-[#8C827A] leading-relaxed">自我檢視夜間難放鬆入睡、半夜易醒與早醒頻率，提供非醫療舒眠茶席與音頻建議。</p>
                             </div>
                             <button onclick="openSurveyModal('satisfaction')"
                                 class="px-4 py-2 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all w-full cursor-pointer">
-                                啟動 ISI 測驗 ➔
+                                啟動休眠節奏自評 ➔
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. BI 身心大盤 (view-analytics) -->
+            <!-- 4. BI 身心靈大盤 (view-analytics) -->
             <div id="view-analytics" class="w-full min-w-0 flex flex-col space-y-6 hidden">
                 <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-6 w-full crm-card-safe">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -904,32 +902,32 @@
                                 class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2E7D32] to-[#8C76A6] text-white flex items-center justify-center font-bold shadow-md shrink-0">
                                 <span>📊</span></div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-[#3D3531]">BI 身心數據大盤與即時運算中心</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時彙整多據點個案資料庫，動態呈現五核心常模對比與身心風險分佈</p>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">BI 身心靈數據大盤與即時運算中心</h3>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時彙整多據點個案資料庫，動態呈現五核心常模對比與身心靈燈號分佈</p>
                             </div>
                         </div>
                         <button onclick="syncWithGoogleSheet()"
                             class="px-3.5 py-2 bg-[#FAF8F5] border border-[#F0EBE1] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold text-xs rounded-xl shrink-0 cursor-pointer">
-                            💾 同步最新本地數據
+                            📊 開啟解耦專家對策庫
                         </button>
                     </div>
 
                     <!-- 4 大 KPI -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">個案總評估人數</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">個案總追蹤人數</span>
                             <span id="biTotalClients" class="text-2xl font-black text-[#3D3531]">10 人</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">平均五核心健康指數</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">平均五核心平衡指數</span>
                             <span id="biAvgScore" class="text-2xl font-black text-[#2E7D32]">70.4 分</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">高風險紅燈占比</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">紅燈深度關懷占比</span>
                             <span id="biHighRiskRate" class="text-2xl font-black text-[#D86979]">30.0%</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">本地儲存與即時同步</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">雙層雲端即時同步率</span>
                             <span id="biSyncStatus" class="text-2xl font-black text-[#8C76A6]">100%</span>
                         </div>
                     </div>
@@ -938,10 +936,10 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
                         <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-[#7C726A]">🎯 五核心人生動力雷達對比 (vs 健康常模)</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">🎯 五核心人生動力雷達對比 (vs 和諧常模)</h4>
                                 <select id="biRadarClientSelect" onchange="renderAnalyticsView()"
                                     class="bg-white border border-[#F0EBE1] rounded-xl px-2.5 py-1 text-xs font-bold text-[#3D3531] cursor-pointer">
-                                    <option value="AVG">全體平均 vs 健康常模</option>
+                                    <option value="AVG">全體平均 vs 和諧常模</option>
                                 </select>
                             </div>
                             <div
@@ -952,7 +950,7 @@
 
                         <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 w-full">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-bold text-[#7C726A]">🚦 各據點風險燈號分佈統計</h4>
+                                <h4 class="text-xs font-bold text-[#7C726A]">🚦 各據點身心靈平衡燈號分佈統計</h4>
                                 <span class="text-[11px] font-bold text-[#8C76A6]">即時動態分層</span>
                             </div>
                             <div
@@ -964,7 +962,7 @@
                 </div>
             </div>
 
-            <!-- 5. 生態圈據點與健管師名冊 + 熱門課程發布牆 (view-directory) -->
+            <!-- 5. 生態圈據點與引導師名冊 + 熱門課程發布牆 (view-directory) -->
             <div id="view-directory" class="w-full min-w-0 flex flex-col space-y-6 hidden">
                 <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-6 w-full crm-card-safe">
                     <!-- 標題與按鈕群 -->
@@ -977,7 +975,7 @@
                             </div>
                             <div>
                                 <h3 class="text-xl font-extrabold text-[#3D3531]">生態圈據點名冊與體驗課程活動牆</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">全台加盟據點與健管師共享：發布活動課程、服務項目與一鍵媒合</p>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">全台加盟據點與身心靈引導師共享：發布舒壓體驗課程與一鍵媒合</p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0 mobile-wrap-actions">
@@ -996,7 +994,7 @@
                     <div class="space-y-3 w-full">
                         <div class="flex items-center justify-between">
                             <h4 class="text-sm font-extrabold text-[#3D3531] flex items-center space-x-2">
-                                <span>🌟 全台據點最新體驗課程與服務項目 (全員共享互通)：</span>
+                                <span>🌟 全台據點最新體驗課程與生活活動 (全員共享互通)：</span>
                             </h4>
                             <span class="text-xs font-bold text-[#8C76A6] shrink-0">即時同步共享</span>
                         </div>
@@ -1006,7 +1004,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-[#F0EBE1] space-y-3 w-full">
-                        <h4 class="text-sm font-extrabold text-[#3D3531]">🏢 全台生態圈加盟據點與健管師通訊名冊：</h4>
+                        <h4 class="text-sm font-extrabold text-[#3D3531]">🏢 全台生態圈加盟據點與引導師通訊名冊：</h4>
                         <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
                             <!-- 由 JS 動態渲染據點卡片 -->
                         </div>
@@ -1027,13 +1025,13 @@
                             </div>
                             <div>
                                 <h3 class="text-xl font-extrabold text-[#3D3531]">跨 B 端據點個案轉介與智慧媒合中心</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">健管師與據點自由上架非藥物處方課程，一鍵配對傳接個案並啟動 20%
-                                    生態分潤鏈</p>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">據點與引導師自由上架非醫療身心靈課程，一鍵配對傳接並啟動 20%
+                                    生態服務分潤鏈</p>
                             </div>
                         </div>
                         <button onclick="openAddCourseModal()"
                             class="px-4 py-2.5 bg-gradient-to-r from-[#D99B4E] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-md hover:opacity-90 transition-all shrink-0 flex items-center space-x-1.5 cursor-pointer">
-                            <span>➕ 據點/健管師上架新課程</span>
+                            <span>➕ 據點/引導師上架新課程</span>
                         </button>
                     </div>
 
@@ -1158,10 +1156,10 @@
                             <span class="text-[10px] text-[#D86979] block">已核發轉介獎金</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
-                            <span class="text-xs font-bold text-[#8C827A] block">🧑‍⚕️ 協助角色津貼 (5%)</span>
+                            <span class="text-xs font-bold text-[#8C827A] block">🌿 協助角色津貼 (5%)</span>
                             <div id="totalSupportCommissionText" class="text-2xl font-black text-[#D99B4E] mt-1">NT$ 440
                             </div>
-                            <span class="text-[10px] text-[#D99B4E] block">個管健管師追蹤津貼</span>
+                            <span class="text-[10px] text-[#D99B4E] block">引導師追蹤與陪伴津貼</span>
                         </div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1">
                             <span class="text-xs font-bold text-[#8C827A] block">🏛️ 平台營運抽成 (5%)</span>
@@ -1246,9 +1244,9 @@
                                 <span>🏢</span>
                             </div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-[#3D3531]">跨業身心聯防 PowerTeam 夥伴管理</h3>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">跨業身心靈聯防 PowerTeam 夥伴管理</h3>
                                 <p class="text-xs text-[#8C827A] mt-0.5 font-medium">
-                                    整合心理諮商、音療手盤、芳療脈輪與樂齡運動四大專業區域，無縫支援跨店處方轉介</p>
+                                    整合深度傾聽陪伴、音頻手盤、芳療脈輪與樂齡伸展四大生活領域，無縫支援跨店活動媒合</p>
                             </div>
                         </div>
                         <button onclick="switchTab('matching')"
@@ -1263,16 +1261,16 @@
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">🧠 心理諮商與情緒支持團隊</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">🧠 深度傾聽與情緒陪伴團隊</h4>
                                     <span
                                         class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">🟢
                                         連線待命中</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A]">提供一對一深度傾聽、心理諮商與職涯壓力排解，主責高壓紅燈個案轉介承接。</p>
+                                <p class="text-xs text-[#8C827A]">提供一對一深度傾聽、情緒梳理與職場減壓陪伴，支援黃綠燈夥伴情緒紓壓（紅燈個案依規定轉介外部專業資源）。</p>
                                 <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-[#8C76A6]">
                                     <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#B2 暖光苑</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#職場高壓</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#情緒處方</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#職場步調緊湊</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#情緒舒壓活動</span>
                                 </div>
                             </div>
                             <button onclick="switchTab('matching')"
@@ -1284,18 +1282,18 @@
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">🎵 432Hz 頌缽與手盤音療團隊</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">🎵 432Hz 頌缽與手盤靜心團隊</h4>
                                     <span
                                         class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">🟢
                                         連線待命中</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A]">透過天然聲波振頻促進腦波α波化，達成全身深度放鬆與失眠緩解。</p>
+                                <p class="text-xs text-[#8C827A]">透過天然聲波共振引導身心深度放鬆，協助找回平穩安睡的生活節奏。</p>
                                 <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-[#D86979]">
                                     <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#B1
                                         源點身心靈</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#失眠困擾</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#夜眠淺眠</span>
                                     <span
-                                        class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#528Hz音療</span>
+                                        class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#528Hz音頻</span>
                                 </div>
                             </div>
                             <button onclick="switchTab('matching')"
@@ -1312,12 +1310,12 @@
                                         class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">🟢
                                         連線待命中</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A]">客製化植物精油調配、溫熱艾草經絡調理與能量脈輪平衡療程。</p>
+                                <p class="text-xs text-[#8C827A]">客製化植物精油調配、溫熱艾草舒緩體驗與能量脈輪平衡放鬆。</p>
                                 <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-[#D99B4E]">
                                     <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#B1
                                         源點身心靈</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#日常久坐</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#經絡舒緩</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#久坐僵硬</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#芳療舒緩</span>
                                 </div>
                             </div>
                             <button onclick="switchTab('matching')"
@@ -1329,17 +1327,17 @@
                             class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="text-base font-extrabold text-[#3D3531]">🍵 樂齡茶席與動態整復團隊</h4>
+                                    <h4 class="text-base font-extrabold text-[#3D3531]">🍵 樂齡茶席與活力伸展團隊</h4>
                                     <span
                                         class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">🟢
                                         連線待命中</span>
                                 </div>
-                                <p class="text-xs text-[#8C827A]">社區樂齡養生茶席與低衝擊動態肌力防跌整復活動，提升社交支持網。</p>
+                                <p class="text-xs text-[#8C827A]">社區樂齡養生茶席與溫和活力伸展交流活動，強化同儕與社區陪伴網絡。</p>
                                 <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-[#2E7D32]">
                                     <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#B3
-                                        綠野健管</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#社會處方</span>
-                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#運動處方</span>
+                                        綠野樂活</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#社區陪伴活動</span>
+                                    <span class="px-2 py-0.5 bg-white rounded-md border border-[#F0EBE1]">#動態伸展活動</span>
                                 </div>
                             </div>
                             <button onclick="switchTab('matching')"
@@ -1361,13 +1359,13 @@
                                 <span>🏘️</span>
                             </div>
                             <div>
-                                <h3 class="text-xl font-extrabold text-[#3D3531]">SaaS 租戶夥伴與健管師開通管理</h3>
-                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">總管理者總控：開通加盟據點/健管師帳號、配發系統權限與數據審核</p>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">SaaS 租戶夥伴與引導師開通管理</h3>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">總管理者總控：開通加盟據點/引導師帳號、配發系統權限與數據審核</p>
                             </div>
                         </div>
                         <button onclick="openAddTenantModal()"
                             class="px-4 py-2.5 bg-gradient-to-r from-[#D86979] via-[#C97A75] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-md hover:opacity-90 transition-all shrink-0 flex items-center space-x-1.5 cursor-pointer">
-                            <span>➕ 新增/開通加盟據點或健管師帳號</span>
+                            <span>➕ 新增/開通加盟據點或引導師帳號</span>
                         </button>
                     </div>
 
@@ -1378,20 +1376,20 @@
                                 class="text-2xl font-black text-[#3D3531]">3 家</span><span
                                 class="text-[10px] text-[#2E7D32] block">🟢 100% 正常連線</span></div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1"><span
-                                class="text-xs font-bold text-[#8C827A] block">駐點健管師總數</span><span
+                                class="text-xs font-bold text-[#8C827A] block">駐點引導師總數</span><span
                                 class="text-2xl font-black text-[#8C76A6]">12 位</span><span
                                 class="text-[10px] text-[#2E7D32] block">權限狀態良好</span></div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1"><span
                                 class="text-xs font-bold text-[#8C827A] block">本月 API 呼叫次數</span><span
                                 class="text-2xl font-black text-[#D99B4E]">15,400 次</span><span
-                                class="text-[10px] text-[#8C827A] block">含 AI 診斷對接</span></div>
+                                class="text-[10px] text-[#8C827A] block">含 AI 軟標籤對接</span></div>
                         <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-1"><span
                                 class="text-xs font-bold text-[#8C827A] block">續約與滿意度</span><span
                                 class="text-2xl font-black text-[#2E7D32]">98.5%</span><span
                                 class="text-[10px] text-[#2E7D32] block">極高合作意願</span></div>
                     </div>
 
-                    <!-- 租戶與健管師動態清單卡片牆 -->
+                    <!-- 租戶與引導師動態清單卡片牆 -->
                     <div id="tenantsListContainer" class="space-y-3 w-full">
                         <!-- 由 JS 動態渲染 -->
                     </div>
@@ -1408,7 +1406,7 @@
                         </div>
                         <div>
                             <h3 class="text-xl font-extrabold text-[#3D3531]">網狀廣播與跨據點即時事件佇列</h3>
-                            <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時發布廣播訊息與處方更新至全台加盟據點與健管師終端</p>
+                            <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時發布廣播訊息與身心靈對策更新至全台加盟據點與引導師終端</p>
                         </div>
                     </div>
 
@@ -1419,8 +1417,8 @@
                                 class="bg-white border border-[#F0EBE1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#3D3531] cursor-pointer">
                                 <option value="ALL">🌐 全台所有加盟據點</option>
                                 <option value="B1">🏪 B1 源點身心靈管理中心</option>
-                                <option value="B2">🏪 B2 暖光苑身心諮商診所</option>
-                                <option value="B3">🏪 B3 綠野社區健康管理中心</option>
+                                <option value="B2">🏪 B2 暖光苑身心靈靜心館</option>
+                                <option value="B3">🏪 B3 綠野樂活身心交流館</option>
                             </select>
                         </div>
                         <input type="text" id="meshBroadcastInput"
@@ -1464,7 +1462,7 @@
                         <span>⚙️</span>
                     </div>
                     <div>
-                        <h3 class="text-lg font-extrabold text-[#3D3531]">編輯本據點與健管師介紹</h3>
+                        <h3 class="text-lg font-extrabold text-[#3D3531]">編輯本據點與引導師介紹</h3>
                         <p class="text-xs text-[#8C827A] font-medium">更新發布您據點的簡介、專長領域與特色課程，即時展示於全台生態圈名冊中</p>
                     </div>
                 </div>
@@ -1476,15 +1474,15 @@
 
             <div class="space-y-4 text-xs font-semibold text-[#3D3531]">
                 <div class="space-y-1">
-                    <label class="block text-[#7C726A] font-bold">據點 / 診所全稱：</label>
+                    <label class="block text-[#7C726A] font-bold">合作據點 / 空間全稱：</label>
                     <input type="text" id="editTenantNameInput" value="源點身心靈管理中心"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="space-y-1">
-                        <label class="block text-[#7C726A] font-bold">駐點健管師 / 負責人：</label>
-                        <input type="text" id="editLeaderNameInput" value="榮健管師"
+                        <label class="block text-[#7C726A] font-bold">駐點引導師 / 負責人：</label>
+                        <input type="text" id="editLeaderNameInput" value="榮引導師"
                             class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                     </div>
                     <div class="space-y-1">
@@ -1496,14 +1494,14 @@
 
                 <div class="space-y-1">
                     <label class="block text-[#7C726A] font-bold">核心特色與服務專長 (逗號分開)：</label>
-                    <input type="text" id="editSpecialtyInput" value="芳療療癒, 脈輪能量分析, 432Hz頌缽音療"
+                    <input type="text" id="editSpecialtyInput" value="芳療薰香, 脈輪能量平衡, 432Hz頌缽音頻"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                 </div>
 
                 <div class="space-y-1">
                     <label class="block text-[#7C726A] font-bold">據點詳細介紹與服務特色說明：</label>
                     <textarea id="editDescInput" rows="3"
-                        class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl p-3 font-medium text-xs text-[#3D3531] focus:outline-none">源點身心靈管理中心致力於提供高品質身心健修與健康管理服務，結合科技評估與非藥物處方。</textarea>
+                        class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl p-3 font-medium text-xs text-[#3D3531] focus:outline-none">源點身心靈管理中心致力於提供高品質身心靈平衡與生活關懷服務，結合 AI 軟標籤追蹤與非醫療舒壓體驗。</textarea>
                 </div>
             </div>
 
@@ -1520,7 +1518,7 @@
         </div>
     </div>
 
-    <!-- 新增據點與健管師帳號 Modal (Add Tenant / Practitioner Modal) -->
+    <!-- 新增據點與引導師帳號 Modal (Add Tenant / Practitioner Modal) -->
     <div id="addTenantModal" onclick="if(event.target===this) closeAddTenantModal()"
         class="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
         <div
@@ -1532,7 +1530,7 @@
                         <span>➕</span>
                     </div>
                     <div>
-                        <h3 class="text-lg font-extrabold text-[#3D3531]">新增 / 開通加盟據點或健管師帳號</h3>
+                        <h3 class="text-lg font-extrabold text-[#3D3531]">新增 / 開通加盟據點或引導師帳號</h3>
                         <p class="text-xs text-[#8C827A] font-medium">總管理者專屬：填寫據點資訊並自動配發專屬系統帳號與權限</p>
                     </div>
                 </div>
@@ -1545,8 +1543,8 @@
             <div class="space-y-4 text-xs font-semibold text-[#3D3531]">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="space-y-1">
-                        <label class="block text-[#7C726A] font-bold">據點 / 診所全稱：</label>
-                        <input type="text" id="newTenantNameInput" placeholder="例如：內湖身心管理診所"
+                        <label class="block text-[#7C726A] font-bold">合作據點 / 空間全稱：</label>
+                        <input type="text" id="newTenantNameInput" placeholder="例如：內湖身心靈靜心館"
                             class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                     </div>
                     <div class="space-y-1">
@@ -1554,7 +1552,7 @@
                         <select id="newTenantTypeInput"
                             class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                             <option value="加盟據點">🏪 加盟據點 (完整 SaaS 功能)</option>
-                            <option value="駐點健管師">👨‍⚕️ 獨立駐點健管師</option>
+                            <option value="駐點引導師">🌿 獨立駐點引導師</option>
                             <option value="聯防盟友">🏢 跨業聯防夥伴</option>
                         </select>
                     </div>
@@ -1562,8 +1560,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="space-y-1">
-                        <label class="block text-[#7C726A] font-bold">駐點負責人 / 健管師姓名：</label>
-                        <input type="text" id="newLeaderNameInput" placeholder="例如：王健管師"
+                        <label class="block text-[#7C726A] font-bold">駐點負責人 / 引導師姓名：</label>
+                        <input type="text" id="newLeaderNameInput" placeholder="例如：王引導師"
                             class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                     </div>
                     <div class="space-y-1">
@@ -1575,7 +1573,7 @@
 
                 <div class="space-y-1">
                     <label class="block text-[#7C726A] font-bold">核心特色與服務專長：</label>
-                    <input type="text" id="newSpecialtyInput" placeholder="例如：耳穴保健, 頌缽音療, 心理輔導"
+                    <input type="text" id="newSpecialtyInput" placeholder="例如：植物芳療, 頌缽音頻靜心, 茶席交流"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                 </div>
             </div>
@@ -1617,7 +1615,7 @@
             </div>
 
             <div class="space-y-1.5">
-                <span class="text-xs font-bold text-[#7C726A] block">個案健康軟標籤</span>
+                <span class="text-xs font-bold text-[#7C726A] block">個案身心靈生活標籤</span>
                 <div id="modalTagsContainer" class="flex flex-wrap gap-2"></div>
             </div>
 
@@ -1626,16 +1624,16 @@
                 class="hidden p-4 rounded-2xl bg-[#FFEBEE] border border-[#FFCDD2] space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 text-[#C62828] font-black text-xs">
-                        <span>🔒 紅燈高危權責隔離已啟動</span>
-                        <span class="px-2 py-0.5 rounded-full bg-white border border-[#FFCDD2] text-[10px]">《醫師法》邊界管制</span>
+                        <span>🔒 紅燈深度關懷與資源隔離已啟動</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-[#FFCDD2] text-[10px]">非醫療邊界管制</span>
                     </div>
                     <button type="button" onclick="openMedicalReferralModal()"
                         class="px-3.5 py-1.5 bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">
-                        🏥 啟動特約醫療／長照行政轉介 ➔
+                        🏥 啟動外部專業／長照 1966 轉介 ➔
                     </button>
                 </div>
                 <p class="text-[11px] text-[#8E2424] font-semibold leading-relaxed">
-                    此個案綜合風險燈號為「🔴 紅燈」。系統已自動鎖定一般 B 端商業課程與健康活動推送，禁止承接開課；請健管師優先執行一對一關懷並協助轉介特約合作醫療院所或長照 1966 體系。
+                    此個案綜合平衡燈號為「🔴 紅燈」。系統已自動鎖定一般商業活動推送與開課媒合，請引導師優先執行一對一關懷並協助轉介外部特約專業資源或長照 1966 體系。
                 </p>
             </div>
 
@@ -1664,13 +1662,13 @@
             </div>
 
             <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
-                <span class="text-xs font-bold text-[#7C726A] block">個案日常主訴歷史與追蹤備註</span>
+                <span class="text-xs font-bold text-[#7C726A] block">個案日常近期感受與追蹤備註</span>
                 <p id="modalClientHistoryText"
                     class="text-xs text-[#3D3531] font-medium leading-relaxed whitespace-pre-line"></p>
             </div>
 
             <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3">
-                <span class="text-xs font-bold text-[#7C726A] block">AI 健康促進對策與狀態彙整（非醫療診斷）</span>
+                <span class="text-xs font-bold text-[#7C726A] block">AI 身心靈生活對策與狀態彙整（非醫療判讀）</span>
                 <div id="modalAiPrescriptionText" class="text-xs text-[#3D3531] font-medium space-y-3 leading-relaxed">
                 </div>
             </div>
@@ -1681,7 +1679,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="modalMedicalReferralBtn" type="button" onclick="openMedicalReferralModal()"
                         class="hidden px-4 py-2.5 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold text-xs shadow-md transition-all cursor-pointer">
-                        🏥 特約醫療／長照轉介
+                        🏥 外部專業／長照轉介
                     </button>
                     <button id="modalPushLineBtn" type="button" onclick="pushLinePrescriptionToClient()"
                         class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs shadow-md hover:opacity-90 transition-all cursor-pointer">
@@ -1708,8 +1706,8 @@
                         <span>➕</span>
                     </div>
                     <div>
-                        <h3 class="text-lg font-extrabold text-[#3D3531]">新增列管個案資料</h3>
-                        <p class="text-xs text-[#8C827A] font-medium">零信任資安保護：去識別化建立身心健修追蹤個案</p>
+                        <h3 class="text-lg font-extrabold text-[#3D3531]">新增身心靈關懷檔案</h3>
+                        <p class="text-xs text-[#8C827A] font-medium">零信任資安保護：去識別化建立身心靈平衡追蹤檔案</p>
                     </div>
                 </div>
                 <button onclick="closeAddClientModal()"
@@ -1754,8 +1752,8 @@
                 </div>
 
                 <div class="space-y-1">
-                    <label class="block text-[#7C726A] font-bold">健康標籤 (用逗號分開)：</label>
-                    <input type="text" id="newClientTagsInput" value="#狀態:失眠困擾, #生活:日常久坐"
+                    <label class="block text-[#7C726A] font-bold">身心靈生活標籤 (用逗號分開)：</label>
+                    <input type="text" id="newClientTagsInput" value="#狀態:夜眠淺眠, #生活:久坐僵硬"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
                 </div>
 
@@ -1763,7 +1761,7 @@
                 <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] cursor-pointer">
                     <input type="checkbox" id="newClientConsentCheck" checked class="mt-0.5 accent-[#8C76A6] shrink-0">
                     <span class="text-[11px] text-[#5A4634] leading-relaxed">
-                        <strong>《個資法》前置去識別化授權 (v3.5-2026)</strong>：本人已向當事人說明並取得同意，真實姓名與聯絡資料僅隔離保存於本據點私有資料庫，傳送至中央大平台進行 AI 軟標籤與媒合分析之欄位全面以 <code class="font-mono text-[#8C76A6]">Token_XXXX</code> 去識別化處理，且系統不提供醫療診斷。
+                        <strong>《個資法》前置去識別化授權 (v3.5-2026)</strong>：本人已向當事人說明並取得同意，真實姓名與聯絡資料僅隔離保存於本據點私有資料庫，傳送至中央大平台進行 AI 軟標籤與媒合分析之欄位全面以 <code class="font-mono text-[#8C76A6]">Token_XXXX</code> 去識別化處理，且系統僅作身心靈關懷判讀，不涉及醫療行為。
                     </span>
                 </label>
             </div>
@@ -1793,9 +1791,9 @@
                         <span>📋</span>
                     </div>
                     <div>
-                        <h3 id="modalSurveyTitle" class="text-lg font-extrabold text-[#3D3531]">BSRS-5 簡短心靈量表即時測驗</h3>
+                        <h3 id="modalSurveyTitle" class="text-lg font-extrabold text-[#3D3531]">BSRS-5 心情溫度計自評表</h3>
                         <p id="modalSurveySubtitle" class="text-xs text-[#8C827A] font-medium">
-                            請根據近一週的身心感受點選評分，提交後將同步寫入個案追蹤歷程</p>
+                            請根據近一週的身心靈感受點選評分，提交後將同步寫入個案追蹤歷程</p>
                     </div>
                 </div>
                 <button onclick="closeSurveyModal()"
@@ -1823,7 +1821,7 @@
             <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] cursor-pointer">
                 <input type="checkbox" id="surveyConsentCheck" checked class="mt-0.5 accent-[#8C76A6] shrink-0">
                 <span class="text-[11px] text-[#5A4634] leading-relaxed">
-                    <strong>前置授權與免責確認 (v3.5-2026)</strong>：本量表結果僅作為生活壓力評估、身心三色關懷燈號追蹤與非醫療健康促進建議，不取代醫師診斷；結果將以去識別化時序記錄於個案 <code class="font-mono text-[#8C76A6]">Token</code> 履歷。
+                    <strong>前置授權與非醫療確認 (v3.5-2026)</strong>：本自評結果僅作為生活步調覺察、身心靈三色關懷燈號追蹤與非醫療舒壓建議，不取代專業醫療評估；結果將以去識別化時序記錄於個案 <code class="font-mono text-[#8C76A6]">Token</code> 履歷。
                 </span>
             </label>
 
@@ -1854,7 +1852,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-extrabold text-[#3D3531]">五核心人生動力比重評估與打分</h3>
-                        <p class="text-xs text-[#8C827A] font-medium">健管師評估或量表算得出：調整 5 大維度 % 比重並產出弱項分析</p>
+                        <p class="text-xs text-[#8C827A] font-medium">引導師互動評估：調整 5 大生活維度 % 比重並產出平衡弱項解析</p>
                     </div>
                 </div>
                 <button onclick="closeEvalFiveCoreModal()"
@@ -1879,7 +1877,7 @@
                     <div class="space-y-1">
                         <div class="flex justify-between items-center text-xs">
                             <span
-                                class="font-bold text-[#D86979] flex items-center space-x-1"><span>❤️</span><span>健康動力</span></span>
+                                class="font-bold text-[#D86979] flex items-center space-x-1"><span>❤️</span><span>身心活力動力</span></span>
                             <span id="healthVal" class="font-black text-[#D86979]">80%</span>
                         </div>
                         <input type="range" id="healthSlider" min="0" max="100" value="80"
@@ -1948,7 +1946,7 @@
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] space-y-1">
-                    <span class="text-[11px] font-bold text-[#7C726A]">🤖 AI 弱項診斷解析：</span>
+                    <span class="text-[11px] font-bold text-[#7C726A]">🤖 AI 弱項平衡解析：</span>
                     <p id="evalAiWarningText" class="text-xs text-[#C62828] font-bold">
                         ⚠️ 檢測到【💼 事業動力】嚴重偏低 (15%)，專家建議提升退休後自我價值感與學習熱情。
                     </p>
@@ -1968,7 +1966,7 @@
         </div>
     </div>
 
-    <!-- 1. 據點/健管師上架新課程 Modal (Add Course Modal) -->
+    <!-- 1. 據點/引導師上架新課程 Modal (Add Course Modal) -->
     <div id="addCourseModal" onclick="if(event.target===this) closeAddCourseModal()"
         class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div
@@ -1981,8 +1979,8 @@
                         <span>🎓</span>
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#3D3531]">據點 / 健管師上架新課程活動</h3>
-                        <p class="text-xs text-[#8C827A] mt-0.5 font-medium">發布非藥物處方供全台據點一鍵傳接媒合</p>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">據點 / 引導師上架新課程活動</h3>
+                        <p class="text-xs text-[#8C827A] mt-0.5 font-medium">發布非醫療身心靈舒壓體驗供全台據點一鍵傳接媒合</p>
                     </div>
                 </div>
                 <button onclick="closeAddCourseModal()"
@@ -1992,7 +1990,7 @@
                 <div>
                     <label class="block font-bold text-[#7C726A] mb-1">課程 / 服務活動名稱 <span
                             class="text-[#D86979]">*</span></label>
-                    <input type="text" id="newCourseTitle" placeholder="例如：528Hz 脈輪頌缽深層釋壓工作坊"
+                    <input type="text" id="newCourseTitle" placeholder="例如：528Hz 脈輪頌缽深層靜心工作坊"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-2xl px-4 py-2.5 font-bold text-[#3D3531] focus:outline-none">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2003,7 +2001,7 @@
                             class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-2xl px-3 py-2.5 font-bold text-[#3D3531]">
                             <option value="B1 源點身心靈">B1 源點身心靈</option>
                             <option value="B2 暖光苑">B2 暖光苑</option>
-                            <option value="B3 綠野健管">B3 綠野健管</option>
+                            <option value="B3 綠野樂活">B3 綠野樂活</option>
                         </select>
                     </div>
                     <div>
@@ -2031,13 +2029,13 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-[#7C726A] mb-1">適合對象 / 健康標籤 (用逗號隔開)</label>
-                    <input type="text" id="newCourseTags" placeholder="例如：失眠困擾, 焦慮不振, 日常久坐, 情緒處方"
+                    <label class="block font-bold text-[#7C726A] mb-1">適合對象 / 身心靈生活標籤 (用逗號隔開)</label>
+                    <input type="text" id="newCourseTags" placeholder="例如：夜眠淺眠, 心緒緊繃, 久坐僵硬, 情緒舒壓活動"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-2xl px-4 py-2.5 font-bold text-[#3D3531]">
                 </div>
                 <div>
-                    <label class="block font-bold text-[#7C726A] mb-1">課程特色與非藥物處方介紹</label>
-                    <textarea id="newCourseDesc" rows="2" placeholder="詳細描述課程體驗與照護重點..."
+                    <label class="block font-bold text-[#7C726A] mb-1">課程特色與非醫療舒壓體驗介紹</label>
+                    <textarea id="newCourseDesc" rows="2" placeholder="詳細描述課程體驗與身心靈陪伴重點..."
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-2xl p-3 font-semibold text-[#3D3531] focus:outline-none"></textarea>
                 </div>
             </div>
@@ -2065,7 +2063,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 id="matchModalCourseTitle" class="text-base font-extrabold text-[#3D3531]">一鍵跨店媒合傳接個案</h3>
-                        <p id="matchModalCourseSub" class="text-xs text-[#8C827A] mt-0.5 font-medium">將此課程推播給目標個案並建立 20%
+                        <p id="matchModalCourseSub" class="text-xs text-[#8C827A] mt-0.5 font-medium">將此體驗活動推播給目標個案並建立 20%
                             生態分潤工單</p>
                     </div>
                 </div>
@@ -2083,23 +2081,23 @@
 
                 <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
                     <div class="flex justify-between items-center gap-2">
-                        <span class="font-bold text-[#7C726A]">🤖 AI 標籤契合度評估：</span>
+                        <span class="font-bold text-[#7C726A]">🤖 AI 標籤契合度判讀：</span>
                         <span id="matchFitScore"
                             class="text-xs font-black text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">96%
                             極高契合</span>
                     </div>
-                    <p id="matchFitReason" class="text-[#8C827A] leading-relaxed">個案主訴睡眠障礙與身心高壓，與本課程之非藥物處方高度吻合！</p>
+                    <p id="matchFitReason" class="text-[#8C827A] leading-relaxed">個案具有夜間休憩微調與身心舒壓需求，與本體驗課程高度契合！</p>
                 </div>
 
                 <div id="matchRedLockAlert" class="hidden p-3.5 rounded-2xl bg-[#FFEBEE] border border-[#FFCDD2] space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-black text-[#C62828]">🔒 紅燈個案權責隔離鎖定</span>
+                        <span class="text-xs font-black text-[#C62828]">🔒 紅燈個案資源隔離鎖定</span>
                         <button type="button" onclick="closeMatchModal(); openMedicalReferralModal(document.getElementById('matchClientSelect').value);"
                             class="px-2.5 py-1 bg-[#C62828] text-white text-[11px] font-bold rounded-lg cursor-pointer">
-                            🏥 改為醫療／長照轉介
+                            🏥 改為外部專業／長照轉介
                         </button>
                     </div>
-                    <p class="text-[11px] text-[#8E2424] leading-relaxed">依《醫師法》邊界規範，🔴 紅燈高危個案禁止建立商業課程轉介工單，請改由特約醫療院所／長照行政轉介流程處理。</p>
+                    <p class="text-[11px] text-[#8E2424] leading-relaxed">依《醫療法》《醫師法》非醫療邊界規範，🔴 紅燈深度關懷個案禁止建立商業課程轉介工單，請改由外部特約專業資源／長照 1966 轉介處理。</p>
                 </div>
 
                 <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
@@ -2147,8 +2145,8 @@
                         <span>🏥</span>
                     </div>
                     <div>
-                        <h3 class="text-base font-extrabold text-[#B71C1C]">紅燈高危權責隔離｜特約醫療／長照行政轉介單</h3>
-                        <p class="text-[11px] text-[#8E2424] font-medium">嚴守《醫師法》邊界，僅傳遞去識別化摘要並對接專業醫療／1966 資源</p>
+                        <h3 class="text-base font-extrabold text-[#B71C1C]">紅燈深度關懷隔離｜外部專業／長照 1966 轉介單</h3>
+                        <p class="text-[11px] text-[#8E2424] font-medium">嚴守《醫療法》《醫師法》非醫療邊界，僅傳遞去識別化摘要並協助對接外部專業或長照 1966 資源</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeMedicalReferralModal()"
@@ -2160,31 +2158,31 @@
                     <strong id="medRefClientLabel" class="font-black text-[#C62828]">C001 (Token_C001)</strong>
                 </div>
                 <div class="space-y-1">
-                    <label class="block font-bold text-[#7C726A]">轉介類型：</label>
+                    <label class="block font-bold text-[#7C726A]">外部轉介資源類型：</label>
                     <select id="medRefTypeSelect"
                         class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3.5 py-2.5 font-bold text-[#3D3531]">
-                        <option value="特約醫療院所門診行政轉介">🏥 特約醫療院所門診行政轉介（睡眠／身心／神經內科）</option>
+                        <option value="外部特約醫療與專業諮詢轉介">🏥 外部特約醫療或專業諮詢機構轉介</option>
                         <option value="長照 1966 照顧管理中心轉介">👵 衛福部 1966 長照專線／社區照管中心轉介</option>
-                        <option value="社區心理衛生中心關懷轉介">💜 縣市社區心理衛生中心／家屬聯合關懷轉介</option>
+                        <option value="社區關懷中心聯合支持轉介">💜 縣市社區關懷中心／家屬聯合陪伴轉介</option>
                     </select>
                 </div>
                 <div class="space-y-1">
-                    <label class="block font-bold text-[#7C726A]">承接醫療院所／公衛機構名稱：</label>
-                    <input id="medRefInstitutionInput" type="text" value="臺北信義特約身心暨睡眠聯合診所"
+                    <label class="block font-bold text-[#7C726A]">承接外部專業／公衛機構名稱：</label>
+                    <input id="medRefInstitutionInput" type="text" value="臺北信義特約外部專業暨睡眠諮詢合作機構"
                         class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3.5 py-2.5 font-bold text-[#3D3531]">
                 </div>
                 <div class="space-y-1">
-                    <label class="block font-bold text-[#7C726A]">去識別化轉介摘要與處置備註：</label>
+                    <label class="block font-bold text-[#7C726A]">去識別化轉介摘要與關懷備註：</label>
                     <textarea id="medRefReasonInput" rows="3"
-                        placeholder="簡述紅燈預警觸發原因、近 2 週睡眠或情緒波動觀察重點..."
-                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-3 font-medium text-[#3D3531]">近兩週睡眠低於 5 小時且壓力風險指數達紅燈警戒，依規定鎖定一般商業活動並轉請專業醫療評估。</textarea>
+                        placeholder="簡述紅燈觸發原因、近 2 週作息與情緒波動觀察重點..."
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-3 font-medium text-[#3D3531]">近兩週夜間休眠低於 5 小時且身心負荷指數達紅燈警戒，依規定鎖定一般商業活動並轉請外部專業評估。</textarea>
                 </div>
             </div>
             <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end space-x-3">
                 <button type="button" onclick="closeMedicalReferralModal()"
                     class="px-4 py-2 rounded-xl border border-[#EAE4DC] text-[#7C726A] font-bold cursor-pointer">取消</button>
                 <button type="button" onclick="submitMedicalReferral()"
-                    class="px-5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold shadow-md cursor-pointer">✅ 確立行政轉介單並留存稽核 Log</button>
+                    class="px-5 py-2 rounded-xl bg-[#C62828] hover:bg-[#B71C1C] text-white font-bold shadow-md cursor-pointer">✅ 確立外部轉介單並留存稽核 Log</button>
             </div>
         </div>
     </div>
@@ -2200,7 +2198,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-[#3D3531]">解耦式專家對策資料庫（Google Sheets 即時同步）</h3>
-                        <p class="text-[11px] text-[#8C827A] font-medium">AI 僅輸出軟標籤與燈號；五行精油、432Hz/528Hz 音療、社區時間銀行對策由專家顧問團於試算表免寫程式維護</p>
+                        <p class="text-[11px] text-[#8C827A] font-medium">AI 僅輸出軟標籤與燈號；五行精油香氛、432Hz/528Hz 音頻、生活陪伴與社區時間銀行對策由身心靈引導師顧問團於試算表免寫程式維護</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeExpertRulesModal()"
@@ -2242,10 +2240,10 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
-    <!-- JS 腳本引用（依賴順序：診斷資料庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="wellness-diagnosis-db.js?v=20261129c"></script>
-    <script src="crm-cloud-sync.js?v=20261129c"></script>
-    <script src="app_v2.js?v=20261129c"></script>
+    <!-- JS 腳本引用（依賴順序：身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
+    <script src="wellness-diagnosis-db.js?v=20261130a"></script>
+    <script src="crm-cloud-sync.js?v=20261130a"></script>
+    <script src="app_v2.js?v=20261130a"></script>
 </body>
 
 </html>

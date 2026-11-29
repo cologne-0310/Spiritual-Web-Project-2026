@@ -9,26 +9,26 @@ const FALLBACK_EXPERT_RULES = [
     {
         rule_code: 'R-RED-01',
         light_level: 'red',
-        match_tags: ['失眠困擾', '高壓焦慮', '體能退化', '偏頭痛'],
-        essential_oil: '暫停常態方案；僅供舒緩薰香輔助情緒安撫',
-        sound_therapy: '528Hz 深度修復靜心音頻（非醫療輔助）',
-        community_action: '【強制權責隔離】鎖定商業推銷派單，立即啟動特約醫療院所／長照 1966 行政轉介',
+        match_tags: ['夜眠淺眠', '心緒緊繃', '肌力需保養', '頭部緊繃疲勞'],
+        essential_oil: '暫停常態體驗；僅供溫和植萃薰香輔助情緒安撫',
+        sound_therapy: '528Hz 深度靜心與平靜共振音頻（非醫療輔助）',
+        community_action: '【紅燈深度關懷】鎖定商業推銷派單，優先提供特約合作醫療／長照 1966 外部轉介協助',
         expert_author: '黃孔良博士 & 侯富霞 & 羅芝華'
     },
     {
         rule_code: 'R-YEL-01',
         light_level: 'yellow',
-        match_tags: ['失眠困擾', '晚睡'],
-        essential_oil: '木行疏肝解鬱精油（佛手柑＋真正薰衣草）睡前嗅吸',
-        sound_therapy: '432Hz 安定心率手盤與睡眠引導聲波',
-        community_action: '安排健管師電話關懷與晚間助眠茶飲體驗',
+        match_tags: ['夜眠淺眠', '作息偏晚'],
+        essential_oil: '木行舒心解鬱精油（佛手柑＋真正薰衣草）睡前嗅吸',
+        sound_therapy: '432Hz 安定節奏手盤與夜間靜心聲波',
+        community_action: '安排引導師電話關懷與晚間草本舒心茶飲體驗',
         expert_author: '黃孔良博士 & 侯富霞'
     },
     {
         rule_code: 'R-YEL-02',
         light_level: 'yellow',
-        match_tags: ['焦慮不振', '職場高壓', '孤獨感'],
-        essential_oil: '水行安神靜心精油（岩蘭草＋檀香）擴香平衡',
+        match_tags: ['心緒緊繃', '職場步調緊湊', '渴望同儕陪伴'],
+        essential_oil: '水行安神靜心精油（岩蘭草＋檀香）空間擴香平衡',
         sound_therapy: '432Hz 呼吸同步手盤放鬆練習',
         community_action: '引導參與社區時間銀行互助換工與同儕茶聚',
         expert_author: '侯富霞 & 羅芝華'
@@ -36,16 +36,16 @@ const FALLBACK_EXPERT_RULES = [
     {
         rule_code: 'R-YEL-03',
         light_level: 'yellow',
-        match_tags: ['日常久坐', '肩頸酸痛', '運動耗損'],
-        essential_oil: '土金行溫經通絡艾草／甜馬鬱蘭舒緩油按摩',
-        sound_therapy: '432Hz 筋膜律動放鬆引導',
-        community_action: '報名低衝擊經絡伸展班與補水提醒打卡',
+        match_tags: ['久坐僵硬', '肩頸緊繃', '運動後需舒緩'],
+        essential_oil: '土金行溫熱艾草／甜馬鬱蘭舒緩精油塗抹放鬆',
+        sound_therapy: '432Hz 身心律動伸展引導',
+        community_action: '邀請參與低衝擊樂齡伸展班與日常補水提醒打卡',
         expert_author: '黃孔良博士 & 羅芝華'
     },
     {
         rule_code: 'R-GRN-01',
         light_level: 'green',
-        match_tags: ['花草茶席', '規律運動', '手盤音療'],
+        match_tags: ['花草茶席', '規律運動', '手盤音頻'],
         essential_oil: '日常清心薄荷／甜橙精油空間擴香',
         sound_therapy: '432Hz／528Hz 自我靜心脈輪共振保養',
         community_action: '持續參與社區花草茶席、綠色園藝與志工培訓',
@@ -54,10 +54,10 @@ const FALLBACK_EXPERT_RULES = [
     {
         rule_code: 'R-DEFAULT',
         light_level: 'yellow',
-        match_tags: ['健康管理', '日常關懷追蹤'],
+        match_tags: ['身心靈保養', '日常關懷追蹤'],
         essential_oil: '依五核心弱項搭配天然植萃芳香保養',
         sound_therapy: '432Hz 輕度音頻平衡練習',
-        community_action: '建立社區互助連結並每兩週追蹤一次微問卷',
+        community_action: '建立社區互助連結並每兩週追蹤一次生活自評小卡',
         expert_author: 'SITI 專家顧問團'
     }
 ];
@@ -192,7 +192,7 @@ function mapCsvRowsToRules(rows, sourceUrl) {
         rules.push({
             rule_code: ruleCode,
             light_level: normalizeLightLevel(idxLight >= 0 ? cols[idxLight] : 'yellow'),
-            match_tags: matchTags.length ? matchTags : ['健康管理'],
+            match_tags: matchTags.length ? matchTags : ['身心靈保養'],
             essential_oil: essentialOil,
             sound_therapy: soundTherapy,
             community_action: communityAction,

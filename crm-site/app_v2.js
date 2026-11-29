@@ -54,54 +54,54 @@ window.openInteractiveSurveyModal = function(type) {
 
 window.filterByTag = function(tag) {
     if (tag === 'all') tag = 'ALL';
-    if (tag === '睡眠障礙') tag = '失眠困擾';
-    if (tag === '焦慮過亢') tag = '焦慮不振';
-    if (tag === '肩頸酸痛') tag = '日常久坐';
+    if (tag === '睡眠障礙' || tag === '失眠困擾') tag = '夜眠淺眠';
+    if (tag === '焦慮過亢' || tag === '焦慮不振') tag = '心緒緊繃';
+    if (tag === '肩頸酸痛' || tag === '日常久坐') tag = '久坐僵硬';
     window.filterClientByTag(tag);
 };
 
 // ===== 預設資料庫範本 (可供重置還原) =====
 const DEFAULT_TENANTS_DATABASE = [
-    { id: 'B1', name: '源點身心靈管理中心', leader: '榮健管師', region: '台北大安', specialty: '芳療療癒, 脈輪能量分析, 432Hz頌缽音療', desc: '源點身心靈管理中心致力於提供高品質身心健修與健康管理服務，結合科技評估與非藥物處方。', status: '🟢 正常營運' },
-    { id: 'B2', name: '暖光苑身心諮商診所', leader: '張院長', region: '台北信義', specialty: '432Hz 頌缽手盤音療, 心理輔導', desc: '結合身心靈音療與個別化諮商，專為職場高壓族群提供深度支持。', status: '🟢 正常營運' },
-    { id: 'B3', name: '綠野社區健康管理中心', leader: '李健管師', region: '台中西屯', specialty: '樂齡花草茶席, 肌力整復', desc: '社區型預防醫學與身心健康中心，聚焦樂齡促進與社交支持網。', status: '🟢 正常營運' }
+    { id: 'B1', name: '源點身心靈管理中心', leader: '榮引導師', region: '台北大安', specialty: '芳療薰香, 脈輪能量平衡, 432Hz頌缽音頻', desc: '源點身心靈管理中心致力於提供高品質身心靈平衡與生活關懷服務，結合 AI 軟標籤追蹤與非醫療舒壓體驗。', status: '🟢 正常營運' },
+    { id: 'B2', name: '暖光苑身心靈靜心館', leader: '張館長', region: '台北信義', specialty: '432Hz 頌缽手盤音頻, 深度傾聽陪伴', desc: '結合身心靈靜心音頻與一對一深度陪伴支持，專為職場步調緊湊族群提供溫和減壓調適。', status: '🟢 正常營運' },
+    { id: 'B3', name: '綠野樂活身心交流館', leader: '李引導師', region: '台中西屯', specialty: '樂齡花草茶席, 活力伸展', desc: '社區型樂活交流與身心靈支持據點，聚焦銀髮陪伴與社區時間銀行社交支持網。', status: '🟢 正常營運' }
 ];
 
 const DEFAULT_CLIENTS_DATA = [
     {
         id: 'C001', tokenId: 'Token_C001', tenantId: 'B1', tenantName: 'B1 源點',
         gender: '男', ageGroup: '40~60歲', region: '大安',
-        bodyLight: '🔴 身:紅 (睡眠<5h)', mindLight: '🔴 心:紅 (焦慮不振)', isRedLocked: true,
-        tags: ['#生活:水分不足', '#生活:日常久坐', '#狀態:焦慮不振', '#狀態:失眠困擾', '#興趣:音療學習'],
+        bodyLight: '🔴 身:紅 (夜眠極短<5h)', mindLight: '🔴 心:紅 (心緒高度緊繃)', isRedLocked: true,
+        tags: ['#生活:補水提醒', '#生活:久坐僵硬', '#狀態:心緒緊繃', '#狀態:夜眠淺眠', '#興趣:音頻靜心'],
         radar: { health: 80, wealth: 25, love: 85, family: 50, work: 15 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: 'LINE前置授權問卷', riskIndex: 62, nervousness: 65, sadness: 48, anger: 30, note: '初診登錄：睡眠偶發不足 5.5h，伴隨退休財務煩惱', recommendedAction: '建議參與 432Hz 睡眠音療探索' },
-            { date: '11/15', source: 'BSRS-5量表', riskIndex: 74, nervousness: 78, sadness: 56, anger: 35, note: '夜驚頻率增加，BSRS-5 總分達 11 分', recommendedAction: '啟動一對一關懷追蹤' },
-            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 84, nervousness: 86, sadness: 68, anger: 42, note: '口述加班與失眠不到4小時，焦慮感升高', recommendedAction: '鎖定商業課並評估睡眠門診轉介' },
-            { date: '11/28', source: '個管追蹤複評', riskIndex: 81, nervousness: 82, sadness: 62, anger: 38, note: '維持紅燈高危權責隔離，待機轉介特約醫療院所', recommendedAction: '特約醫療院所睡眠門診行政轉介' }
+            { date: '11/08', source: 'LINE前置授權問卷', riskIndex: 62, nervousness: 65, sadness: 48, anger: 30, note: '初次建檔登錄：夜眠偶發不足 5.5h，伴隨退休財務煩憂', recommendedAction: '建議參與 432Hz 夜眠靜心探索' },
+            { date: '11/15', source: 'BSRS-5心情溫度計', riskIndex: 74, nervousness: 78, sadness: 56, anger: 35, note: '夜半易醒頻率增加，心情溫度計總分達 11 分', recommendedAction: '啟動一對一關懷追蹤' },
+            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 84, nervousness: 86, sadness: 68, anger: 42, note: '口述加班與夜眠不足4小時，心緒緊繃感升高', recommendedAction: '鎖定商業活動並啟動外部專業休眠資源轉介' },
+            { date: '11/28', source: '個管追蹤複評', riskIndex: 81, nervousness: 82, sadness: 62, anger: 38, note: '維持紅燈深度關懷與資源隔離，待機轉介外部合作專業機構', recommendedAction: '外部合作單位休眠專業諮詢轉介' }
         ],
-        history: '近期睡眠品質極差，每晚睡不到4小時。伴隨肩頸緊繃與心理焦慮偏高；屬紅燈高危預警，已鎖定一般商業派單並待醫療行政轉介確認。'
+        history: '近期夜間休憩品質欠佳，每晚休眠不到4小時，伴隨肩頸緊繃與心緒高度緊繃；屬紅燈深度關懷對象，已鎖定商業推廣並優先對接外部專業資源轉介確認。'
     },
     {
         id: 'C002', tokenId: 'Token_C002', tenantId: 'B1', tenantName: 'B1 源點',
         gender: '女', ageGroup: '20~40歲', region: '大安',
-        bodyLight: '🟡 身:黃 (肩頸酸)', mindLight: '🟢 心:綠 (狀態好)', isRedLocked: false,
-        tags: ['#生活:日常久坐', '#習慣:晚睡', '#興趣:手盤音療'],
+        bodyLight: '🟡 身:黃 (肩頸緊繃)', mindLight: '🟢 心:綠 (心境平穩)', isRedLocked: false,
+        tags: ['#生活:久坐僵硬', '#習慣:作息偏晚', '#興趣:手盤音頻'],
         radar: { health: 65, wealth: 60, love: 75, family: 70, work: 80 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: 'LINE前置授權問卷', riskIndex: 58, nervousness: 52, sadness: 32, anger: 25, note: '長期辦公室久坐，肩頸痠痛與晚睡習慣', recommendedAction: '建議艾草舒緩與補水提醒' },
-            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 51, nervousness: 44, sadness: 28, anger: 20, note: '開始調整睡前儀式，情緒明顯緩和', recommendedAction: '參與 432Hz 聲波手盤音療' },
-            { date: '11/22', source: '體驗後測回饋', riskIndex: 42, nervousness: 34, sadness: 20, anger: 16, note: '肩頸僵硬緩解，入睡時間縮短', recommendedAction: '持續每週一次手盤音療' },
-            { date: '11/28', source: '週追蹤微問卷', riskIndex: 36, nervousness: 28, sadness: 18, anger: 14, note: '心理維持綠燈穩定，生理剩餘輕微久坐提醒', recommendedAction: '維持生活好習慣並鼓勵茶席社團' }
+            { date: '11/08', source: 'LINE前置授權問卷', riskIndex: 58, nervousness: 52, sadness: 32, anger: 25, note: '長期辦公室久坐，肩頸緊繃與作息偏晚習慣', recommendedAction: '建議艾草舒緩與補水提醒' },
+            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 51, nervousness: 44, sadness: 28, anger: 20, note: '開始調整睡前儀式，心緒明顯緩和', recommendedAction: '參與 432Hz 聲波手盤音頻體驗' },
+            { date: '11/22', source: '體驗後測回饋', riskIndex: 42, nervousness: 34, sadness: 20, anger: 16, note: '肩頸僵硬緩解，入睡時間縮短', recommendedAction: '持續每週一次手盤音頻體驗' },
+            { date: '11/28', source: '週追蹤微問卷', riskIndex: 36, nervousness: 28, sadness: 18, anger: 14, note: '心理維持綠燈穩定，體態與作息剩餘輕微久坐提醒', recommendedAction: '維持生活好習慣並鼓勵茶席社團' }
         ],
-        history: '長期辦公室坐姿不良，肩頸稍有緊繃；經 432Hz 音療調整後情緒穩定，持續追蹤作息。'
+        history: '長期辦公桌前久坐導致肩頸微有緊繃，經 432Hz 手盤音頻放鬆後心境維持平穩，持續追蹤作息節奏。'
     },
     {
         id: 'C003', tokenId: 'Token_C003', tenantId: 'B1', tenantName: 'B1 源點',
         gender: '女', ageGroup: '60~80歲', region: '大安',
-        bodyLight: '🟢 身:綠 (狀態佳)', mindLight: '🟢 心:綠 (心情好)', isRedLocked: false,
+        bodyLight: '🟢 身:綠 (活力順暢)', mindLight: '🟢 心:綠 (心情愉悅)', isRedLocked: false,
         tags: ['#習慣:規律運動', '#興趣:花草茶席'],
         radar: { health: 88, wealth: 70, love: 90, family: 85, work: 60 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
@@ -109,69 +109,69 @@ const DEFAULT_CLIENTS_DATA = [
             { date: '11/08', source: '微問卷基線', riskIndex: 28, nervousness: 22, sadness: 18, anger: 12, note: '作息規律，每日固定步行 40 分鐘', recommendedAction: '持續社區花草茶席互動' },
             { date: '11/15', source: '社區茶席簽到', riskIndex: 24, nervousness: 20, sadness: 15, anger: 10, note: '參與大安花草茶席心情愉悅', recommendedAction: '維持時間銀行志工參與' },
             { date: '11/22', source: '15秒語音口述小卡', riskIndex: 22, nervousness: 18, sadness: 14, anger: 10, note: '口述精神充沛、夜眠安穩', recommendedAction: '推薦青銀共創手作課程' },
-            { date: '11/28', source: '週追蹤微問卷', riskIndex: 19, nervousness: 15, sadness: 12, anger: 8, note: '身心和諧綠燈，社區支持網穩固', recommendedAction: '維持當前保養節奏' }
+            { date: '11/28', source: '週追蹤微問卷', riskIndex: 19, nervousness: 15, sadness: 12, anger: 8, note: '身心靈和諧綠燈，社區支持網穩固', recommendedAction: '維持當前保養節奏' }
         ],
-        history: '每週參加大安區養生花草茶席與社區散步團，作息規律且身心狀態穩定。'
+        history: '每週參加大安區樂活花草茶席與社區散步團，作息規律且身心靈狀態和諧穩定。'
     },
     {
         id: 'C004', tokenId: 'Token_C004', tenantId: 'B2', tenantName: 'B2 暖光苑',
         gender: '女', ageGroup: '20~40歲', region: '信義',
-        bodyLight: '🔴 身:紅 (慢性偏頭痛)', mindLight: '🟡 心:黃 (工作高壓)', isRedLocked: true,
-        tags: ['#狀態:焦慮不振', '#習慣:晚睡', '#興趣:音療學習'],
+        bodyLight: '🔴 身:紅 (頭部緊繃疲勞)', mindLight: '🟡 心:黃 (職場步調緊湊)', isRedLocked: true,
+        tags: ['#狀態:心緒緊繃', '#習慣:作息偏晚', '#興趣:音頻靜心'],
         radar: { health: 55, wealth: 75, love: 60, family: 65, work: 85 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: 'EAP職場評估', riskIndex: 64, nervousness: 68, sadness: 45, anger: 38, note: '金融季末高工時，每週偏頭痛 2 次', recommendedAction: '引導呼吸減壓與晚睡改善' },
-            { date: '11/15', source: 'LINE OA對話', riskIndex: 76, nervousness: 75, sadness: 52, anger: 44, note: '慢性偏頭痛加劇伴隨睡眠斷續', recommendedAction: '暫停高強度課並啟動關懷' },
-            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 82, nervousness: 79, sadness: 58, anger: 40, note: '口述太陽穴搏動疼痛與工作緊繃', recommendedAction: '鎖定商業課並安排特約神經科評估' },
-            { date: '11/28', source: '個管複評', riskIndex: 78, nervousness: 74, sadness: 54, anger: 36, note: '保持紅燈隔離警戒，待門診評估後再銜接 528Hz 音療', recommendedAction: '特約醫療院所神經評估行政轉介' }
+            { date: '11/08', source: 'EAP職場靜心自評', riskIndex: 64, nervousness: 68, sadness: 45, anger: 38, note: '金融季末高工時，每週頭部緊繃疲勞 2 次', recommendedAction: '引導呼吸減壓與作息調整' },
+            { date: '11/15', source: 'LINE OA對話', riskIndex: 76, nervousness: 75, sadness: 52, anger: 44, note: '頭部長期緊繃疲勞加劇伴隨夜眠斷續', recommendedAction: '暫停高強度課並啟動關懷' },
+            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 82, nervousness: 79, sadness: 58, anger: 40, note: '口述太陽穴緊繃與工作步調壓力', recommendedAction: '鎖定商業活動並安排外部專業資源了解' },
+            { date: '11/28', source: '個管複評', riskIndex: 78, nervousness: 74, sadness: 54, anger: 36, note: '保持紅燈深度關懷隔離，待外部專業資源回報後再銜接 528Hz 音頻靜心', recommendedAction: '特約合作單位外部專業諮詢轉介' }
         ],
-        history: '金融業高工時導致習慣性偏頭痛與入睡困難，屬身體紅燈預警，需先安排特約醫療評估再銜接減壓支持。'
+        history: '金融業高工時導致頭部緊繃疲勞與夜晚不易放鬆入眠，屬身體紅燈深度關懷對象，已鎖定商業活動推廣並協助對接外部專業評估。'
     },
     {
         id: 'C005', tokenId: 'Token_C005', tenantId: 'B2', tenantName: 'B2 暖光苑',
         gender: '男', ageGroup: '40~60歲', region: '信義',
-        bodyLight: '🟡 身:黃 (體重偏高)', mindLight: '🟡 心:黃 (偶有不安)', isRedLocked: false,
-        tags: ['#生活:水分不足', '#生活:日常久坐', '#習慣:晚睡'],
+        bodyLight: '🟡 身:黃 (代謝節奏偏緩)', mindLight: '🟡 心:黃 (心緒偶有波動)', isRedLocked: false,
+        tags: ['#生活:補水提醒', '#生活:久坐僵硬', '#習慣:作息偏晚'],
         radar: { health: 60, wealth: 85, love: 70, family: 75, work: 70 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: '儀器量測歸一化', riskIndex: 60, nervousness: 48, sadness: 30, anger: 22, note: '代謝邊緣偏高與飲水不足', recommendedAction: '納入草本淨化飲與快走計畫' },
-            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 54, nervousness: 45, sadness: 28, anger: 20, note: '減少消夜但應酬後仍淺眠', recommendedAction: '持續飲水打卡與 432Hz 放鬆' },
-            { date: '11/22', source: 'BSRS-5量表', riskIndex: 48, nervousness: 40, sadness: 25, anger: 18, note: '壓力分數較前測下降 2 分', recommendedAction: '建議報名伸展紓壓課程' },
-            { date: '11/28', source: '週追蹤微問卷', riskIndex: 45, nervousness: 38, sadness: 22, anger: 16, note: '呈穩步改善趨勢，維持黃燈關注', recommendedAction: '維持健康促進步調' }
+            { date: '11/08', source: '穿戴生活紀錄歸一化', riskIndex: 60, nervousness: 48, sadness: 30, anger: 22, note: '作息與體態待微調與飲水不足', recommendedAction: '納入草本淨化飲與快走計畫' },
+            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 54, nervousness: 45, sadness: 28, anger: 20, note: '減少消夜但應酬後仍夜眠偏淺', recommendedAction: '持續飲水打卡與 432Hz 放鬆' },
+            { date: '11/22', source: 'BSRS-5心情溫度計', riskIndex: 48, nervousness: 40, sadness: 25, anger: 18, note: '緊繃壓力分數較前測下降 2 分', recommendedAction: '建議報名伸展紓壓課程' },
+            { date: '11/28', source: '週追蹤微問卷', riskIndex: 45, nervousness: 38, sadness: 22, anger: 16, note: '呈穩步改善趨勢，維持黃燈關懷', recommendedAction: '維持身心靈保養步調' }
         ],
-        history: '經常外食且久坐，血壓邊緣與輕微淺眠，已排入草本茶飲與伸展肌力調整。'
+        history: '外食頻繁且久坐，體態平衡節奏偏緩與夜眠偏淺，已排入草本茶席與動態伸展生活調整。'
     },
     {
         id: 'C006', tokenId: 'Token_C006', tenantId: 'B2', tenantName: 'B2 暖光苑',
         gender: '女', ageGroup: '40~60歲', region: '信義',
-        bodyLight: '🟢 身:綠 (瑜伽保養)', mindLight: '🟢 心:綠 (平靜穩定)', isRedLocked: false,
-        tags: ['#習慣:規律運動', '#興趣:手盤音療'],
+        bodyLight: '🟢 身:綠 (瑜伽伸展保養)', mindLight: '🟢 心:綠 (平靜穩定)', isRedLocked: false,
+        tags: ['#習慣:規律運動', '#興趣:手盤音頻'],
         radar: { health: 92, wealth: 80, love: 85, family: 90, work: 65 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: '微問卷基線', riskIndex: 26, nervousness: 20, sadness: 16, anger: 10, note: '定期瑜伽與音療保養', recommendedAction: '維持現行保養節奏' },
-            { date: '11/15', source: '體驗後測回饋', riskIndex: 22, nervousness: 18, sadness: 14, anger: 8, note: '手盤音療課後睡眠深層感佳', recommendedAction: '鼓勵擔任同儕陪伴小老師' },
-            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 20, nervousness: 16, sadness: 12, anger: 8, note: '作息穩定、心情平靜', recommendedAction: '維持每週社區音療' },
-            { date: '11/28', source: '週追蹤微問卷', riskIndex: 18, nervousness: 14, sadness: 10, anger: 8, note: '全人均衡綠燈優良狀態', recommendedAction: '維持健康生活對策' }
+            { date: '11/08', source: '微問卷基線', riskIndex: 26, nervousness: 20, sadness: 16, anger: 10, note: '定期瑜伽與音頻保養', recommendedAction: '維持現行保養節奏' },
+            { date: '11/15', source: '體驗後測回饋', riskIndex: 22, nervousness: 18, sadness: 14, anger: 8, note: '手盤音頻課後夜眠安穩度佳', recommendedAction: '鼓勵擔任同儕陪伴小老師' },
+            { date: '11/22', source: '15秒語音口述小卡', riskIndex: 20, nervousness: 16, sadness: 12, anger: 8, note: '作息穩定、心情平靜', recommendedAction: '維持每週社區音頻靜心' },
+            { date: '11/28', source: '週追蹤微問卷', riskIndex: 18, nervousness: 14, sadness: 10, anger: 8, note: '全人均衡綠燈優良狀態', recommendedAction: '維持樂活生活對策' }
         ],
-        history: '定時參與信義據點手盤音療與正念伸展課程，整體平衡指數表現優異。'
+        history: '定期參與信義據點手盤音頻與正念伸展體驗，整體身心靈平衡指數表現優異。'
     },
     {
         id: 'C007', tokenId: 'Token_C007', tenantId: 'B3', tenantName: 'B3 綠野',
         gender: '男', ageGroup: '60~80歲', region: '西屯',
-        bodyLight: '🔴 身:紅 (關節磨損)', mindLight: '🟡 心:黃 (孤獨感)', isRedLocked: true,
-        tags: ['#狀態:體能退化', '#興趣:動態整復', '#興趣:花草茶席'],
+        bodyLight: '🔴 身:紅 (行動步伐較緩)', mindLight: '🟡 心:黃 (渴望同儕陪伴)', isRedLocked: true,
+        tags: ['#狀態:肌力需保養', '#興趣:樂齡伸展', '#興趣:花草茶席'],
         radar: { health: 48, wealth: 70, love: 60, family: 85, work: 30 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: '微問卷基線', riskIndex: 68, nervousness: 52, sadness: 60, anger: 22, note: '右膝上下樓梯痠痛、減少外出社交', recommendedAction: '安排長照評估與同儕關懷訪視' },
-            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 77, nervousness: 58, sadness: 66, anger: 24, note: '獨居午後易感孤單且行走乏力', recommendedAction: '啟動長照 1966 與復健轉介' },
-            { date: '11/22', source: '長照行政轉介確認', riskIndex: 75, nervousness: 54, sadness: 58, anger: 20, note: '已完成特約復健轉介並搭配志工茶席陪伴', recommendedAction: '維持醫療優先追蹤＋社會陪伴' },
-            { date: '11/28', source: '週追蹤複評', riskIndex: 71, nervousness: 48, sadness: 50, anger: 18, note: '情緒孤獨感略降，持續追蹤膝關節復健進度', recommendedAction: '配合長照復健與茶席社交互動' }
+            { date: '11/08', source: '微問卷基線', riskIndex: 68, nervousness: 52, sadness: 60, anger: 22, note: '上下樓梯雙腿微感緊繃僵硬、減少外出社交', recommendedAction: '安排長照 1966 評估與同儕關懷訪視' },
+            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 77, nervousness: 58, sadness: 66, anger: 24, note: '獨居午後易感孤單且行走乏力', recommendedAction: '啟動長照 1966 外部資源轉介' },
+            { date: '11/22', source: '長照行政轉介確認', riskIndex: 75, nervousness: 54, sadness: 58, anger: 20, note: '已完成外部專業諮詢轉介並搭配志工茶席陪伴', recommendedAction: '維持外部資源追蹤＋社會陪伴' },
+            { date: '11/28', source: '週追蹤複評', riskIndex: 71, nervousness: 48, sadness: 50, anger: 18, note: '心緒孤單感略降，持續追蹤日常活動進度', recommendedAction: '配合長照 1966 關懷資源與茶席社交互動' }
         ],
-        history: '台中樂齡居民，膝關節退化且近期感到孤立，已鎖定一般商業轉介並啟動長照 1966 行政轉介與茶席陪伴。'
+        history: '樂齡夥伴雙腿行動步伐較緩且近期渴望同儕陪伴，已鎖定一般商業推薦並啟動長照 1966 資源聯繫與花草茶席志工陪伴。'
     },
     {
         id: 'C008', tokenId: 'Token_C008', tenantId: 'B3', tenantName: 'B3 綠野',
@@ -183,94 +183,94 @@ const DEFAULT_CLIENTS_DATA = [
         timeline: [
             { date: '11/08', source: '微問卷基線', riskIndex: 18, nervousness: 14, sadness: 10, anger: 8, note: '西屯志工組長體能充沛', recommendedAction: '持續帶隊樂齡茶席' },
             { date: '11/15', source: '15秒語音口述小卡', riskIndex: 16, nervousness: 12, sadness: 10, anger: 8, note: '本週帶領 2 場社區共餐成就感高', recommendedAction: '維持時間銀行時數累積' },
-            { date: '11/22', source: '週追蹤微問卷', riskIndex: 15, nervousness: 12, sadness: 8, anger: 6, note: '身心穩定度滿分群組', recommendedAction: '社區健康促進楷模' },
+            { date: '11/22', source: '週追蹤微問卷', riskIndex: 15, nervousness: 12, sadness: 8, anger: 6, note: '身心靈穩定度滿分群組', recommendedAction: '社區樂活交流楷模' },
             { date: '11/28', source: '週追蹤微問卷', riskIndex: 14, nervousness: 10, sadness: 8, anger: 6, note: '持續綠燈和諧狀態', recommendedAction: '維持志工推廣任務' }
         ],
-        history: '西屯綠野時間銀行志工組長，熱情帶領樂齡花草茶席活動。'
+        history: '西屯社區時間銀行志工組長，熱情帶領樂齡花草茶席活動。'
     },
     {
         id: 'C009', tokenId: 'Token_C009', tenantId: 'B3', tenantName: 'B3 綠野',
         gender: '男', ageGroup: '20~40歲', region: '西屯',
-        bodyLight: '🟡 身:黃 (運動耗損)', mindLight: '🟢 心:綠 (精力旺盛)', isRedLocked: false,
-        tags: ['#習慣:規律運動', '#生活:水分不足'],
+        bodyLight: '🟡 身:黃 (運動後需舒緩)', mindLight: '🟢 心:綠 (精力旺盛)', isRedLocked: false,
+        tags: ['#習慣:規律運動', '#生活:補水提醒'],
         radar: { health: 75, wealth: 55, love: 70, family: 65, work: 85 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
-            { date: '11/08', source: '儀器量測歸一化', riskIndex: 49, nervousness: 34, sadness: 20, anger: 24, note: '籃球訓練後肌肉疲勞與補水不足', recommendedAction: '安排筋膜放鬆與電解質補水' },
-            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 44, nervousness: 30, sadness: 18, anger: 20, note: '筋膜放鬆後肩背緊繃改善', recommendedAction: '持續運動前暖身' },
-            { date: '11/22', source: '體驗後測回饋', riskIndex: 39, nervousness: 26, sadness: 16, anger: 18, note: '艾草經絡舒緩課程回饋佳', recommendedAction: '維持黃燈運動防護追蹤' },
-            { date: '11/28', source: '週追蹤微問卷', riskIndex: 35, nervousness: 24, sadness: 14, anger: 15, note: '體能恢復良好，持續補充水分', recommendedAction: '每兩週評估一次肌力狀態' }
+            { date: '11/08', source: '穿戴生活紀錄歸一化', riskIndex: 49, nervousness: 34, sadness: 20, anger: 24, note: '籃球訓練後運動後體能消耗與補水不足', recommendedAction: '安排全身伸展與水分補充' },
+            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 44, nervousness: 30, sadness: 18, anger: 20, note: '芳療伸展放鬆後肩背緊繃改善', recommendedAction: '持續運動前暖身' },
+            { date: '11/22', source: '體驗後測回饋', riskIndex: 39, nervousness: 26, sadness: 16, anger: 18, note: '艾草芳療舒緩體驗回饋佳', recommendedAction: '維持黃燈運動保養追蹤' },
+            { date: '11/28', source: '週追蹤微問卷', riskIndex: 35, nervousness: 24, sadness: 14, anger: 15, note: '活力恢復良好，持續補充水分', recommendedAction: '每兩週檢視一次伸展狀態' }
         ],
-        history: '台中科學園區工程師，運動頻率高但水分攝取不足，有輕微肌肉緊繃。'
+        history: '中科工程師運動頻率高但補水習慣尚待補強，運動後肩背偶感緊繃需舒緩放鬆。'
     },
     {
         id: 'C010', tokenId: 'Token_C010', tenantId: 'B3', tenantName: 'B3 綠野',
         gender: '女', ageGroup: '80~100歲', region: '西屯',
-        bodyLight: '🟢 身:綠 (長青高壽)', mindLight: '🟢 心:綠 (慈祥平靜)', isRedLocked: false,
+        bodyLight: '🟢 身:綠 (長青和諧)', mindLight: '🟢 心:綠 (慈祥平靜)', isRedLocked: false,
         tags: ['#興趣:花草茶席', '#習慣:規律運動'],
         radar: { health: 85, wealth: 90, love: 95, family: 98, work: 20 },
         consentAccepted: true, consentVersion: 'v3.5-2026',
         timeline: [
             { date: '11/08', source: '微問卷基線', riskIndex: 24, nervousness: 18, sadness: 12, anger: 8, note: '家人陪伴參與長青茶席心情平靜', recommendedAction: '持續社區社交參與' },
-            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 21, nervousness: 16, sadness: 10, anger: 6, note: '口述胃口與睡眠皆平穩', recommendedAction: '維持每週草本茶會' },
+            { date: '11/15', source: '15秒語音口述小卡', riskIndex: 21, nervousness: 16, sadness: 10, anger: 6, note: '口述食慾與夜眠皆平穩', recommendedAction: '維持每週草本茶會' },
             { date: '11/22', source: '週追蹤微問卷', riskIndex: 20, nervousness: 15, sadness: 10, anger: 6, note: '家庭支持網滿分', recommendedAction: '維持現行樂活作息' },
             { date: '11/28', source: '週追蹤微問卷', riskIndex: 18, nervousness: 14, sadness: 9, anger: 6, note: '高壽長青綠燈穩定', recommendedAction: '持續社區陪伴關懷' }
         ],
-        history: '長青學員，每週由家人陪同參加綠野花草茶席與養生操，社交支持網穩固。'
+        history: '每週由家人陪同參與社區長青草本茶席，家庭與社區支持網極為穩固。'
     }
 ];
 
 const DEFAULT_COURSES_DATABASE = [
     {
         id: 'CRS01',
-        title: '528Hz 細胞修復與水晶缽睡眠放鬆工作坊',
+        title: '528Hz 水晶缽深層靜心與好眠放鬆工作坊',
         provider: 'B1 源點身心靈',
         price: 2400,
         referralRate: 10,
         supportRate: 5,
         platformRate: 5,
         hostRate: 80,
-        tags: ['#狀態:失眠困擾', '#狀態:焦慮不振', '#生活:日常久坐', '情緒處方'],
-        desc: '結合 528Hz 天然頌缽諧振與芳療精油嗅吸，引導腦波α波化，深度紓解睡眠障礙與偏頭痛。',
+        tags: ['#狀態:夜眠淺眠', '#狀態:心緒緊繃', '#生活:久坐僵硬', '情緒舒壓活動'],
+        desc: '結合 528Hz 天然頌缽共振與芳療精油嗅吸，引導深度紓壓靜心，舒緩日常緊繃感並找回安穩休憩節奏。',
         url: 'https://line.me/R/ti/p/@mind_b1'
     },
     {
         id: 'CRS02',
-        title: '一對一職場高壓排解與心理個案諮商',
+        title: '一對一職場減壓對話與心靈陪伴沙龍',
         provider: 'B2 暖光苑',
         price: 2800,
         referralRate: 10,
         supportRate: 5,
         platformRate: 5,
         hostRate: 80,
-        tags: ['#狀態:焦慮不振', '#習慣:晚睡', '#高壓高工時', '情緒處方'],
-        desc: '由專業心理諮商師與健管師進行深度會診，專為高壓工作、職場焦慮與職業倦怠族群設計。',
+        tags: ['#狀態:心緒緊繃', '#習慣:作息偏晚', '#步調緊湊', '情緒舒壓活動'],
+        desc: '由身心靈引導師進行深度傾聽與陪伴，專為工作步調緊湊與需要情緒舒緩的夥伴設計之非醫療支持課程。',
         url: 'https://warm-light.clinic/book'
     },
     {
         id: 'CRS03',
-        title: '樂齡草本養生茶席與太極防跌肌力重塑班',
-        provider: 'B3 綠野健管',
+        title: '樂齡草本養生茶席與太極活力伸展班',
+        provider: 'B3 綠野樂活',
         price: 1800,
         referralRate: 10,
         supportRate: 5,
         platformRate: 5,
         hostRate: 80,
-        tags: ['#狀態:體能退化', '#興趣:花草茶席', '#生活:日常久坐', '運動處方', '社會處方'],
-        desc: '社區銀髮族熱門聚會，享受養生草本茶飲並進行低強度動態肌力防跌訓練與同儕社交。',
+        tags: ['#狀態:肌力需保養', '#興趣:花草茶席', '#生活:久坐僵硬', '動態伸展活動', '社區陪伴活動'],
+        desc: '社區銀髮族熱門聚會，享受養生草本茶飲並進行溫和肌力伸展與同儕社交交流。',
         url: 'https://green-field.org.tw/tea'
     },
     {
         id: 'CRS04',
-        title: '溫熱艾草深層經絡調理與骨盆肌筋膜舒緩',
+        title: '溫熱艾草芳療舒壓與全身伸展放鬆課',
         provider: 'B1 源點身心靈',
         price: 1800,
         referralRate: 10,
         supportRate: 5,
         platformRate: 5,
         hostRate: 80,
-        tags: ['#生活:日常久坐', '#狀態:體能退化', '運動處方', '情緒處方'],
-        desc: '採用在地溫熱艾草精油配合經絡防護按摩，有效緩解久坐與退化產生的關節肌肉痠痛。',
+        tags: ['#生活:久坐僵硬', '#狀態:肌力需保養', '動態伸展活動', '芳療舒壓'],
+        desc: '採用溫熱艾草精油配合全身延展舒緩，溫和釋放長期久坐產生的肩頸與腰背緊繃感。',
         url: 'https://line.me/R/ti/p/@mind_b1'
     }
 ];
@@ -279,11 +279,11 @@ const DEFAULT_REFERRAL_ORDERS = [
     {
         id: 'REF20260801',
         clientId: 'C001',
-        clientName: 'C001 (林大仙)',
+        clientName: 'C001 (Token_C001)',
         fromTenant: 'B1 源點身心靈',
         toTenant: 'B2 暖光苑',
         courseId: 'CRS02',
-        courseTitle: '一對一職場高壓排解與心理個案諮商',
+        courseTitle: '一對一職場減壓對話與心靈陪伴沙龍',
         price: 2800,
         referralCommission: 280,
         supportCommission: 140,
@@ -296,11 +296,11 @@ const DEFAULT_REFERRAL_ORDERS = [
     {
         id: 'REF20260802',
         clientId: 'C004',
-        clientName: 'C004 (趙小姐)',
+        clientName: 'C004 (Token_C004)',
         fromTenant: 'B2 暖光苑',
         toTenant: 'B1 源點身心靈',
         courseId: 'CRS01',
-        courseTitle: '528Hz 細胞修復與水晶缽睡眠放鬆工作坊',
+        courseTitle: '528Hz 水晶缽深層靜心與好眠放鬆工作坊',
         price: 2400,
         referralCommission: 240,
         supportCommission: 120,
@@ -313,11 +313,11 @@ const DEFAULT_REFERRAL_ORDERS = [
     {
         id: 'REF20260803',
         clientId: 'C007',
-        clientName: 'C007 (周伯伯)',
-        fromTenant: 'B3 綠野健管',
+        clientName: 'C007 (Token_C007)',
+        fromTenant: 'B3 綠野樂活',
         toTenant: 'B1 源點身心靈',
         courseId: 'CRS04',
-        courseTitle: '溫熱艾草深層經絡調理與骨盆肌筋膜舒緩',
+        courseTitle: '溫熱艾草芳療舒壓與全身伸展放鬆課',
         price: 1800,
         referralCommission: 180,
         supportCommission: 90,
@@ -330,11 +330,11 @@ const DEFAULT_REFERRAL_ORDERS = [
     {
         id: 'REF20260804',
         clientId: 'C002',
-        clientName: 'C002 (陳小姐)',
+        clientName: 'C002 (Token_C002)',
         fromTenant: 'B1 源點身心靈',
-        toTenant: 'B3 綠野健管',
+        toTenant: 'B3 綠野樂活',
         courseId: 'CRS03',
-        courseTitle: '樂齡草本養生茶席與太極防跌肌力重塑班',
+        courseTitle: '樂齡草本養生茶席與太極活力伸展班',
         price: 1800,
         referralCommission: 180,
         supportCommission: 90,
@@ -347,9 +347,9 @@ const DEFAULT_REFERRAL_ORDERS = [
 ];
 
 const DEFAULT_MATCHING_LOGS = [
-    '[15:45:10] [發起轉介] B1 源點 將個案 C002 轉介至 B3 綠野健管 [樂齡草本養生茶席]，建立工單 REF20260804 (待承接)。',
-    '[14:20:05] [承接確認] B1 源點 成功接單個案 C007 [溫熱艾草經絡調理]，轉為進行中，預估轉介分潤 NT$ 180。',
-    '[11:30:22] [完課回報] B1 源點 回報個案 C004 已完成 [528Hz 音療工作坊] 療程，待管理者撥款。',
+    '[15:45:10] [發起轉介] B1 源點 將個案 C002 轉介至 B3 綠野樂活 [樂齡草本養生茶席]，建立工單 REF20260804 (待承接)。',
+    '[14:20:05] [承接確認] B1 源點 成功接單個案 C007 [溫熱艾草芳療舒壓]，轉為進行中，預估轉介分潤 NT$ 180。',
+    '[11:30:22] [完課回報] B1 源點 回報個案 C004 已完成 [528Hz 水晶缽靜心工作坊] 體驗活動，待管理者撥款。',
     '[10:15:00] [清算撥款] 系統成功結算工單 REF20260801：發放轉介方 NT$ 280 (10%)、協助角色 NT$ 140 (5%)、承接據點實收 NT$ 2,240 (80%)。'
 ];
 
@@ -358,15 +358,15 @@ const DEFAULT_BROADCASTS = [
         id: 'BRD001',
         target: 'ALL',
         targetLabel: '🌐 全台所有加盟據點',
-        message: '本週「528Hz 細胞修復頌缽睡眠放鬆工作坊」已開放跨據點轉介媒合名額，紅燈失眠個案優先派單。',
+        message: '本週「528Hz 水晶缽深層靜心與好眠放鬆工作坊」已開放跨據點轉介媒合名額，歡迎推薦給黃／綠燈夜眠淺眠夥伴體驗。',
         sender: '👑 HQ 生態圈總控大腦',
         time: '今日 09:30'
     },
     {
         id: 'BRD002',
         target: 'B2',
-        targetLabel: '🏪 B2 暖光苑身心諮商診所',
-        message: '請於今日完成 C004 個案結案報告同步，系統將自動計算四方 20% 分潤清算。',
+        targetLabel: '🏪 B2 暖光苑身心靈靜心館',
+        message: '請於今日完成 C004 個案關懷紀錄同步，系統將自動計算四方 20% 服務分潤清算。',
         sender: '👑 HQ 生態圈總控大腦',
         time: '今日 11:15'
     }
@@ -448,10 +448,10 @@ function rebuildClientPrescription(client) {
         if (weakDrives.length > 0) {
             brainSummary = weakDrives.map((wd, idx) => {
                 const adv = window.WellnessDiagnosisDB.DriveDiagnosisMap[wd.name];
-                return `${idx + 1}. 關注【${adv.name}】偏低 (數值: ${Math.round(wd.score * 100)}%)\n＊專家建議：${adv.advice}\n＊推薦體驗：${adv.course}`;
+                return `${idx + 1}. 關注【${adv.name}】偏低 (數值: ${Math.round(wd.score * 100)}%)\n＊引導師建議：${adv.advice}\n＊推薦體驗：${adv.course}`;
             }).join('\n');
         } else {
-            brainSummary = '1. 五核心人生動力發展均衡 (>60%)，建議持續維持健康促進作息。';
+            brainSummary = '1. 五核心人生動力發展均衡 (>60%)，建議持續維持身心靈保養作息。';
         }
 
         const primaryLight = (bodyStatus === 'red' || mindStatus === 'red') ? 'red' : ((bodyStatus === 'yellow' || mindStatus === 'yellow') ? 'yellow' : 'green');
@@ -465,8 +465,8 @@ function rebuildClientPrescription(client) {
             light: pLightObj.name,
             lightDesc: pLightObj.statusText,
             therapy: expertRule
-                ? `五行精油調適 (${expertRule.rule_code})：${expertRule.essential_oil}\n音頻放鬆：${expertRule.sound_therapy}\n社區/行政關懷：${expertRule.community_action}\n規則維護專家：${expertRule.expert_author}`
-                : `日常對策：${pLightObj.therapies}\n行政關懷：${pLightObj.socialCare}`,
+                ? `五行精油香氛 (${expertRule.rule_code})：${expertRule.essential_oil}\n音頻靜心：${expertRule.sound_therapy}\n生活關懷互動：${expertRule.community_action}\n規則維護引導師：${expertRule.expert_author}`
+                : `日常體驗推薦：${pLightObj.therapies}\n生活關懷互動：${pLightObj.socialCare}`,
             brain: brainSummary,
             expertRule
         };
@@ -517,7 +517,7 @@ window.buildPreciseSvgRadar = function(r) {
                 ${angles.map(a => `<line x1="${cx}" y1="${cy}" x2="${Math.round((cx + maxR * Math.cos(a)) * 10) / 10}" y2="${Math.round((cy + maxR * Math.sin(a)) * 10) / 10}" stroke="#EAE4DC" stroke-width="1"/>`).join('')}
                 <polygon points="${polyPoints}" fill="rgba(216,105,121,0.28)" stroke="#D86979" stroke-width="2"/>
                 ${points.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6" fill="#D86979"/>`).join('')}
-                <text x="110" y="14" font-size="8.5" font-weight="bold" fill="#D86979" text-anchor="middle">❤️健康 ${health}%</text>
+                <text x="110" y="14" font-size="8.5" font-weight="bold" fill="#D86979" text-anchor="middle">❤️活力 ${health}%</text>
                 <text x="150" y="50" font-size="8" font-weight="bold" fill="#D99B4E" text-anchor="start">🪙財富 ${wealth}%</text>
                 <text x="136" y="111" font-size="8" font-weight="bold" fill="#8C76A6" text-anchor="start">🌸感情 ${love}%</text>
                 <text x="84" y="111" font-size="8" font-weight="bold" fill="#2E7D32" text-anchor="end">🏡家庭 ${family}%</text>
@@ -540,7 +540,7 @@ window.syncAllClientSelects = function() {
         clients.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.id;
-            const mainTag = (c.tags && c.tags[0]) ? c.tags[0].replace('#', '') : '健康管理';
+            const mainTag = (c.tags && c.tags[0]) ? c.tags[0].replace('#', '') : '身心靈保養';
             opt.innerText = `${c.id} (${c.gender}/${c.ageGroup}/${c.region} - ${c.tenantName || '據點'} | ${mainTag})`;
             el.appendChild(opt);
         });
@@ -552,11 +552,11 @@ window.syncAllClientSelects = function() {
     const biSelect = document.getElementById('biRadarClientSelect');
     if (biSelect) {
         const prevBi = biSelect.value || 'AVG';
-        biSelect.innerHTML = '<option value="AVG">全體平均 vs 健康常模</option>';
+        biSelect.innerHTML = '<option value="AVG">全體平均 vs 身心靈和諧基準</option>';
         clients.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.id;
-            opt.innerText = `${c.id} (${c.gender}/${c.region}) vs 健康常模`;
+            opt.innerText = `${c.id} (${c.gender}/${c.region}) vs 身心靈基準`;
             biSelect.appendChild(opt);
         });
         if (prevBi === 'AVG' || clients.some(c => c.id === prevBi)) {
@@ -586,7 +586,7 @@ window.syncTenantSelects = function() {
         const prev = providerSelect.value;
         providerSelect.innerHTML = '';
         tenants.forEach(t => {
-            const label = `${t.id} ${t.name.replace(/管理中心|身心諮商診所|社區健康管理中心/g, '')}`;
+            const label = `${t.id} ${t.name.replace(/管理中心|身心諮商診所|社區健康管理中心|身心靈靜心館|樂活身心交流館/g, '')}`;
             const opt = document.createElement('option');
             opt.value = label;
             opt.innerText = `${t.id} ${t.name}`;
@@ -710,7 +710,7 @@ window.updateFiveCoreSliderUI = function() {
     });
 
     const scores = [
-        { name: '❤️ 健康動力', val: h },
+        { name: '❤️ 身心活力', val: h },
         { name: '🪙 財富動力', val: w },
         { name: '🌸 感情動力', val: l },
         { name: '🏡 家庭動力', val: f },
@@ -721,10 +721,10 @@ window.updateFiveCoreSliderUI = function() {
     const warnEl = document.getElementById('evalAiWarningText');
     if (warnEl) {
         if (minScore.val < 30) {
-            warnEl.innerText = `⚠️ 檢測到【${minScore.name}】嚴重偏低 (${minScore.val}%)，專家建議即時引導舒壓與學習輔導。`;
+            warnEl.innerText = `⚠️ 關注到【${minScore.name}】顯著偏低 (${minScore.val}%)，專家建議溫和引導舒壓與生活陪伴。`;
             warnEl.className = 'text-xs text-[#C62828] font-bold';
         } else if (minScore.val < 60) {
-            warnEl.innerText = `🟡 檢測到【${minScore.name}】待提升 (${minScore.val}%)，建議搭配相關非藥物處方加強平衡。`;
+            warnEl.innerText = `🟡 關注到【${minScore.name}】待提升 (${minScore.val}%)，建議搭配相關非醫療身心靈活動加強平衡。`;
             warnEl.className = 'text-xs text-[#E65100] font-bold';
         } else {
             warnEl.innerText = '🟢 五核心動力比重均衡良好，失衡指數 < 15%。';
@@ -762,62 +762,62 @@ window.submitFiveCoreEval = function() {
         }
     }
 
-    window.showToast(`已更新個案 ${clientId} 五核心比重並重算 AI 處方！\n❤️健康:${h}% | 🪙財富:${w}% | 🌸感情:${l}% | 🏡家庭:${f}% | 💼事業:${k}%`, 'success');
+    window.showToast(`已更新個案 ${clientId} 五核心比重並重算身心靈對策！\n❤️身心活力:${h}% | 🪙財富:${w}% | 🌸感情:${l}% | 🏡家庭:${f}% | 💼事業:${k}%`, 'success');
     window.closeEvalFiveCoreModal();
 };
 
-// ===== 雙軌 4 大問卷系統 =====
+// ===== 雙軌 4 大身心靈自評表系統 =====
 const SURVEY_TEMPLATES = {
     bsrs: {
-        title: '📋 BSRS-5 簡式健康量表（心情溫度計）',
-        subtitle: '請依近一週實際感受評分（0:完全沒有 ～ 4:非常厲害）',
+        title: '📋 BSRS-5 心情溫度計（情緒覺察自評）',
+        subtitle: '請依近一週實際生活感受評分（0:完全沒有 ～ 4:非常明顯，僅作身心靈關懷參考）',
         reverseScore: false,
-        labels: ['0分(無)', '1分(輕微)', '2分(中等)', '3分(嚴重)', '4分(極重)'],
+        labels: ['0分(無)', '1分(輕微)', '2分(中等)', '3分(明顯)', '4分(極強)'],
         questions: [
-            '1. 感到緊張、不安或焦慮？',
-            '2. 感到容易苦惱、發怒或動氣？',
-            '3. 感到憂鬱、心情低落？',
-            '4. 覺得自己比不上別人？',
-            '5. 睡眠困難（譬如難以入睡、易醒或早醒）？'
+            '1. 感到心緒緊繃、坐立難安？',
+            '2. 感到容易煩躁、心浮氣躁？',
+            '3. 感到心情低潮、提不起勁？',
+            '4. 對自己缺乏自信或感到落差？',
+            '5. 夜間較難放鬆入睡或半夜易醒？'
         ]
     },
     eap: {
-        title: '💼 EAP 員工協助方案職場高壓評估',
-        subtitle: '評估近期職場負荷、情緒耗竭與專注狀態（0:從未 ～ 4:總是）',
+        title: '💼 EAP 職場身心靈平衡覺察自評',
+        subtitle: '覺察近期職場節奏負荷、心緒疲憊與專注狀態（0:從未 ～ 4:總是）',
         reverseScore: false,
         labels: ['0分(從未)', '1分(偶爾)', '2分(有時)', '3分(經常)', '4分(總是)'],
         questions: [
-            '1. 下班後仍覺得精力耗盡、無法恢復？',
-            '2. 對工作或日常任務感到提不起勁與倦怠？',
-            '3. 因高壓工時而出現肩頸僵硬或頭痛？',
-            '4. 白天專注力下降、容易忘東忘西？',
-            '5. 感到缺乏團隊支持或難以放鬆休息？'
+            '1. 下班後仍覺得心神消耗、難以切換放鬆？',
+            '2. 對日常工作任務感到缺乏動力與倦怠？',
+            '3. 因步調緊湊而出現肩頸或太陽穴緊繃？',
+            '4. 白天專注力較不易集中？',
+            '5. 感到缺乏同儕支持或難以安心休憩？'
         ]
     },
     perception: {
-        title: '🌸 處方體驗前後測滿意度與舒緩回饋',
-        subtitle: '評估體驗 432Hz/528Hz 音療或動態整復後的改善感受（分數越高代表改善越明顯）',
+        title: '🌸 身心靈體驗前後感受回饋問卷',
+        subtitle: '記錄參與 432Hz/528Hz 音頻或活力伸展後的放鬆感受（分數越高代表舒緩越明顯）',
         reverseScore: true,
         labels: ['0分(無感)', '1分(略緩)', '2分(有感)', '3分(明顯)', '4分(極佳)'],
         questions: [
-            '1. 課程結束後，緊繃身體的放鬆程度？',
-            '2. 呼吸節奏與心跳安定感之提升程度？',
-            '3. 當晚入睡速度與睡眠深層感改善？',
-            '4. 負面思緒與焦慮感的釋放程度？',
-            '5. 對此非藥物處方課程與健管師的整體滿意度？'
+            '1. 體驗結束後，緊繃身體的舒緩放鬆程度？',
+            '2. 呼吸節奏與內在安定感之提升程度？',
+            '3. 當晚入睡速度與休憩深層感提升？',
+            '4. 煩躁思緒與緊繃壓力的釋放程度？',
+            '5. 對此非醫療舒壓體驗與引導師的整體滿意度？'
         ]
     },
     satisfaction: {
-        title: '🌙 ISI 失眠嚴重度指數評估量表',
-        subtitle: '評估近兩週睡眠困擾程度（0:完全沒有 ～ 4:極嚴重）',
+        title: '🌙 夜間休眠節奏自評表 (ISI 參考)',
+        subtitle: '自我檢視近兩週夜間作息節奏（0:完全沒有 ～ 4:非常明顯）',
         reverseScore: false,
-        labels: ['0分(無)', '1分(輕微)', '2分(中度)', '3分(嚴重)', '4分(極嚴重)'],
+        labels: ['0分(無)', '1分(輕微)', '2分(中等)', '3分(明顯)', '4分(極強)'],
         questions: [
-            '1. 入睡困難（躺床超過 30 分鐘仍無法入睡）？',
-            '2. 睡眠維持困難（半夜易醒或醒來難再入睡）？',
-            '3. 清晨過早醒來且無法再睡著？',
-            '4. 對目前睡眠模式的滿意/困擾程度？',
-            '5. 睡眠問題對日間精神與工作效率的干擾？'
+            '1. 躺床後需要較長時間才能放鬆入睡？',
+            '2. 夜間半途易醒或醒來後不易再入睡？',
+            '3. 清晨比預期過早醒來？',
+            '4. 對目前夜間休憩品質的整體滿意度？',
+            '5. 夜間休眠不足對隔日精神與專注的干擾？'
         ]
     }
 };
@@ -898,34 +898,34 @@ window.submitSurveyModal = function() {
 
     if (tpl.reverseScore) {
         if (totalScore >= 14) {
-            statusText = '🟢 促進對策成效極佳 (高度滿意)';
-            suggestText = '個案身心回饋顯著好轉，可持續安排鞏固型樂活課程。';
-            newMindLight = '🟢 心:綠 (穩定好轉)';
-            extraTag = '#對策成效佳';
+            statusText = '🟢 體驗回饋極佳 (身心靈舒緩明顯)';
+            suggestText = '個案身心回饋顯著好轉，可持續安排日常樂活交流課程。';
+            newMindLight = '🟢 心:綠 (平靜穩定)';
+            extraTag = '#體驗回饋佳';
         } else if (totalScore >= 8) {
             statusText = '🟡 穩步調養改善中';
-            suggestText = '建議持續 2 週音頻放鬆與芳療保養以鞏固睡眠與減壓效益。';
+            suggestText = '建議持續 2 週音頻靜心與芳療保養以鞏固放鬆效益。';
             newMindLight = '🟡 心:黃 (持續調養)';
         } else {
-            statusText = '🔴 改善幅度有限 (需評估轉介)';
-            suggestText = '建議啟動一對一健管師關懷並評估特約醫療轉介或調整生活促進方案。';
-            newMindLight = '🔴 心:紅 (需醫療評估)';
+            statusText = '🔴 感受幅度有限 (需深化關懷)';
+            suggestText = '建議啟動一對一引導師深度關懷並評估是否需對接外部專業資源。';
+            newMindLight = '🔴 心:紅 (深度關懷)';
         }
     } else {
         if (totalScore >= 10) {
-            statusText = '🔴 紅燈 (高危預警・鎖定商業派單)';
-            suggestText = '綜合壓力負荷高，已觸發紅燈權責隔離，請優先啟動特約醫療院所／長照行政轉介！';
-            newBodyLight = '🔴 身:紅 (量表高分)';
-            newMindLight = '🔴 心:紅 (高壓預警)';
-            extraTag = window.currentSurveyType === 'satisfaction' ? '#狀態:失眠困擾' : '#狀態:焦慮不振';
+            statusText = '🔴 紅燈 (深度關懷・鎖定商業派單)';
+            suggestText = '身心負荷指數偏高，已觸發紅燈資源隔離，請優先對接外部特約專業資源／長照 1966 轉介！';
+            newBodyLight = '🔴 身:紅 (作息極需休息)';
+            newMindLight = '🔴 心:紅 (心緒高度緊繃)';
+            extraTag = window.currentSurveyType === 'satisfaction' ? '#狀態:夜眠淺眠' : '#狀態:心緒緊繃';
         } else if (totalScore >= 6) {
-            statusText = '🟡 黃燈 (亞健康關注)';
-            suggestText = '建議每週安排兩次 432Hz 手盤音療與樂齡草本茶席調節壓力。';
-            newMindLight = '🟡 心:黃 (輕度警訊)';
+            statusText = '🟡 黃燈 (節奏微調・溫和陪伴)';
+            suggestText = '建議每週安排兩次 432Hz 手盤音頻與樂齡草本茶席舒緩緊繃。';
+            newMindLight = '🟡 心:黃 (步調微調)';
         } else {
-            statusText = '🟢 綠燈 (身心狀態良好)';
+            statusText = '🟢 綠燈 (身心靈和諧穩定)';
             suggestText = '建議維持當前規律作息與動態休閒活動。';
-            newBodyLight = '🟢 身:綠 (量表穩定)';
+            newBodyLight = '🟢 身:綠 (活力順暢)';
             newMindLight = '🟢 心:綠 (平靜穩定)';
         }
     }
@@ -1022,8 +1022,8 @@ window.changeTenantContext = function(tenantId) {
         const tenant = (window.TENANTS_DATABASE || []).find(t => t.id === window.currentTenantId);
         const myCount = allClients.filter(c => c.tenantId === window.currentTenantId).length;
         const otherCount = allClients.length - myCount;
-        const leaderName = tenant ? tenant.leader : '駐點健管師';
-        const tenantShort = tenant ? tenant.name.replace(/管理中心|身心諮商診所|社區健康管理中心/g, '') : window.currentTenantId;
+        const leaderName = tenant ? tenant.leader : '駐點引導師';
+        const tenantShort = tenant ? tenant.name.replace(/管理中心|身心諮商診所|社區健康管理中心|身心靈靜心館|樂活身心交流館/g, '') : window.currentTenantId;
 
         if (roleBadge) {
             roleBadge.innerText = `🏪 ${window.currentTenantId} ${tenantShort}視角 (${myCount} 本據點 / ${otherCount} 跨據點)`;
@@ -1183,8 +1183,8 @@ window.renderClientTable = function() {
 
         const tagsHtml = (c.tags || []).map(t => {
             let bgClass = 'bg-[#FAF8F5] text-[#8C76A6] border-[#EAE4DC]';
-            if (t.includes('紅') || t.includes('失眠') || t.includes('焦慮') || t.includes('退化')) bgClass = 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]';
-            else if (t.includes('生活') || t.includes('習慣') || t.includes('成效佳')) bgClass = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]';
+            if (t.includes('紅') || t.includes('淺眠') || t.includes('緊繃') || t.includes('保養') || t.includes('失眠') || t.includes('焦慮') || t.includes('退化')) bgClass = 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]';
+            else if (t.includes('生活') || t.includes('習慣') || t.includes('回饋佳') || t.includes('成效佳')) bgClass = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]';
             const cleanTag = t.replace('#', '');
             return `<span onclick="event.stopPropagation(); filterClientByTag('${escapeHtml(cleanTag)}')" class="crm-tag-pill whitespace-nowrap inline-flex items-center px-2.5 py-1 border rounded-lg text-[11px] font-bold cursor-pointer hover:opacity-80 transition-all ${bgClass}">${escapeHtml(t)}</span>`;
         }).join('');
@@ -1193,7 +1193,7 @@ window.renderClientTable = function() {
         const simpleMeta = `${escapeHtml(c.gender)} · ${escapeHtml(c.ageGroup)} · ${escapeHtml(c.region)}`;
         const isRedClient = getLightLevel(c) === 'red';
         const redLockPill = isRedClient
-            ? `<span class="px-2 py-0.5 bg-[#C62828] text-white rounded-md block text-center text-[10px] font-black whitespace-nowrap">🔒 醫療轉介優先</span>`
+            ? `<span class="px-2 py-0.5 bg-[#C62828] text-white rounded-md block text-center text-[10px] font-black whitespace-nowrap">🔒 外部專業轉介優先</span>`
             : '';
 
         body.innerHTML += `
@@ -1262,7 +1262,7 @@ window.renderClientTrendChart = function(client) {
                     <span class="text-[#3D3531]">${escapeHtml(item.note || '')}</span>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${item.riskIndex >= 75 ? 'bg-[#FFEBEE] text-[#C62828]' : (item.riskIndex >= 35 ? 'bg-[#FFF8E1] text-[#E65100]' : 'bg-[#E8F5E9] text-[#2E7D32]')}">
-                    風險 ${item.riskIndex}%
+                    負荷 ${item.riskIndex}%
                 </span>
             </div>
         `).join('');
@@ -1279,7 +1279,7 @@ window.renderClientTrendChart = function(client) {
             labels: timeline.map(t => `${t.date}`),
             datasets: [
                 {
-                    label: '綜合風險指數 (%)',
+                    label: '綜合身心負荷指數 (%)',
                     data: timeline.map(t => t.riskIndex),
                     borderColor: '#D86979',
                     backgroundColor: 'rgba(216, 105, 121, 0.14)',
@@ -1289,7 +1289,7 @@ window.renderClientTrendChart = function(client) {
                     pointRadius: 3.5
                 },
                 {
-                    label: '焦慮緊張',
+                    label: '心緒緊繃度',
                     data: timeline.map(t => t.nervousness),
                     borderColor: '#D99B4E',
                     tension: 0.32,
@@ -1297,7 +1297,7 @@ window.renderClientTrendChart = function(client) {
                     pointRadius: 3
                 },
                 {
-                    label: '情緒低落',
+                    label: '情緒低潮度',
                     data: timeline.map(t => t.sadness),
                     borderColor: '#8C76A6',
                     tension: 0.32,
@@ -1443,13 +1443,13 @@ window.openClientDetailModal = function(clientId) {
     if (tagsContainer) {
         tagsContainer.innerHTML = (client.tags || []).map(t => {
             let bgClass = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]';
-            if (t.includes('紅') || t.includes('失眠') || t.includes('焦慮') || t.includes('退化')) bgClass = 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]';
-            else if (t.includes('興趣') || t.includes('音療') || t.includes('茶席')) bgClass = 'bg-[#F3E5F5] text-[#7B1FA2] border-[#E1BEE7]';
+            if (t.includes('紅') || t.includes('淺眠') || t.includes('緊繃') || t.includes('保養') || t.includes('失眠') || t.includes('焦慮') || t.includes('退化')) bgClass = 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]';
+            else if (t.includes('興趣') || t.includes('音頻') || t.includes('靜心') || t.includes('音療') || t.includes('茶席')) bgClass = 'bg-[#F3E5F5] text-[#7B1FA2] border-[#E1BEE7]';
             return `<span class="px-3 py-1 ${bgClass} border rounded-xl text-xs font-bold">${escapeHtml(t.replace('#', ''))}</span>`;
         }).join(' ');
     }
 
-    if (historyText) historyText.innerText = client.history || '尚無主訴紀錄。';
+    if (historyText) historyText.innerText = client.history || '尚無生活感受紀錄。';
 
     if (aiContainer && client.aiPrescription) {
         const ai = client.aiPrescription;
@@ -1461,7 +1461,7 @@ window.openClientDetailModal = function(clientId) {
                 </div>
                 <div class="space-y-1.5 text-xs font-bold">
                     <div class="flex items-center space-x-2">
-                        <span class="w-16 shrink-0 text-[#D86979]">❤️ 健康動力</span>
+                        <span class="w-16 shrink-0 text-[#D86979]">❤️ 身心活力</span>
                         <div class="w-full bg-[#FAF8F5] h-2.5 rounded-full overflow-hidden border border-[#F0EBE1]"><div class="h-full bg-[#D86979] rounded-full" style="width: ${r.health}%;"></div></div>
                         <span class="w-10 text-right text-[#D86979] font-black">${r.health}%</span>
                     </div>
@@ -1489,12 +1489,12 @@ window.openClientDetailModal = function(clientId) {
             </div>
 
             <div>
-                <p class="font-bold text-[#3D3531]">=== 【1】身心燈號大數據狀態彙整 (非醫療診斷) ===</p>
-                <p>綜合燈號判定：<span class="font-bold">${escapeHtml(ai.light)}</span></p>
+                <p class="font-bold text-[#3D3531]">=== 【1】身心靈平衡燈號彙整 (生活自我檢視，非醫療判讀) ===</p>
+                <p>綜合燈號參考：<span class="font-bold">${escapeHtml(ai.light)}</span></p>
                 <p class="text-[#7C726A]">狀態解析：${escapeHtml(ai.lightDesc)}</p>
             </div>
             <div>
-                <p class="font-bold text-[#3D3531]">=== 【2】解耦式專家非藥物促進與關懷對策 ===</p>
+                <p class="font-bold text-[#3D3531]">=== 【2】解耦式引導師身心靈體驗與關懷建議 ===</p>
                 <p class="whitespace-pre-line">${escapeHtml(ai.therapy)}</p>
             </div>
             <div>
@@ -1522,11 +1522,11 @@ window.closeClientDetailModal = function() {
 window.pushLinePrescriptionToClient = function() {
     const client = (window.clientsData || []).find(c => c.id === window.currentDetailClientId);
     if (client && (getLightLevel(client) === 'red' || client.isRedLocked)) {
-        window.showToast('🔴 此個案為紅燈權責隔離對象，已禁止推送一般商業課程，請啟動特約醫療／長照轉介！', 'warning');
+        window.showToast('🔴 此會員目前屬於紅燈深度關懷隔離對象，已暫停商業體驗推薦，請啟動外部專業／長照轉介！', 'warning');
         return;
     }
-    const label = client ? `${client.id} (${client.gender}/${client.region})` : '目標個案';
-    window.showToast(`已成功將 AI 健康促進對策與推薦活動推送至【${label}】的 LINE OA！`, 'success');
+    const label = client ? `${client.id} (${client.gender}/${client.region})` : '目標會員';
+    window.showToast(`已成功將 AI 身心靈對策與推薦體驗活動推送至【${label}】的 LINE OA！`, 'success');
 };
 
 window.openMedicalReferralModal = function(clientId) {
@@ -1561,9 +1561,9 @@ window.submitMedicalReferral = function() {
     const client = (window.clientsData || []).find(c => c.id === window.currentDetailClientId) || window.clientsData[0];
     if (!client) return;
 
-    const refType = document.getElementById('medRefTypeSelect')?.value || '特約醫療院所門診行政轉介';
-    const institution = (document.getElementById('medRefInstitutionInput')?.value || '').trim() || '特約合作醫療院所';
-    const reason = (document.getElementById('medRefReasonInput')?.value || '').trim() || '紅燈高危預警行政轉介';
+    const refType = document.getElementById('medRefTypeSelect')?.value || '外部特約醫療與專業諮詢轉介';
+    const institution = (document.getElementById('medRefInstitutionInput')?.value || '').trim() || '特約外部專業合作機構';
+    const reason = (document.getElementById('medRefReasonInput')?.value || '').trim() || '紅燈深度關懷外部資源轉介';
 
     const refId = `MED-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String((window.MEDICAL_REFERRALS || []).length + 1).padStart(3, '0')}`;
     const tokenId = client.tokenId || `Token_${client.id}`;
@@ -1586,7 +1586,7 @@ window.submitMedicalReferral = function() {
     const dateStr = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
     const tlEntry = {
         date: dateStr,
-        source: '醫療/長照行政轉介',
+        source: '外部專業/長照資源轉介',
         riskIndex: 78,
         nervousness: 70,
         sadness: 52,
@@ -1599,8 +1599,8 @@ window.submitMedicalReferral = function() {
 
     client.timeline = Array.isArray(client.timeline) ? client.timeline : [];
     client.timeline.push(tlEntry);
-    client.history = `[${stamp} 行政轉介 ${refId}] ${refType} ➔ ${institution}｜${reason}\n` + (client.history || '');
-    window.MATCHING_LOGS.unshift(`[${stamp}] [紅燈權責轉介] ${client.id} (${tokenId}) 已鎖定商業課並成立行政轉介單 ${refId} ➔ ${institution}。`);
+    client.history = `[${stamp} 外部轉介 ${refId}] ${refType} ➔ ${institution}｜${reason}\n` + (client.history || '');
+    window.MATCHING_LOGS.unshift(`[${stamp}] [紅燈外部資源轉介] ${client.id} (${tokenId}) 已暫停商業體驗並成立外部轉介單 ${refId} ➔ ${institution}。`);
 
     if (typeof window.crmCloudSaveMedicalReferral === 'function') window.crmCloudSaveMedicalReferral(record);
     if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(client);
@@ -1615,7 +1615,7 @@ window.submitMedicalReferral = function() {
         window.openClientDetailModal(client.id);
     }
 
-    window.showToast(`已成立紅燈行政轉介單【${refId}】➔ ${institution}，並寫入去識別化追蹤履歷！`, 'success', 5000);
+    window.showToast(`已成立紅燈外部資源轉介單【${refId}】➔ ${institution}，並寫入去識別化追蹤履歷！`, 'success', 5000);
 };
 
 window.openAddClientModal = function() {
@@ -1665,11 +1665,11 @@ window.submitAddClient = function() {
 
     const tags = tagsStr
         ? tagsStr.split(',').map(t => t.trim()).filter(Boolean).map(t => t.startsWith('#') ? t : `#${t}`)
-        : ['#健康管理'];
+        : ['#身心靈保養'];
 
     const activeTenant = window.currentTenantId === 'HQ' ? 'B1' : window.currentTenantId;
     const tenantObj = (window.TENANTS_DATABASE || []).find(t => t.id === activeTenant);
-    const tenantName = tenantObj ? `${tenantObj.id} ${tenantObj.name.replace(/管理中心|身心諮商診所|社區健康管理中心/g, '')}` : 'B1 源點';
+    const tenantName = tenantObj ? `${tenantObj.id} ${tenantObj.name.replace(/管理中心|身心諮商診所|社區健康管理中心|身心靈靜心館|樂活身心交流館/g, '')}` : 'B1 源點';
     const tokenId = `Token_${id}`;
     const now = new Date();
     const dateStr = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
@@ -1682,8 +1682,8 @@ window.submitAddClient = function() {
         anger: 18,
         bodyLevel: 'yellow',
         mindLevel: 'green',
-        note: '完成前置去識別化授權並建立初階身心追蹤基線',
-        recommendedAction: '安排 432Hz 放鬆音頻或微問卷基線'
+        note: '完成前置去識別化授權並建立初階身心靈生活作息基線',
+        recommendedAction: '安排 432Hz 靜心音頻或自我檢視微問卷'
     };
 
     const newClient = {
@@ -1694,8 +1694,8 @@ window.submitAddClient = function() {
         gender,
         ageGroup,
         region,
-        bodyLight: '🟡 身:黃 (需關注)',
-        mindLight: '🟢 心:綠 (狀態佳)',
+        bodyLight: '🟡 身:黃 (需溫和關懷)',
+        mindLight: '🟢 心:綠 (心情平穩)',
         isRedLocked: false,
         tags,
         radar: { health: 75, wealth: 60, love: 70, family: 80, work: 65 },
@@ -1703,7 +1703,7 @@ window.submitAddClient = function() {
         consentAt: now.toISOString(),
         consentVersion: 'v3.5-2026',
         timeline: [initEntry],
-        history: '新建立列管個案，已完成《個資法》去識別化授權 (v3.5-2026) 與初階身心基線登錄。'
+        history: '新建立身心靈關懷檔案，已完成《個資法》去識別化授權 (v3.5-2026) 與初階作息基線登錄。'
     };
     rebuildClientPrescription(newClient);
 
@@ -1730,10 +1730,10 @@ function analyzeMultimodalText(text, sourceType = 'LINE OA 對話', structuredCa
     let mindLight = '🟢 心:綠 (平靜穩定)';
     let recommendation = '維持日常保養與社區樂活茶席參與';
 
-    const hasInsomnia = /睡|失眠|驚醒|醒|熬夜|晚睡|4\.5h|不到5h|不到 5 小時/.test(clean);
-    const hasStress = /壓力|焦慮|緊張|煩|累|頭痛|偏頭痛|低落|憂鬱|急促/.test(clean);
-    const hasPain = /肩頸|痠|酸|久坐|腰|背|肌肉|僵硬|緊繃/.test(clean);
-    const hasJoint = /膝|關節|無力|跌|退化|疲勞/.test(clean);
+    const hasInsomnia = /睡|失眠|淺眠|夜眠|驚醒|醒|熬夜|晚睡|4\.5h|不到5h|不到 5 小時/.test(clean);
+    const hasStress = /壓力|焦慮|緊繃|緊張|煩|累|疲勞|低落|憂鬱|急促/.test(clean);
+    const hasPain = /肩頸|痠|酸|久坐|腰|背|肌肉|僵硬/.test(clean);
+    const hasJoint = /膝|關節|無力|跌|步伐|退化|肌力/.test(clean);
     const hasRecovery = /改善|好轉|放鬆|舒服|睡得很好|有精神|愉悅|安穩/.test(clean);
 
     let nervousness = 22;
@@ -1742,41 +1742,41 @@ function analyzeMultimodalText(text, sourceType = 'LINE OA 對話', structuredCa
     let riskIndex = 24;
 
     if (hasInsomnia) {
-        bodyLight = '🔴 身:紅 (睡眠障礙)';
-        detectedTags.push('#狀態:失眠困擾');
-        recommendation = '528Hz 深度靜心音頻與特約醫療／睡眠門診評估';
+        bodyLight = '🔴 身:紅 (夜眠極短)';
+        detectedTags.push('#狀態:夜眠淺眠');
+        recommendation = '528Hz 深度靜心音頻與外部專業休眠諮詢轉介';
         nervousness = Math.max(nervousness, 76);
         sadness = Math.max(sadness, 54);
         riskIndex = Math.max(riskIndex, 82);
     }
     if (hasStress) {
-        mindLight = hasInsomnia ? '🔴 心:紅 (高壓焦慮)' : '🟡 心:黃 (焦慮過亢)';
-        detectedTags.push('#狀態:焦慮不振');
-        if (!hasInsomnia) recommendation = '一對一職場高壓排解與 432Hz 支持沙龍';
+        mindLight = hasInsomnia ? '🔴 心:紅 (心緒高度緊繃)' : '🟡 心:黃 (心緒緊繃)';
+        detectedTags.push('#狀態:心緒緊繃');
+        if (!hasInsomnia) recommendation = '一對一職場減壓對話與 432Hz 心靈陪伴沙龍';
         nervousness = Math.max(nervousness, hasInsomnia ? 84 : 68);
         sadness = Math.max(sadness, hasInsomnia ? 60 : 46);
         anger = Math.max(anger, 36);
         riskIndex = Math.max(riskIndex, hasInsomnia ? 85 : 62);
     }
     if (hasPain) {
-        if (bodyLight.includes('🟢')) bodyLight = '🟡 身:黃 (肩頸痠痛)';
-        detectedTags.push('#生活:日常久坐');
-        if (!hasInsomnia && !hasStress) recommendation = '溫熱艾草深層芳療與骨盆肌筋膜舒緩';
+        if (bodyLight.includes('🟢')) bodyLight = '🟡 身:黃 (肩頸緊繃)';
+        detectedTags.push('#生活:久坐僵硬');
+        if (!hasInsomnia && !hasStress) recommendation = '溫熱艾草芳療舒壓與全身伸展放鬆課';
         nervousness = Math.max(nervousness, 42);
         riskIndex = Math.max(riskIndex, 48);
     }
     if (hasJoint) {
-        bodyLight = '🔴 身:紅 (關節/體能警訊)';
-        detectedTags.push('#狀態:體能退化');
-        recommendation = '長照 1966 / 特約復健行政轉介＋樂齡花草茶席陪伴';
+        bodyLight = '🔴 身:紅 (行動步伐較緩)';
+        detectedTags.push('#狀態:肌力需保養');
+        recommendation = '長照 1966 外部資源轉介＋樂齡花草茶席陪伴';
         sadness = Math.max(sadness, 58);
         riskIndex = Math.max(riskIndex, 78);
     }
     if (hasRecovery && !hasInsomnia && !hasStress && !hasJoint) {
-        bodyLight = '🟢 身:綠 (恢復良好)';
+        bodyLight = '🟢 身:綠 (放鬆順暢)';
         mindLight = '🟢 心:綠 (平靜穩定)';
-        detectedTags.push('#對策成效佳');
-        recommendation = '持續樂活花草茶席與日常維護追蹤';
+        detectedTags.push('#體驗回饋佳');
+        recommendation = '持續樂活花草茶席與日常保養追蹤';
         nervousness = 18;
         sadness = 12;
         anger = 8;
@@ -1784,8 +1784,8 @@ function analyzeMultimodalText(text, sourceType = 'LINE OA 對話', structuredCa
     }
 
     if (detectedTags.length === 0) {
-        bodyLight = '🟡 身:黃 (待追蹤觀察)';
-        mindLight = '🟢 心:綠 (情緒平穩)';
+        bodyLight = '🟡 身:黃 (需溫和關懷)';
+        mindLight = '🟢 心:綠 (心情平穩)';
         detectedTags.push('#日常關懷追蹤');
         riskIndex = 38;
     }
@@ -2015,9 +2015,9 @@ window.composeVoiceCardAndAnalyze = function() {
 
     const combinedText = [
         `[個案編號:${cid}]`,
-        healthData ? `[生活健康數據:${healthData}]` : '',
+        healthData ? `[日常作息數據:${healthData}]` : '',
         appearance ? `[外顯狀態:${appearance}]` : '',
-        complaint ? `[主訴/興趣:${complaint}]` : '',
+        complaint ? `[近期感受/興趣:${complaint}]` : '',
         topic ? `[今日討論主題:${topic}]` : '',
         nextStep ? `[下一步追蹤:${nextStep}]` : ''
     ].filter(Boolean).join(' ');
@@ -2043,28 +2043,28 @@ window.simulateVoiceSample = function(sampleKey) {
     const presets = {
         insomnia: {
             clientId: 'C001',
-            healthData: '連續 5 天睡眠 4.2h、飲水 900ml',
-            appearance: '黑眼圈明顯、語速急促、雙肩上聳',
-            complaint: '半夜兩點驚醒失眠與高壓焦慮，對 528Hz 頌缽有興趣',
-            topic: '睡前減壓儀式與工作壓力斷捨離',
-            nextStep: '啟動紅燈權責隔離，評估特約睡眠門診行政轉介',
+            healthData: '連續 5 天夜眠 4.2h、飲水 900ml',
+            appearance: '眼周疲倦感明顯、語速較急促、雙肩緊繃',
+            complaint: '夜間容易驚醒夜眠淺眠、心緒緊繃，對 528Hz 頌缽靜心有興趣',
+            topic: '睡前放鬆儀式與職場步調調適',
+            nextStep: '啟動紅燈深度關懷隔離，建議外部專業休眠諮詢轉介',
             timerLabel: '⏱️ 口述耗時 12.4s (節省 68%)'
         },
         shoulder: {
             clientId: 'C002',
-            healthData: '每日久坐 9 小時、睡眠 6.2h、偏晚睡',
-            appearance: '頸部前傾、雙肩僵硬痠痛',
-            complaint: '肩頸緊繃延展到後腦，喜歡 432Hz 手盤音療',
-            topic: '辦公室伸展與溫熱艾草芳療保養',
-            nextStep: '預約週三 432Hz 手盤放鬆與喝水提醒追蹤',
+            healthData: '每日久坐 9 小時、夜眠 6.2h、作息偏晚',
+            appearance: '頸部前傾、雙肩僵硬緊繃',
+            complaint: '肩頸緊繃延展到頭部疲勞，喜歡 432Hz 手盤音頻放鬆',
+            topic: '日常伸展練習與溫熱艾草芳療舒緩',
+            nextStep: '預約週三 432Hz 手盤靜心與補水提醒追蹤',
             timerLabel: '⏱️ 口述耗時 11.8s (節省 70%)'
         },
         recovery: {
             clientId: 'C003',
-            healthData: '睡眠 7.2h 安穩、每日步行 45 分鐘',
+            healthData: '夜眠 7.2h 安穩、每日步行 45 分鐘',
             appearance: '氣色紅潤、神態從容愉悅',
             complaint: '參與 528Hz 頌缽與花草茶席後身心放鬆很多、很有精神',
-            topic: '時間銀行志工服務與生活節奏維持',
+            topic: '時間銀行志工服務與樂活節奏維持',
             nextStep: '納入下週社區養生茶席共學邀請名單',
             timerLabel: '⏱️ 口述耗時 10.5s (節省 74%)'
         }
@@ -2102,20 +2102,20 @@ window.analyzeVoiceTranscript = function(text, structuredCard = null) {
     const rule = res.expertRule;
     const redLockHtml = res.isRedLocked
         ? `<div class="p-3 rounded-xl bg-[#FFEBEE] border border-[#FFCDD2] text-[#C62828] font-bold text-[11px] flex flex-wrap items-center justify-between gap-2">
-                <span>🔒 紅燈權責隔離：禁止開課商業推銷，請轉介特約醫療／長照 1966！</span>
-                <button type="button" onclick="openMedicalReferralModal(document.getElementById('nlpClientSelect')?.value)" class="px-2.5 py-1 bg-[#C62828] text-white rounded-lg text-[10px] cursor-pointer">🏥 立即行政轉介</button>
+                <span>🔒 紅燈深度關懷隔離：已暫停一般商業體驗推薦，請啟動外部專業諮詢／長照 1966 轉介！</span>
+                <button type="button" onclick="openMedicalReferralModal(document.getElementById('nlpClientSelect')?.value)" class="px-2.5 py-1 bg-[#C62828] text-white rounded-lg text-[10px] cursor-pointer">🏥 立即外部轉介</button>
            </div>`
         : '';
 
     const ruleHtml = rule
         ? `<div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1 text-[11px]">
                 <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-[#3D3531]">📊 解耦專家對策匹配 (${escapeHtml(rule.rule_code)})</span>
+                    <span class="font-extrabold text-[#3D3531]">📊 解耦引導師對策匹配 (${escapeHtml(rule.rule_code)})</span>
                     <span class="text-[10px] font-bold text-[#8C76A6]">維護：${escapeHtml(rule.expert_author)}</span>
                 </div>
-                <p class="text-[#5A4634]"><strong>• 五行精油：</strong>${escapeHtml(rule.essential_oil)}</p>
-                <p class="text-[#5A4634]"><strong>• 音頻放鬆：</strong>${escapeHtml(rule.sound_therapy)}</p>
-                <p class="text-[#2E7D32]"><strong>• 社區/行政：</strong>${escapeHtml(rule.community_action)}</p>
+                <p class="text-[#5A4634]"><strong>• 五行精油香氛：</strong>${escapeHtml(rule.essential_oil)}</p>
+                <p class="text-[#5A4634]"><strong>• 音頻靜心：</strong>${escapeHtml(rule.sound_therapy)}</p>
+                <p class="text-[#2E7D32]"><strong>• 生活關懷：</strong>${escapeHtml(rule.community_action)}</p>
            </div>`
         : '';
 
@@ -2126,20 +2126,20 @@ window.analyzeVoiceTranscript = function(text, structuredCard = null) {
                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${getLightBadgeClass(res.bodyLight)}">${escapeHtml(res.bodyLight)}</span>
                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${getLightBadgeClass(res.mindLight)}">${escapeHtml(res.mindLight)}</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531]">風險指數 ${res.riskIndex}%</span>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531]">身心負荷指數 ${res.riskIndex}%</span>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-[11px]">
                 <div class="p-2 rounded-xl bg-[#FAF8F5] border border-[#F0EBE1] text-center">
-                    <span class="text-[#8C827A] block">焦慮緊張</span>
+                    <span class="text-[#8C827A] block">緊繃壓力</span>
                     <strong class="text-sm font-black text-[#D99B4E]">${res.emotions.nervousness}%</strong>
                 </div>
                 <div class="p-2 rounded-xl bg-[#FAF8F5] border border-[#F0EBE1] text-center">
-                    <span class="text-[#8C827A] block">情緒低落</span>
+                    <span class="text-[#8C827A] block">情緒低潮</span>
                     <strong class="text-sm font-black text-[#8C76A6]">${res.emotions.sadness}%</strong>
                 </div>
                 <div class="p-2 rounded-xl bg-[#FAF8F5] border border-[#F0EBE1] text-center">
-                    <span class="text-[#8C827A] block">煩躁易怒</span>
+                    <span class="text-[#8C827A] block">煩躁波動</span>
                     <strong class="text-sm font-black text-[#D86979]">${res.emotions.anger}%</strong>
                 </div>
             </div>
@@ -2173,28 +2173,28 @@ window.handleOcrFileUpload = function(input) {
 window.simulateOcrSample = function(sampleKey, customFileName) {
     const presets = {
         stress: {
-            title: customFileName ? `上傳影像：${customFileName}` : '範例 A：自律神經 HRV 與皮質醇檢測報告',
+            title: customFileName ? `上傳生活圖卡：${customFileName}` : '範例 A：穿戴手環夜眠節奏與靜心紀錄圖卡',
             metrics: [
-                { label: 'HRV 心率變異 (SDNN)', value: '24 ms (偏低)', flag: '🔴 交感神經過亢' },
-                { label: '晨間皮質醇 Cortisol', value: '22.8 ug/dL (偏高)', flag: '🟡 長期高壓反應' },
-                { label: '深睡比例 (穿戴同步)', value: '11% (不足)', flag: '🔴 睡眠修復力低' }
+                { label: '手環深層休眠比例', value: '11% (偏短)', flag: '🔴 夜間休息較不足' },
+                { label: '睡前靜心放鬆時數', value: '5 min/日 (待增加)', flag: '🟡 生活步調較緊繃' },
+                { label: '日間身心平靜指數', value: '32 / 100 (偏低)', flag: '🔴 需深層靜心舒壓' }
             ],
-            bodyLight: '🔴 身:紅 (HRV 偏低/睡眠不足)',
-            mindLight: '🔴 心:紅 (高皮質醇壓力)',
-            tags: ['#狀態:失眠困擾', '#狀態:焦慮不振'],
-            recommendation: '528Hz 細胞修復與水晶缽睡眠放鬆工作坊'
+            bodyLight: '🔴 身:紅 (夜眠休息較短)',
+            mindLight: '🔴 心:紅 (日間步調緊繃)',
+            tags: ['#狀態:夜眠淺眠', '#狀態:心緒緊繃'],
+            recommendation: '528Hz 水晶缽深層靜心與好眠放鬆工作坊'
         },
         metabolic: {
-            title: customFileName ? `上傳影像：${customFileName}` : '範例 B：年度健檢代謝與血壓報告',
+            title: customFileName ? `上傳生活圖卡：${customFileName}` : '範例 B：日常步數、補水與伸展紀錄圖卡',
             metrics: [
-                { label: '收縮壓 / 舒張壓', value: '138 / 88 mmHg', flag: '🟡 血壓邊緣偏高' },
-                { label: '空腹血糖 AC', value: '104 mg/dL', flag: '🟡 代謝前期關注' },
-                { label: 'BMI / 體脂率', value: '26.4 / 29%', flag: '🟡 建議動態整復' }
+                { label: '每日步行活動量', value: '3,400 步 (偏低)', flag: '🟡 久坐時間較長' },
+                { label: '每日飲水補給量', value: '950 ml (偏少)', flag: '🟡 建議補水提醒' },
+                { label: '每週筋骨伸展頻率', value: '1 次 (待增加)', flag: '🟡 建議動態舒展' }
             ],
-            bodyLight: '🟡 身:黃 (血壓與代謝關注)',
-            mindLight: '🟢 心:綠 (情緒穩定)',
-            tags: ['#生活:日常久坐', '#生活:水分不足'],
-            recommendation: '樂齡草本養生茶席與太極防跌肌力重塑班'
+            bodyLight: '🟡 身:黃 (久坐與補水待微調)',
+            mindLight: '🟢 心:綠 (心境平穩)',
+            tags: ['#生活:久坐僵硬', '#生活:補水提醒'],
+            recommendation: '樂齡草本養生茶席與太極活力伸展班'
         }
     };
 
@@ -2205,7 +2205,7 @@ window.simulateOcrSample = function(sampleKey, customFileName) {
     window.saveAllToLocalStorage();
 
     window.lastDiagnosticResult = {
-        sourceType: 'Vision OCR 健檢分析',
+        sourceType: '穿戴與生活紀錄圖卡辨識',
         text: `${data.title} - ${data.metrics.map(m => `${m.label}: ${m.value}`).join('；')}`,
         bodyLight: data.bodyLight,
         mindLight: data.mindLight,
@@ -2220,7 +2220,7 @@ window.simulateOcrSample = function(sampleKey, customFileName) {
             <div class="space-y-3 animate-fadeIn">
                 <div class="flex items-center justify-between">
                     <span class="font-extrabold text-[#3D3531]">${escapeHtml(data.title)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">OCR 辨識完成</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">圖卡辨識完成</span>
                 </div>
                 <div class="space-y-1.5">
                     ${data.metrics.map(m => `
@@ -2234,12 +2234,12 @@ window.simulateOcrSample = function(sampleKey, customFileName) {
                     `).join('')}
                 </div>
                 <div class="p-3 rounded-xl bg-[#E8F5E9]/60 border border-[#C8E6C9] text-[#2E7D32] font-bold">
-                    AI 處方推薦：${escapeHtml(data.recommendation)}
+                    AI 推薦生活體驗：${escapeHtml(data.recommendation)}
                 </div>
             </div>
         `;
     }
-    window.showToast('已完成健檢影像 Vision OCR 解析！', 'success');
+    window.showToast('已完成穿戴與生活紀錄圖卡軟標籤歸一化！', 'success');
 };
 
 window.saveCurrentDiagnosticToHistory = function() {
@@ -2356,7 +2356,7 @@ window.renderAnalyticsView = function() {
         window.biRadarChartInstance = new window.Chart(radarCanvas.getContext('2d'), {
             type: 'radar',
             data: {
-                labels: ['❤️ 健康動力', '🪙 財富動力', '🌸 感情動力', '🏡 家庭動力', '💼 事業動力'],
+                labels: ['❤️ 身心活力', '🪙 財富動力', '🌸 感情動力', '🏡 家庭動力', '💼 事業動力'],
                 datasets: [
                     {
                         label: targetLabel,
@@ -2367,7 +2367,7 @@ window.renderAnalyticsView = function() {
                         borderWidth: 2
                     },
                     {
-                        label: '健康常模基準',
+                        label: '身心靈平衡理想基準',
                         data: [80, 75, 80, 80, 75],
                         backgroundColor: 'rgba(46, 125, 50, 0.12)',
                         borderColor: '#2E7D32',
@@ -2417,7 +2417,7 @@ window.renderAnalyticsView = function() {
                 datasets: [
                     { label: '🟢 綠燈穩定', data: greenCounts, backgroundColor: '#66BB6A', borderRadius: 6 },
                     { label: '🟡 黃燈關注', data: yellowCounts, backgroundColor: '#FFA726', borderRadius: 6 },
-                    { label: '🔴 紅燈高危', data: redCounts, backgroundColor: '#EF5350', borderRadius: 6 }
+                    { label: '🔴 紅燈深度關懷', data: redCounts, backgroundColor: '#EF5350', borderRadius: 6 }
                 ]
             },
             options: {
@@ -2453,7 +2453,7 @@ window.renderEcoDirectory = function() {
                         <h4 class="text-base font-extrabold text-[#3D3531]">${escapeHtml(t.name)}</h4>
                         <p class="text-xs text-[#7C726A] font-medium">駐點負責人: <strong>${escapeHtml(t.leader)}</strong> | 區域: ${escapeHtml(t.region)}</p>
                     </div>
-                    <p class="text-xs text-[#8C827A] line-clamp-2">${escapeHtml(t.desc || '提供社區身心促進與跨店健康管理服務。')}</p>
+                    <p class="text-xs text-[#8C827A] line-clamp-2">${escapeHtml(t.desc || '提供社區身心靈靜心保養與跨據點陪伴交流服務。')}</p>
                 </div>
                 <div class="pt-2 border-t border-[#F0EBE1] flex items-center justify-between gap-2 text-xs">
                     <span class="text-[#8C76A6] font-bold truncate">${escapeHtml(t.specialty)}</span>
@@ -2512,12 +2512,12 @@ window.closeAddTenantModal = function() {
 window.submitAddTenant = function() {
     const name = (document.getElementById('newTenantNameInput')?.value || '').trim();
     const type = document.getElementById('newTenantTypeInput')?.value || '加盟據點';
-    const leader = (document.getElementById('newLeaderNameInput')?.value || '').trim() || '駐點健管師';
+    const leader = (document.getElementById('newLeaderNameInput')?.value || '').trim() || '駐點引導師';
     const region = (document.getElementById('newRegionInput')?.value || '').trim() || '全台';
-    const specialty = (document.getElementById('newSpecialtyInput')?.value || '').trim() || '身心保健';
+    const specialty = (document.getElementById('newSpecialtyInput')?.value || '').trim() || '身心靈靜心';
 
     if (!name) {
-        window.showToast('請輸入據點或診所名稱！', 'warning');
+        window.showToast('請輸入合作據點名稱！', 'warning');
         return;
     }
 
@@ -2528,7 +2528,7 @@ window.submitAddTenant = function() {
         leader,
         region,
         specialty,
-        desc: `${type} - ${name}，專注於 ${specialty} 等整合身心健康服務。`,
+        desc: `${type} - ${name}，專注於 ${specialty} 等整合身心靈靜心保養服務。`,
         status: '🟢 新開通營運'
     };
 
@@ -2603,7 +2603,7 @@ window.submitEditMyProfile = function() {
 };
 
 // =========================================================================
-// 🌟 跨據點專業轉介、非藥物處方課程媒合與 20% 四方分潤清算系統
+// 🌟 跨據點專業轉介、非醫療身心靈體驗課程媒合與 20% 四方分潤清算系統
 // =========================================================================
 window.renderCoursesGrid = function() {
     const grid = document.getElementById('coursesGrid');
@@ -2660,7 +2660,7 @@ window.submitNewCourse = function() {
         return;
     }
 
-    const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : ['生活處方', '身心舒壓'];
+    const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : ['生活舒壓', '身心靜心'];
     const newId = `CRS${String((window.COURSES_DATABASE || []).length + 1).padStart(2, '0')}`;
 
     const newCourse = {
@@ -2673,7 +2673,7 @@ window.submitNewCourse = function() {
         platformRate: 5,
         hostRate: 80,
         tags,
-        desc: desc || '專為社區居民設計之健康促進生活處方課程。',
+        desc: desc || '專為社區居民設計之非醫療身心靈舒壓與生活保養體驗課程。',
         url: 'https://line.me/R/ti/p/@mind_b1'
     };
 
@@ -2771,7 +2771,7 @@ window.calculateMatchFitLive = function() {
     }
 
     if (reasonEl) {
-        reasonEl.innerText = `個案具有【${cTags.slice(0, 2).join('、') || '健康促進'}】特徵，與【${course.title}】促進方案對齊！`;
+        reasonEl.innerText = `會員具有【${cTags.slice(0, 2).join('、') || '身心靈保養'}】特徵，與【${course.title}】體驗活動高度契合！`;
     }
 
     const isRedLocked = getLightLevel(client) === 'red' || Boolean(client.isRedLocked);
@@ -2816,7 +2816,7 @@ window.confirmMatchPush = function() {
     if (!client || !course) return;
 
     if (getLightLevel(client) === 'red' || client.isRedLocked) {
-        window.showToast(`🔴 ${client.id} 為紅燈高危隔離個案，嚴禁建立商業轉介工單，請改走特約醫療／長照轉介！`, 'warning');
+        window.showToast(`🔴 ${client.id} 為紅燈深度關懷隔離對象，已暫停商業體驗派單，請改走外部專業／長照轉介！`, 'warning');
         return;
     }
 
@@ -2874,7 +2874,7 @@ window.advanceOrderStatus = function(orderId) {
         window.showToast(`工單 ${order.id} 接單成功！已排入 ${order.toTenant} 服務時段。`, 'info');
     } else if (order.status === '🟢 進行中') {
         order.status = '🔵 服務完成';
-        window.MATCHING_LOGS.unshift(`[${nowTime}] [服務完成] ${order.toTenant} 回報個案 ${order.clientName} 已完成療程，工單 ${order.id} 待結算。`);
+        window.MATCHING_LOGS.unshift(`[${nowTime}] [服務完成] ${order.toTenant} 回報會員 ${order.clientName} 已完成體驗活動，工單 ${order.id} 待結算。`);
         window.showToast(`工單 ${order.id} 服務完成！已送交管理者進行分潤撥款審核。`, 'info');
     } else if (order.status === '🔵 服務完成') {
         order.status = '💰 已結算';
@@ -3116,7 +3116,7 @@ window.settleAllPendingCommissions = function() {
     window.renderPractitionerReferralEarnings();
 };
 
-// ===== 健管師個人轉介上課追蹤與分潤收益看板 =====
+// ===== 引導師個人轉介體驗追蹤與分潤收益看板 =====
 window.renderPractitionerReferralEarnings = function() {
     const currTenant = window.currentTenantId || 'HQ';
     const badgeEl = document.getElementById('practitionerNameBadge');
@@ -3158,7 +3158,7 @@ window.renderPractitionerReferralEarnings = function() {
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="6" class="py-6 text-center text-[#8C827A] font-bold text-xs">
-                        目前尚無由您轉出的個案上課紀錄。切換至「平台管理端 ➔ 跨 B 端轉介媒合」即可為個案推薦非藥物處方！
+                        目前尚無由您轉出的會員體驗活動紀錄。切換至「平台管理端 ➔ 跨 B 端轉介媒合」即可為會員推薦身心靈體驗課程！
                     </td>
                 </tr>
             `;
@@ -3285,10 +3285,10 @@ window.renderExpertRulesList = function() {
                 <tr class="bg-[#FAF8F5] border-b border-[#EAE4DC] text-[#7C726A] text-[11px] font-extrabold">
                     <th class="py-2.5 px-3 whitespace-nowrap">規則碼 / 燈號</th>
                     <th class="py-2.5 px-3 whitespace-nowrap">觸發軟標籤</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">五行精油對策</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">音頻放鬆對策</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">社區時間銀行 / 醫療防線</th>
-                    <th class="py-2.5 px-3 whitespace-nowrap">維護專家</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">五行精油香氛建議</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">音頻靜心建議</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">時間銀行 / 外部轉介防線</th>
+                    <th class="py-2.5 px-3 whitespace-nowrap">維護引導師</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#F0EBE1] text-xs font-medium text-[#3D3531]">
@@ -3361,6 +3361,16 @@ window.saveAllToLocalStorage = function() {
 window.loadAllFromLocalStorage = function() {
     try {
         const savedClients = localStorage.getItem('AI_CRM_CLIENTS');
+        const savedTenants = localStorage.getItem('AI_CRM_TENANTS');
+        const savedCourses = localStorage.getItem('AI_CRM_COURSES');
+        const legacyPattern = /失眠困擾|焦慮不振|睡眠障礙|體能退化|身心諮商診所|健康管理中心|非藥物處方|HRV 心率|自律神經/;
+        if (legacyPattern.test(`${savedClients || ''}${savedTenants || ''}${savedCourses || ''}`)) {
+            ['AI_CRM_CLIENTS', 'AI_CRM_ORDERS', 'AI_CRM_COURSES', 'AI_CRM_TENANTS', 'AI_CRM_LOGS', 'AI_CRM_BROADCASTS'].forEach(k => {
+                localStorage.removeItem(k);
+            });
+            return;
+        }
+
         if (savedClients) {
             const parsed = JSON.parse(savedClients);
             window.clientsData = (parsed || []).map(c => {
@@ -3383,10 +3393,8 @@ window.loadAllFromLocalStorage = function() {
         const savedOrders = localStorage.getItem('AI_CRM_ORDERS');
         if (savedOrders) window.REFERRAL_ORDERS = JSON.parse(savedOrders);
 
-        const savedCourses = localStorage.getItem('AI_CRM_COURSES');
         if (savedCourses) window.COURSES_DATABASE = JSON.parse(savedCourses);
 
-        const savedTenants = localStorage.getItem('AI_CRM_TENANTS');
         if (savedTenants) window.TENANTS_DATABASE = JSON.parse(savedTenants);
 
         const savedLogs = localStorage.getItem('AI_CRM_LOGS');
