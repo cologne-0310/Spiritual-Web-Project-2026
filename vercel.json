@@ -1,32 +1,39 @@
 {
-  "cleanUrls": true,
   "routes": [
     {
-      "src": "^/(assets/.*|style\\.css|supabase-config\\.js)$",
-      "dest": "/$1"
+      "src": "^/api/(.*)$",
+      "dest": "/api/$1"
+    },
+    {
+      "src": "^/sajeev/(.*)$",
+      "has": [{ "type": "host", "value": "sajeev.source31.com" }],
+      "dest": "https://raw.githubusercontent.com/cologne-0310/Spiritual-Web-Project-2026/9eeb364668f2835f61315b2c4e04ccb05105442b/sajeev-site/sajeev/$1"
     },
     {
       "src": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "sajeev.source31.com"
-        }
-      ],
-      "dest": "/sajeev-site/$1"
+      "has": [{ "type": "host", "value": "sajeev.source31.com" }],
+      "dest": "/api/gh-proxy?site=sajeev-site&path=$1"
     },
     {
-      "src": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "crm.source31.com"
-        }
-      ],
+      "src": "^/$",
+      "has": [{ "type": "host", "value": "crm.source31.com" }],
+      "dest": "/crm-site/index.html"
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [{ "type": "host", "value": "crm.source31.com" }],
       "dest": "/crm-site/$1"
     },
     {
       "handle": "filesystem"
+    },
+    {
+      "src": "^/assets/(.*)$",
+      "dest": "https://raw.githubusercontent.com/cologne-0310/Spiritual-Web-Project-2026/main/assets/$1"
+    },
+    {
+      "src": "^/(academy|shop|events|checkout|admin|about|guide|gemini-page|instructor-upload)$",
+      "dest": "/$1.html"
     }
   ]
 }

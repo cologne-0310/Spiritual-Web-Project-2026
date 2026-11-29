@@ -1,0 +1,19 @@
+# 排除 CRM 臨時修補腳本與舊版備份檔
+crm-site/*.py
+crm-site/app.js
+*.bak
+*.tmp
+*.log
+*_verify.png
+
+# 排除開發環境與快取目錄
+node_modules/
+.vercel/
+.env
+.env.local
+.env.*.local
+__pycache__/
+
+# 排除系統雜檔
+.DS_Store
+Thumbs.db

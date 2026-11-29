@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>訂單結帳 | 源點身&心靈工作坊</title>
+    <title>訂單結帳與預約 | 源點身&心靈工作坊</title>
     <link rel="stylesheet" href="style.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;500&display=swap"
@@ -14,56 +14,102 @@
 <body>
     <nav class="navbar">
         <div class="container nav-content">
-            <a href="index.html" class="logo"><img src="assets/logo.png" alt="源點 logo">源點<span
-                    class="logo-sub">身&心靈工作坊</span></a>
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="源點 logo">
+                源點<span class="logo-sub">身&心靈工作坊</span>
+            </a>
             <ul class="nav-links">
                 <li><a href="about.html">關於我們</a></li>
                 <li><a href="index.html">最新消息</a></li>
-                <li><a href="academy.html">各類課程</a></li>
+                <li><a href="academy.html">多元課程 DM</a></li>
                 <li><a href="shop.html">療癒服務</a></li>
+                <li><a href="events.html">交流會活動</a></li>
                 <li><a href="gemini-page.html">AI 實驗室</a></li>
             </ul>
+            <div class="nav-actions">
+                <button type="button" class="login-btn">Gmail / LINE 登入</button>
+            </div>
+            <button class="mobile-menu-btn" aria-label="開啟選單">☰</button>
         </div>
     </nav>
 
     <main class="container">
-        <div class="checkout-container">
+        <!-- 結帳表單區 -->
+        <div class="checkout-container" id="checkout-main-view">
             <div class="checkout-card">
-                <h2>顧客資訊</h2>
+                <h2>預約人資訊</h2>
+
+                <!-- 會員快速登入提示橫幅 -->
+                <div class="checkout-auth-banner" id="checkout-auth-banner">
+                    <div class="checkout-auth-text">
+                        <strong>✨ 使用 Gmail 或 LINE 快速登入</strong>
+                        <span>自動帶入姓名與信箱，方便老師與您聯繫確認上課時段</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="checkout-quick-login-btn"
+                        style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                        立即登入
+                    </button>
+                </div>
+
                 <form id="checkout-form">
                     <div class="form-group">
-                        <label>姓名</label>
-                        <input type="text" name="name" class="form-control" placeholder="請輸入姓名" required>
+                        <label>姓名 *</label>
+                        <input type="text" name="name" id="checkout-name" class="form-control" placeholder="請輸入您的姓名或稱呼"
+                            required>
                     </div>
                     <div class="form-group">
-                        <label>電子信箱</label>
-                        <input type="email" name="email" class="form-control" placeholder="example@email.com" required>
+                        <label>電子信箱（Gmail / Email）*</label>
+                        <input type="email" name="email" id="checkout-email" class="form-control"
+                            placeholder="example@gmail.com" required>
                     </div>
                     <div class="form-group">
-                        <label>連絡電話</label>
-                        <input type="tel" name="phone" class="form-control" placeholder="0912-345-678" required>
+                        <label>連絡電話（或方便聯繫之手機）*</label>
+                        <input type="tel" name="phone" id="checkout-phone" class="form-control"
+                            placeholder="0912-345-678" required>
                     </div>
                     <div class="form-group">
-                        <label>備註 (如：預約時段偏好)</label>
-                        <textarea name="note" rows="4" class="form-control" placeholder="有任何特殊需求請告知我們..."></textarea>
+                        <label>預約時段偏好／備註</label>
+                        <textarea name="note" id="checkout-note" rows="4" class="form-control"
+                            placeholder="例如：希望預約本週六下午、LINE 顯示名稱、人數或任何需求..."></textarea>
                     </div>
                     <button type="submit" class="place-order-btn">
-                        <span>🚀 確認並送出訂單</span>
+                        <span>🚀 確認並送出課程預約</span>
                     </button>
                 </form>
             </div>
 
             <div class="checkout-card">
-                <h3>訂單摘要</h3>
-                <div id="checkout-items">
-                    <!-- Items injected by JS -->
-                </div>
+                <h3>選購明細摘要</h3>
+                <div id="checkout-items"></div>
                 <div class="checkout-total-row">
-                    <span class="total-label">總計</span>
+                    <span class="total-label">預估總計</span>
                     <span id="checkout-total" class="total-amount">NT$ 0</span>
                 </div>
+                <p style="font-size: 0.85rem; color: #64748b; margin-top: 1.2rem; line-height: 1.6;">
+                    💡 送出預約後，系統會即時通知源點工作坊管理員，您也可以一鍵透過官方 LINE 傳送預約單，加快確認時段！
+                </p>
             </div>
         </div>
+
+        <!-- 訂單送出成功畫面（含一鍵傳送 LINE 通知給老師） -->
+        <section class="checkout-success-panel" id="checkout-success-view" style="display: none;">
+            <div class="success-icon-circle">✓</div>
+            <h2>預約訂單已成功送出！</h2>
+            <p class="success-order-id">訂單編號：<strong id="success-order-code">--</strong></p>
+            <p class="success-desc">系統已自動記錄您的預約並通知源點工作坊。為了讓老師更快速為您安排時段，歡迎點擊下方綠色按鈕直接回傳訂單明細至 LINE！</p>
+
+            <div class="success-summary-box" id="success-summary-box"></div>
+
+            <div class="success-action-buttons">
+                <a href="#" id="btn-send-line-confirm" target="_blank" class="btn-line-confirm">
+                    💬 一鍵透過 LINE 傳送訂單給老師確認
+                </a>
+                <button type="button" id="btn-copy-order-text" class="btn btn-secondary">
+                    📋 複製預約明細
+                </button>
+                <a href="academy.html" class="btn btn-primary">繼續瀏覽多元課程</a>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">
@@ -76,110 +122,224 @@
                     <p>手機：劉昆榮 0953-515901</p>
                     <p>市話：02-2882-5123</p>
                     <p>地址：台北市士林區中山北路五段 92 號</p>
-                    <div class="social-links">
-                        <a href="https://www.facebook.com/SourceHealth31" target="_blank" class="social-icon"
-                            title="Facebook">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg"
-                                alt="Facebook">
-                        </a>
-                        <a href="https://www.youtube.com/channel/UCFX0_29xzNMo7PF_9UisWyw" target="_blank"
-                            class="social-icon" title="YouTube">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"
-                                alt="YouTube">
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2025 源點身&心靈工作坊. 版權所有.</p>
+            <p>&copy; 2026 源點身&心靈工作坊. 版權所有.</p>
         </div>
     </footer>
 
-    <!-- Supabase SDK & Config -->
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
     <script src="cart.js"></script>
     <script>
-        // Checkout page specific logic
+        function syncAuthToCheckoutForm(user) {
+            const banner = document.getElementById('checkout-auth-banner');
+            const nameInput = document.getElementById('checkout-name');
+            const emailInput = document.getElementById('checkout-email');
+
+            if (user) {
+                const providerLabel = user.provider === 'line' ? 'LINE 帳號' : 'Google (Gmail)';
+                banner.classList.add('is-logged-in');
+                banner.innerHTML = `
+                    <div class="checkout-auth-text">
+                        <strong>✅ 已使用 ${providerLabel} 登入：${user.name}</strong>
+                        <span>訂單將自動關聯您的會員身分並帶入聯絡資料</span>
+                    </div>
+                `;
+                if (nameInput && !nameInput.value && user.name) nameInput.value = user.name;
+                if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
+            } else {
+                banner.classList.remove('is-logged-in');
+                banner.innerHTML = `
+                    <div class="checkout-auth-text">
+                        <strong>✨ 使用 Gmail 或 LINE 快速登入</strong>
+                        <span>自動帶入姓名與信箱，方便老師與您聯繫確認上課時段</span>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="checkout-quick-login-btn" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                        立即登入
+                    </button>
+                `;
+                const btn = document.getElementById('checkout-quick-login-btn');
+                if (btn) btn.addEventListener('click', () => window.Source31Auth.openLoginModal());
+            }
+        }
+
+        document.addEventListener('source31:auth-change', (e) => {
+            syncAuthToCheckoutForm(e.detail);
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
             renderCheckout();
+            syncAuthToCheckoutForm(window.Source31Auth ? window.Source31Auth.getUser() : null);
 
             document.getElementById('checkout-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                if (!cart || cart.length === 0) {
+                    alert('您的購物車目前是空的，請先挑選課程或療癒服務！');
+                    window.location.href = 'academy.html';
+                    return;
+                }
+
                 const btn = e.target.querySelector('.place-order-btn');
                 const btnText = btn.querySelector('span');
                 const originalText = btnText.innerText;
 
-                // Loading State
                 btn.disabled = true;
-                btnText.innerText = '⏳ 處理中...';
+                btnText.innerText = '⏳ 正在送出預約並通知工作坊...';
 
                 const formData = new FormData(e.target);
                 const referralId = localStorage.getItem('yuan_point_ref');
-                const total = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+                const total = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (item.quantity || 1)), 0);
+                const user = window.Source31Auth ? window.Source31Auth.getUser() : null;
+                const snapshotItems = [...cart];
 
-                const orderData = {
+                const clientOrderId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                    ? window.crypto.randomUUID()
+                    : null;
+
+                const baseOrderData = {
+                    ...(clientOrderId ? { id: clientOrderId } : {}),
                     customer_name: formData.get('name'),
                     customer_email: formData.get('email'),
                     customer_phone: formData.get('phone'),
-                    customer_address: formData.get('note'), // 使用備註作為地址/需求
-                    items: cart,
+                    customer_address: formData.get('note') || '',
+                    items: snapshotItems,
                     total_amount: total,
                     referral_id: referralId || null,
-                    source_domain: window.location.hostname, // Track which site the order came from
+                    source_domain: window.location.hostname || 'www.source31.com',
                     status: 'pending'
                 };
 
+                const extendedOrderData = {
+                    ...baseOrderData,
+                    login_provider: user ? user.provider : 'guest',
+                    member_provider_id: user ? user.id : null,
+                    member_avatar: user ? user.avatar : null
+                };
+
+                let savedOrderId = clientOrderId || ('LOCAL-' + Date.now().toString().slice(-6));
+
                 try {
-                    const { data, error } = await supabaseClient
+                    let { error } = await supabaseClient
                         .from('orders')
-                        .insert([orderData])
-                        .select();
+                        .insert([extendedOrderData]);
+
+                    // 若尚未執行最新 migration 欄位，自動相容寫入舊版欄位確保不掉單
+                    if (error && /column|schema/i.test(error.message || '')) {
+                        const fallbackRes = await supabaseClient
+                            .from('orders')
+                            .insert([baseOrderData]);
+                        error = fallbackRes.error;
+                    }
 
                     if (error) throw error;
 
-                    // Success Flow
-                    alert(`✅ 訂單已成功送出！\n訂單編號：${data[0].id.slice(0, 8)}...`);
+                    // 呼叫 Vercel 通知 API（自動推送管理員 LINE / Email）
+                    fetch('/api/notify-order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ order_id: savedOrderId, ...extendedOrderData })
+                    }).catch(() => { });
 
-                    // Clear cart
+                    // 清除購物車並展示成功畫面
                     localStorage.removeItem('yuan_point_cart');
-                    window.location.href = 'index.html';
-
+                    cart = [];
+                    updateCartCount();
+                    showSuccessView(savedOrderId, extendedOrderData);
                 } catch (err) {
-                    console.error('Supabase Error:', err);
-                    alert('❌ 訂單送出失敗，請稍後再試：' + err.message);
+                    console.error('Supabase Order Error:', err);
+                    alert('❌ 訂單送出失敗，請稍後再試或直接致電 0918-735208：' + err.message);
                     btn.disabled = false;
                     btnText.innerText = originalText;
                 }
             });
         });
 
+        function showSuccessView(orderId, orderData) {
+            document.getElementById('checkout-main-view').style.display = 'none';
+            const successEl = document.getElementById('checkout-success-view');
+            successEl.style.display = 'block';
+
+            const shortId = '#' + String(orderId).slice(0, 8).toUpperCase();
+            document.getElementById('success-order-code').textContent = shortId;
+
+            const itemsSummary = orderData.items.map((item, i) => {
+                const qty = item.quantity || 1;
+                const priceText = item.price > 0 ? `NT$ ${(item.price * qty).toLocaleString()}` : '諮詢報價';
+                return `${i + 1}. ${item.name}（${item.option}）x${qty} - ${priceText}`;
+            }).join('\n');
+
+            const totalText = orderData.total_amount > 0
+                ? `NT$ ${orderData.total_amount.toLocaleString()}`
+                : '預約後報價';
+
+            const summaryText = [
+                `【源點身&心靈工作坊・課程預約確認】`,
+                `訂單編號：${shortId}`,
+                `訂購人：${orderData.customer_name}`,
+                `電話：${orderData.customer_phone}`,
+                `信箱：${orderData.customer_email}`,
+                `選購項目：`,
+                itemsSummary,
+                `合計金額：${totalText}`,
+                `備註：${orderData.customer_address || '無'}`
+            ].join('\n');
+
+            document.getElementById('success-summary-box').innerHTML = `<pre>${summaryText}</pre>`;
+
+            const lineShareUrl = `https://line.me/R/share?text=${encodeURIComponent(summaryText)}`;
+            document.getElementById('btn-send-line-confirm').href = lineShareUrl;
+
+            document.getElementById('btn-copy-order-text').addEventListener('click', () => {
+                navigator.clipboard.writeText(summaryText).then(() => {
+                    if (window.Source31Auth) window.Source31Auth.showToast('✅ 已複製預約明細，可直接貼到 LINE 給老師！');
+                });
+            });
+        }
+
         function renderCheckout() {
             const container = document.getElementById('checkout-items');
             const totalEl = document.getElementById('checkout-total');
 
-            if (cart.length === 0) {
-                container.innerHTML = '<p class="empty-cart-msg">您的購物車是空的</p>';
+            if (!cart || cart.length === 0) {
+                container.innerHTML = '<p class="empty-cart-msg">您的購物車目前是空的，<a href="academy.html" style="color: var(--accent-color); text-decoration: underline;">前往挑選多元課程 DM</a></p>';
+                totalEl.textContent = 'NT$ 0';
                 return;
             }
 
             let total = 0;
+            let hasInquiry = false;
+
             container.innerHTML = cart.map(item => {
-                const itemTotal = item.price * (item.quantity || 1);
+                const qty = item.quantity || 1;
+                const unitPrice = Number(item.price) || 0;
+                const itemTotal = unitPrice * qty;
                 total += itemTotal;
+                if (unitPrice === 0) hasInquiry = true;
+
                 return `
                     <div class="order-summary-item">
                         <div class="item-info">
                             <span class="item-name">${item.name}</span>
-                            <span class="item-meta">${item.option} x ${item.quantity || 1}</span>
+                            <span class="item-meta">${item.option} × ${qty}</span>
                         </div>
-                        <span class="item-price">NT$ ${itemTotal.toLocaleString()}</span>
+                        <span class="item-price">${unitPrice > 0 ? 'NT$ ' + itemTotal.toLocaleString() : '諮詢報價'}</span>
                     </div>
                 `;
             }).join('');
-            totalEl.textContent = `NT$ ${total.toLocaleString()}`;
+
+            if (total > 0 && hasInquiry) {
+                totalEl.textContent = `NT$ ${total.toLocaleString()} + 諮詢項目`;
+            } else if (total > 0) {
+                totalEl.textContent = `NT$ ${total.toLocaleString()}`;
+            } else {
+                totalEl.textContent = '預約後報價';
+            }
         }
     </script>
 </body>

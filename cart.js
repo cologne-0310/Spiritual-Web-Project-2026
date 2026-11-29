@@ -1,60 +1,65 @@
 /**
- * Cart Logic for 源點身&心靈工作坊
+ * Cart Logic for 源點身&心靈工作坊（升級版：精準解析多方案價格與諮詢報價）
  */
 
 let cart = JSON.parse(localStorage.getItem('yuan_point_cart')) || [];
 
 document.addEventListener('DOMContentLoaded', () => {
     detectReferral();
-    initCartUI();
     updateCartCount();
     renderCartItems();
 
-    // Event Delegation for "Add to Cart"
+    // Event Delegation for "Add to Cart" & Cart Sidebar Toggle
     document.body.addEventListener('click', (e) => {
-        if (e.target.closest('.add-to-cart-btn')) {
-            const btn = e.target.closest('.add-to-cart-btn');
-            const name = btn.dataset.name;
-            const basePrice = parseInt(btn.dataset.price);
+        const addBtn = e.target.closest('.add-to-cart-btn');
+        if (addBtn) {
+            const name = addBtn.dataset.name;
+            const basePrice = parseInt(addBtn.dataset.price || '0', 10) || 0;
+            const dmImage = addBtn.dataset.dm || '';
 
-            // Get selected option
-            const card = btn.closest('.course-card');
-            const select = card.querySelector('.option-select');
-            const optionText = select.options[select.selectedIndex].text;
+            const card = addBtn.closest('.course-card');
+            const select = card ? card.querySelector('.option-select') : null;
 
-            // Simple logic: if text contains "+ NT$ XXX", add it to price
+            let optionText = '標準方案';
             let finalPrice = basePrice;
-            const extraMatch = optionText.match(/\+ NT\$ ([\d,]+)/);
-            if (extraMatch) {
-                finalPrice += parseInt(extraMatch[1].replace(/,/g, ''));
+
+            if (select && select.options.length > 0) {
+                const selectedOpt = select.options[select.selectedIndex];
+                if (selectedOpt.dataset.price !== undefined) {
+                    finalPrice = parseInt(selectedOpt.dataset.price, 10) || 0;
+                    optionText = selectedOpt.dataset.label || selectedOpt.text;
+                } else {
+                    optionText = selectedOpt.text;
+                    const extraMatch = optionText.match(/\+ NT\$ ([\d,]+)/);
+                    if (extraMatch) {
+                        finalPrice = basePrice + parseInt(extraMatch[1].replace(/,/g, ''), 10);
+                    }
+                }
             }
 
-            addToCart({ name, option: optionText, price: finalPrice });
+            addToCart({ name, option: optionText, price: finalPrice, dm: dmImage }, addBtn);
+            return;
         }
 
-        // Toggle Cart
         if (e.target.closest('#cart-toggle')) {
-            document.getElementById('cart-sidebar').classList.add('active');
+            const sidebar = document.getElementById('cart-sidebar');
+            if (sidebar) sidebar.classList.add('active');
         }
         if (e.target.closest('#cart-close')) {
-            document.getElementById('cart-sidebar').classList.remove('active');
+            const sidebar = document.getElementById('cart-sidebar');
+            if (sidebar) sidebar.classList.remove('active');
         }
     });
 });
 
-function initCartUI() {
-    // Basic sidebar layout exists in HTML
-}
-
-function addToCart(item) {
-    // Check if item with same name and option already exists
+function addToCart(item, triggerBtn) {
     const existingIdx = cart.findIndex(i => i.name === item.name && i.option === item.option);
 
     if (existingIdx > -1) {
         cart[existingIdx].quantity = (cart[existingIdx].quantity || 1) + 1;
     } else {
         cart.push({
-            id: Date.now(),
+            id: Date.now() + Math.floor(Math.random() * 1000),
             quantity: 1,
             ...item
         });
@@ -64,20 +69,19 @@ function addToCart(item) {
     updateCartCount();
     renderCartItems();
 
-    // Visual Feedback on button (optional but good)
-    const activeBtn = document.querySelector(`.add-to-cart-btn[data-name="${item.name}"]`);
-    if (activeBtn) {
+    const activeBtn = triggerBtn || document.querySelector(`.add-to-cart-btn[data-name="${item.name}"]`);
+    if (activeBtn && !activeBtn.classList.contains('added')) {
         const originalHtml = activeBtn.innerHTML;
-        activeBtn.innerHTML = '<span>✅ 已加入</span>';
+        activeBtn.innerHTML = '<span>✅ 已加入選購車</span>';
         activeBtn.classList.add('added');
         setTimeout(() => {
             activeBtn.innerHTML = originalHtml;
             activeBtn.classList.remove('added');
-        }, 2000);
+        }, 1600);
     }
 
-    // Open sidebar to show progress
-    document.getElementById('cart-sidebar').classList.add('active');
+    const sidebar = document.getElementById('cart-sidebar');
+    if (sidebar) sidebar.classList.add('active');
 }
 
 function updateQuantity(id, delta) {
@@ -98,8 +102,11 @@ function removeFromCart(id) {
 }
 
 function updateCartCount() {
+    const totalQty = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
     const counts = document.querySelectorAll('.cart-count');
-    counts.forEach(c => c.textContent = cart.length);
+    counts.forEach(c => {
+        c.textContent = totalQty;
+    });
 }
 
 function saveCart() {
@@ -113,35 +120,53 @@ function renderCartItems() {
     if (!container) return;
 
     if (cart.length === 0) {
-        container.innerHTML = '<div class="empty-cart-msg">購物車是空的</div>';
-        totalEl.textContent = 'NT$ 0';
+        container.innerHTML = '<div class="empty-cart-msg">購物車是空的，快去挑選喜歡的課程吧！</div>';
+        if (totalEl) totalEl.textContent = 'NT$ 0';
         return;
     }
 
     let total = 0;
+    let hasInquiry = false;
+
     container.innerHTML = cart.map(item => {
-        const itemTotal = item.price * (item.quantity || 1);
+        const qty = item.quantity || 1;
+        const unitPrice = Number(item.price) || 0;
+        const itemTotal = unitPrice * qty;
         total += itemTotal;
+        if (unitPrice === 0) hasInquiry = true;
+
+        const priceLabel = unitPrice > 0
+            ? `NT$ ${unitPrice.toLocaleString()}`
+            : '諮詢報價（預約後專人聯繫）';
+
         return `
             <div class="cart-item">
                 <div class="cart-item-info">
                     <h4>${item.name}</h4>
                     <p>${item.option}</p>
-                    <span class="cart-item-price">NT$ ${item.price.toLocaleString()}</span>
+                    <span class="cart-item-price">${priceLabel}</span>
                 </div>
                 <div class="cart-item-actions">
                     <div class="quantity-controls">
-                        <button onclick="updateQuantity(${item.id}, -1)">-</button>
-                        <span>${item.quantity || 1}</span>
-                        <button onclick="updateQuantity(${item.id}, 1)">+</button>
+                        <button type="button" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span>${qty}</span>
+                        <button type="button" onclick="updateQuantity(${item.id}, 1)">+</button>
                     </div>
-                    <button class="remove-btn" onclick="removeFromCart(${item.id})">移除</button>
+                    <button type="button" class="remove-btn" onclick="removeFromCart(${item.id})">移除</button>
                 </div>
             </div>
         `;
     }).join('');
 
-    totalEl.textContent = `NT$ ${total.toLocaleString()}`;
+    if (totalEl) {
+        if (total > 0 && hasInquiry) {
+            totalEl.textContent = `NT$ ${total.toLocaleString()} + 諮詢項目`;
+        } else if (total > 0) {
+            totalEl.textContent = `NT$ ${total.toLocaleString()}`;
+        } else {
+            totalEl.textContent = '預約後報價';
+        }
+    }
 }
 
 function detectReferral() {
@@ -149,10 +174,9 @@ function detectReferral() {
     const ref = urlParams.get('ref');
     if (ref) {
         localStorage.setItem('yuan_point_ref', ref);
-        console.log('Referral detected and stored:', ref);
     }
 }
 
-// Make globally accessible for the onclick attribute
 window.removeFromCart = removeFromCart;
 window.updateQuantity = updateQuantity;
+window.addToCart = addToCart;

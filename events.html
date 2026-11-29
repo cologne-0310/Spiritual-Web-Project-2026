@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交流會活動 | 源點身&amp;心靈工作坊</title>
+    <meta name="description" content="瀏覽源點身&amp;心靈工作坊最新交流會活動與政府自主訓練補助推廣會 DM，依區域篩選並線上預約場次。">
+    <link rel="stylesheet" href="style.css?v=20261129-3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">
+                <img src="assets/logo.png" alt="源點 logo">
+                源點<span class="logo-sub">身&amp;心靈工作坊</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="about.html">關於我們</a></li>
+                <li><a href="index.html">最新消息</a></li>
+                <li><a href="academy.html">多元課程 DM</a></li>
+                <li><a href="shop.html">療癒服務</a></li>
+                <li><a href="events.html" class="active">交流會活動</a></li>
+                <li><a href="gemini-page.html">AI 實驗室</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button type="button" class="login-btn">Gmail / LINE 登入</button>
+            </div>
+            <button class="mobile-menu-btn" aria-label="開啟選單">☰</button>
+        </div>
+    </nav>
+
+    <main class="container main-content" id="events-catalog">
+        <section class="catalog-toolbar">
+            <div class="category-tabs" id="events-category-tabs"></div>
+            <div class="region-tabs" id="events-region-tabs" aria-label="區域篩選"></div>
+            <div class="catalog-search-box">
+                <input type="search" id="events-search-input" class="catalog-search-input" placeholder="搜尋交流會活動、補助資源、地點或老師...">
+                <div class="catalog-meta-right">
+                    <div class="dm-size-toggle" id="events-dm-size-toggle" role="group" aria-label="DM 卡片尺寸切換">
+                        <span class="dm-size-label">DM 尺寸：</span>
+                        <button type="button" class="dm-size-btn" data-dm-size="sm">縮小</button>
+                        <button type="button" class="dm-size-btn active" data-dm-size="md">標準</button>
+                        <button type="button" class="dm-size-btn" data-dm-size="lg">放大</button>
+                    </div>
+                    <span class="catalog-count" id="events-course-count">載入中...</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="course-grid" id="events-course-grid">
+            <p style="text-align: center; color: #94a3b8; padding: 3rem;">載入交流會活動中...</p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h4>關於我們</h4>
+                <p>源點身&amp;心靈工作坊致力於提供高品質的身心靈成長課程、療癒服務與自主學習交流會活動。</p>
+                <div class="contact-info">
+                    <p>手機：海音 Lisa 0918-735208</p>
+                    <p>手機：劉昆榮 0953-515901</p>
+                    <p>市話：02-2882-5123</p>
+                    <p>地址：台北市士林區中山北路五段92號</p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/SourceHealth31" target="_blank" class="social-icon" title="Facebook">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg" alt="Facebook">
+                        </a>
+                        <a href="https://www.youtube.com/channel/UCFX0_29xzNMo7PF_9UisWyw" target="_blank" class="social-icon" title="YouTube">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube">
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-section link-list">
+                <h4>快速導覽</h4>
+                <ul>
+                    <li><a href="academy.html">多元課程 DM 選購</a></li>
+                    <li><a href="shop.html">專業療癒服務</a></li>
+                    <li><a href="events.html">交流會活動</a></li>
+                    <li><a href="checkout.html">前往結帳預約</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 源點身&amp;心靈工作坊. 版權所有.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Cart Button -->
+    <div class="cart-floating-btn" id="cart-toggle" title="開啟購物車">
+        <span>🛒</span>
+        <div class="cart-count">0</div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <aside class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3>您的選購購物車</h3>
+            <button type="button" class="close-cart" id="cart-close" aria-label="關閉購物車">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <div class="empty-cart-msg">購物車是空的</div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>預估總計</span>
+                <span id="cart-total-amount">NT$ 0</span>
+            </div>
+            <a href="checkout.html" class="btn btn-primary checkout-btn" style="text-align: center; display: block;">前往填寫預約結帳</a>
+        </div>
+    </aside>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="courses-store.js?v=20261129-3"></script>
+    <script src="script.js"></script>
+    <script src="cart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.Source31Courses.mountCatalogPage({
+                gridId: 'events-course-grid',
+                tabsId: 'events-category-tabs',
+                regionTabsId: 'events-region-tabs',
+                searchId: 'events-search-input',
+                countId: 'events-course-count',
+                sizeToggleId: 'events-dm-size-toggle',
+                defaultSize: 'md',
+                defaultCategory: 'all',
+                allLabel: '全部交流會活動',
+                countUnit: '場交流會活動',
+                section: 'events'
+            });
+        });
+    </script>
+</body>
+
+</html>

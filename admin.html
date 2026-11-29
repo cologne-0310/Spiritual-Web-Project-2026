@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管理後台 | 身心靈平台</title>
+    <title>管理後台（課程 DM 上架與訂單中心）| 源點身&心靈工作坊</title>
     <link rel="stylesheet" href="style.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;500;600&display=swap"
@@ -15,6 +15,7 @@
             --admin-bg: #f8fafc;
             --admin-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
             --admin-primary: #6b8e88;
+            --admin-primary-dark: #55726d;
             --admin-secondary: #f1f5f9;
         }
 
@@ -23,9 +24,9 @@
             margin: 0;
             display: flex;
             min-height: 100vh;
+            flex-direction: row;
         }
 
-        /* Sidebar Styles */
         .admin-sidebar {
             width: var(--admin-sidebar-width);
             background: white;
@@ -33,118 +34,205 @@
             display: flex;
             flex-direction: column;
             position: fixed;
+            top: 0;
+            left: 0;
             height: 100vh;
             z-index: 100;
         }
 
         .admin-logo {
-            padding: 2rem;
-            font-size: 1.5rem;
+            padding: 1.6rem 1.8rem;
+            font-size: 1.25rem;
             font-weight: 700;
             color: var(--admin-primary);
             border-bottom: 1px solid #f1f5f9;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
         }
 
         .admin-nav {
-            padding: 1.5rem 0;
+            padding: 1.2rem 0;
             flex-grow: 1;
         }
 
         .nav-item {
-            padding: 0.8rem 2rem;
+            padding: 0.9rem 1.8rem;
             display: flex;
             align-items: center;
-            gap: 1rem;
+            justify-content: space-between;
+            gap: 0.8rem;
             color: #64748b;
             text-decoration: none;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             cursor: pointer;
+            font-weight: 500;
+            border-right: 4px solid transparent;
         }
 
         .nav-item:hover,
         .nav-item.active {
             color: var(--admin-primary);
             background: #f0f7f6;
-            border-right: 4px solid var(--admin-primary);
+            border-right-color: var(--admin-primary);
         }
 
-        /* Main Content */
+        .nav-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .admin-sidebar-footer {
+            padding: 1.2rem 1.8rem;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        .admin-sidebar-footer a {
+            color: var(--admin-primary);
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 0.3rem;
+        }
+
         .admin-main {
             margin-left: var(--admin-sidebar-width);
             flex-grow: 1;
-            padding: 2.5rem;
+            padding: 2rem 2.5rem 4rem;
+            width: calc(100% - var(--admin-sidebar-width));
         }
 
         .admin-header {
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
         .admin-title h1 {
             margin: 0;
-            font-size: 1.8rem;
+            font-size: 1.75rem;
             color: #1e293b;
         }
 
         .admin-title p {
-            color: #94a3b8;
-            margin: 0.5rem 0 0 0;
+            color: #64748b;
+            margin: 0.35rem 0 0 0;
+            font-size: 0.95rem;
         }
 
-        /* Stats Cards */
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-admin {
+            padding: 0.65rem 1.2rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #1e293b;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-admin:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .btn-admin-primary {
+            background: var(--admin-primary);
+            color: white;
+            border-color: var(--admin-primary);
+        }
+
+        .btn-admin-primary:hover {
+            background: var(--admin-primary-dark);
+            border-color: var(--admin-primary-dark);
+        }
+
+        .realtime-alert-banner {
+            display: none;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
         }
 
         .stat-card {
             background: white;
-            padding: 1.5rem;
-            border-radius: 16px;
+            padding: 1.4rem 1.5rem;
+            border-radius: 14px;
             box-shadow: var(--admin-card-shadow);
             border: 1px solid #f1f5f9;
         }
 
         .stat-label {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
+            color: #64748b;
+            font-size: 0.88rem;
+            margin-bottom: 0.4rem;
         }
 
         .stat-value {
-            font-size: 1.8rem;
+            font-size: 1.75rem;
             font-weight: 700;
             color: #1e293b;
             font-family: 'Outfit', sans-serif;
         }
 
-        /* Tables */
         .admin-card {
             background: white;
-            border-radius: 16px;
+            border-radius: 14px;
             box-shadow: var(--admin-card-shadow);
             border: 1px solid #f1f5f9;
             overflow: hidden;
+            margin-bottom: 1.8rem;
         }
 
         .card-header {
-            padding: 1.5rem 2rem;
+            padding: 1.25rem 1.75rem;
             border-bottom: 1px solid #f1f5f9;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
         }
 
         .card-header h3 {
             margin: 0;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
+            color: #1e293b;
+        }
+
+        .card-inner {
+            padding: 1.75rem;
         }
 
         .admin-table {
@@ -154,111 +242,683 @@
 
         .admin-table th {
             background: #f8fafc;
-            padding: 1rem 2rem;
+            padding: 0.9rem 1.25rem;
             text-align: left;
             font-weight: 600;
             color: #64748b;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
         }
 
         .admin-table td {
-            padding: 1rem 2rem;
+            padding: 0.95rem 1.25rem;
             border-bottom: 1px solid #f1f5f9;
             color: #1e293b;
+            vertical-align: top;
+            font-size: 0.92rem;
         }
 
         .status-badge {
-            padding: 0.4rem 0.8rem;
+            padding: 0.3rem 0.7rem;
             border-radius: 30px;
-            font-size: 0.8rem;
-            font-weight: 500;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-block;
         }
 
-        .status-pending {
-            background: #fef3c7;
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-confirmed { background: #dbeafe; color: #1e40af; }
+        .status-completed { background: #dcfce7; color: #166534; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .provider-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .provider-pill.line { background: #06c755; color: white; }
+        .provider-pill.google { background: #4285f4; color: white; }
+        .provider-pill.guest { background: #e2e8f0; color: #475569; }
+
+        /* DM 上架表單專用樣式 */
+        .dm-form-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .dm-dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 1.5rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dm-dropzone:hover,
+        .dm-dropzone.dragover {
+            border-color: var(--admin-primary);
+            background: #f0f7f6;
+        }
+
+        .dm-preview-img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        .quick-dm-picks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.8rem;
+        }
+
+        .quick-dm-btn {
+            font-size: 0.78rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            cursor: pointer;
+            color: #475569;
+        }
+
+        .quick-dm-btn:hover {
+            border-color: var(--admin-primary);
+            color: var(--admin-primary);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-row {
+            display: grid;
+            grid-template-columns: 1fr 140px auto;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+            align-items: center;
+        }
+
+        .notify-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .notify-guide-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+        }
+
+        .notify-guide-item h4 {
+            margin: 0 0 0.45rem 0;
+            font-size: 0.98rem;
+            color: #1e293b;
+        }
+
+        .notify-guide-item p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .table-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+
+        .status-select-inline {
+            padding: 0.35rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.85rem;
+            background: white;
+            font-family: inherit;
+        }
+
+        .nav-count-pill {
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .nav-item.active .nav-count-pill {
+            background: var(--admin-primary);
+            color: #ffffff;
+        }
+
+        .dm-ocr-panel {
+            margin-top: 1rem;
+            background: #f0f9f7;
+            border: 1px solid #cce3de;
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+        }
+
+        .dm-ocr-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .dm-ocr-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #2f5b54;
+        }
+
+        .dm-ocr-status {
+            margin-top: 0.5rem;
+            font-size: 0.82rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .dm-ocr-uncertain {
+            margin-top: 0.55rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
             color: #92400e;
+            font-size: 0.8rem;
+            line-height: 1.45;
         }
 
-        .status-completed {
-            background: #dcfce7;
-            color: #166534;
+        .dm-ocr-raw-details {
+            margin-top: 0.6rem;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        .dm-ocr-raw-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #3f6b64;
+        }
+
+        .dm-ocr-raw-details textarea {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #334155;
+            resize: vertical;
+        }
+
+        .field-needs-review {
+            border-color: #f59e0b !important;
+            background-color: #fffbeb !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16) !important;
+        }
+
+        .status-filter-group {
+            display: inline-flex;
+            gap: 0.35rem;
+            background: #f1f5f9;
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+
+        .status-filter-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .status-filter-btn.active {
+            background: #ffffff;
+            color: #1e293b;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .toggle-status-btn.is-take-down {
+            color: #b45309;
+            border-color: #fde68a;
+            background: #fffbeb;
+        }
+
+        .toggle-status-btn.is-republish {
+            color: #15803d;
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+        }
+
+        .admin-auth-gate {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef5f3 100%);
+        }
+
+        .admin-auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2.4rem 2rem;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .admin-auth-card h2 {
+            margin: 0.6rem 0 0.5rem;
+            color: #1e293b;
+            font-size: 1.45rem;
+        }
+
+        .admin-auth-status {
+            color: #64748b;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-google-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            padding: 0.9rem 1.4rem;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .admin-google-btn:hover {
+            border-color: var(--admin-primary);
+            background: #f8fafc;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+        }
+
+        .admin-denied-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 12px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .order-ctrl-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+        }
+
+        .order-rank-num {
+            min-width: 1.65rem;
+            text-align: center;
+            font-weight: 700;
+            color: #64748b;
+            font-size: 0.84rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .order-move-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .order-move-btn:hover:not(:disabled) {
+            background: #eef5f3;
+            border-color: var(--admin-primary);
+            color: var(--admin-primary-dark);
+        }
+
+        .order-move-btn:disabled {
+            opacity: 0.32;
+            cursor: not-allowed;
+        }
+
+        @keyframes rowMoveFlash {
+            0% { background-color: #dcfce7; }
+            100% { background-color: transparent; }
+        }
+
+        .order-row-moved {
+            animation: rowMoveFlash 0.9s ease-out;
+        }
+
+        .dm-pages-panel {
+            margin-top: 0.85rem;
+            padding: 0.75rem 0.85rem;
+            border-radius: 12px;
+            background: #f8faf9;
+            border: 1px solid #dbe4e2;
+        }
+
+        .dm-pages-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 0.55rem;
+            margin-top: 0.65rem;
+        }
+
+        .dm-page-chip {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .dm-page-chip.is-cover {
+            border-color: #2f5b54;
+            box-shadow: 0 0 0 2px rgba(47, 91, 84, 0.14);
+        }
+
+        .dm-page-chip-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #2f5b54;
+            white-space: nowrap;
+        }
+
+        .dm-page-chip img {
+            width: 100%;
+            height: 82px;
+            object-fit: cover;
+            border-radius: 5px;
+            background: #f1f5f9;
+        }
+
+        .dm-page-chip-actions {
+            display: flex;
+            gap: 2px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .dm-page-mini-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.7rem;
+            padding: 1px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+
+        .dm-page-mini-btn:hover:not(:disabled) {
+            background: #edf5f3;
+            border-color: #2f5b54;
+        }
+
+        .dm-page-mini-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .dm-page-mini-btn.is-del {
+            color: #ef4444;
         }
 
         @media (max-width: 1024px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
+            body { flex-direction: column; }
+            .admin-sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
             }
+            .admin-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 0.5rem 1rem;
+                gap: 0.5rem;
+            }
+            .nav-item {
+                padding: 0.6rem 1rem;
+                white-space: nowrap;
+                border-right: none;
+                border-bottom: 3px solid transparent;
+                border-radius: 8px;
+            }
+            .nav-item.active { border-bottom-color: var(--admin-primary); }
+            .admin-main { margin-left: 0; width: 100%; padding: 1.5rem 1rem 3rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .dm-form-grid { grid-template-columns: 1fr; }
+            .notify-guide-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 
 <body>
-    <div class="admin-sidebar">
-        <div class="admin-logo">
-            <span style="font-size: 1.8rem;">✨</span> 身心靈平台
+    <!-- 管理員權限驗證鎖 -->
+    <div id="admin-auth-gate" class="admin-auth-gate">
+        <div class="admin-auth-card">
+            <div class="auth-brand-badge">源點身&amp;心靈工作坊</div>
+            <h2>🔐 管理後台權限驗證</h2>
+            <p class="admin-auth-status" id="admin-gate-status">正在確認管理員權限...</p>
+
+            <div id="admin-gate-denied" class="admin-denied-box" style="display: none;">
+                <div id="admin-denied-email" style="font-weight: 700; margin-bottom: 0.5rem;"></div>
+                <div>此頁面僅限授權管理員帳號進入。若需管理課程與訂單，請切換至管理員 Gmail 帳號。</div>
+                <button type="button" id="btn-admin-switch-account" class="admin-google-btn" style="margin-top: 1rem;">
+                    <span>🔄 切換其他 Gmail 帳號登入</span>
+                </button>
+            </div>
+
+            <button type="button" id="btn-admin-google-login" class="admin-google-btn" style="display: none;">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+                    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+                </svg>
+                <span>使用管理員 Gmail 登入</span>
+            </button>
+
+            <div style="margin-top: 1.4rem;">
+                <a href="index.html" style="color: #64748b; font-size: 0.9rem; text-decoration: underline;">← 返回網站首頁</a>
+            </div>
         </div>
-        <nav class="admin-nav">
-            <a class="nav-item active" onclick="switchTab('dashboard')">📊 儀表板</a>
-            <a class="nav-item" onclick="switchTab('orders')">🛒 訂單管理</a>
-            <a class="nav-item" onclick="switchTab('news')">📰 新聞管理</a>
-            <a class="nav-item" onclick="switchTab('affiliates')">💰 分潤查詢</a>
-            <a class="nav-item" onclick="switchTab('reports')">📈 報表統計</a>
-        </nav>
     </div>
 
-    <main class="admin-main">
+    <aside class="admin-sidebar" style="display: none;">
+        <div class="admin-logo">
+            <span>✨</span> 源點工作坊後台
+        </div>
+        <nav class="admin-nav">
+            <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+                <span>📊 營運儀表板</span>
+            </a>
+            <a class="nav-item" data-tab="courses" onclick="switchTab('courses', this)">
+                <span>🖼️ 多元課程 DM 上架</span>
+                <span class="nav-count-pill" id="nav-courses-count">0</span>
+            </a>
+            <a class="nav-item" data-tab="services" onclick="switchTab('services', this)">
+                <span>🌿 療癒服務上下架</span>
+                <span class="nav-count-pill" id="nav-services-count">0</span>
+            </a>
+            <a class="nav-item" data-tab="events" onclick="switchTab('events', this)">
+                <span>🤝 交流會活動上下架</span>
+                <span class="nav-count-pill" id="nav-events-count">0</span>
+            </a>
+            <a class="nav-item" data-tab="categories" onclick="switchTab('categories', this)">
+                <span>🏷️ 分類與區域管理</span>
+                <span class="nav-count-pill" id="nav-categories-count">7</span>
+            </a>
+            <a class="nav-item" data-tab="invites" onclick="switchTab('invites', this)">
+                <span>👩‍🏫 講師上傳與邀請碼</span>
+                <span class="nav-count-pill" id="nav-invites-count">1</span>
+            </a>
+            <a class="nav-item" data-tab="orders" onclick="switchTab('orders', this)">
+                <span>🛒 訂單與通知管理</span>
+                <span class="nav-badge" id="pending-orders-badge" style="display: none;">0</span>
+            </a>
+            <a class="nav-item" data-tab="news" onclick="switchTab('news', this)">
+                <span>📰 最新消息管理</span>
+            </a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            <div id="admin-current-email" style="font-size: 0.8rem; color: #334155; font-weight: 600; word-break: break-all; margin-bottom: 0.5rem;"></div>
+            <div style="color: #64748b;">前台即時預覽</div>
+            <a href="academy.html" target="_blank">🔗 開啟多元課程 DM 頁 ↗</a>
+            <a href="shop.html" target="_blank">🌿 開啟療癒服務頁 ↗</a>
+            <a href="events.html" target="_blank">🤝 開啟交流會活動頁 ↗</a>
+            <button type="button" id="btn-admin-logout" class="btn-admin" style="width: 100%; margin-top: 0.6rem;">🚪 登出管理後台</button>
+        </div>
+    </aside>
+
+    <main class="admin-main" style="display: none;">
         <header class="admin-header">
             <div class="admin-title">
-                <h1 id="page-title">歡迎回來，管理員</h1>
-                <p>這裡是您的管理後台，可以查看系統概況與最新動態。</p>
+                <h1 id="page-title">歡迎回來，源點管理員</h1>
+                <p id="page-subtitle">在這裡輕鬆上下架多元課程 DM、專業療癒服務與交流會活動，並查看學員預約訂單。</p>
             </div>
-            <div class="admin-user">
-                <span>admin</span>
+            <div class="header-actions">
+                <button type="button" class="btn-admin btn-admin-primary" onclick="switchTab('courses')">
+                    ＋ 上架多元課程 DM
+                </button>
+                <button type="button" class="btn-admin" onclick="switchTab('services')">
+                    ＋ 上架療癒服務
+                </button>
+                <button type="button" class="btn-admin" onclick="switchTab('events')">
+                    ＋ 上架交流會活動
+                </button>
+                <a href="index.html" target="_blank" class="btn-admin">🏠 回到首頁</a>
             </div>
         </header>
 
+        <!-- 即時新訂單跳出提示 -->
+        <div class="realtime-alert-banner" id="realtime-alert-banner">
+            <span id="realtime-alert-text">🔔 收到一筆新的課程預約訂單！</span>
+            <button type="button" class="btn-admin" onclick="switchTab('orders')">立即查看</button>
+        </div>
+
+        <!-- 1. 儀表板 -->
         <section id="dashboard-content">
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-label">總用戶數</div>
-                    <div class="stat-value" id="stat-users">--</div>
+                    <div class="stat-label">上架中多元課程</div>
+                    <div class="stat-value" id="stat-courses-active">--</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">總課程數</div>
-                    <div class="stat-value" id="stat-products">12</div>
+                    <div class="stat-label">上架中療癒服務</div>
+                    <div class="stat-value" id="stat-services-active">--</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">總訂單數</div>
-                    <div class="stat-value" id="stat-orders">--</div>
+                    <div class="stat-label">待處理新訂單</div>
+                    <div class="stat-value" id="stat-pending" style="color: #d97706;">--</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">總分潤金額</div>
+                    <div class="stat-label">累計訂單金額（共 <span id="stat-orders">0</span> 筆）</div>
                     <div class="stat-value" id="stat-revenue">--</div>
                 </div>
             </div>
 
             <div class="admin-card">
                 <div class="card-header">
-                    <h3>近期訂單</h3>
-                    <button class="btn-refresh" onclick="loadDashboardData()"
-                        style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #ddd; background: white; cursor: pointer;">重新整理</button>
+                    <h3>🔔 別人選購課程時，您會透過這 3 種方式即時得知</h3>
+                </div>
+                <div class="card-inner">
+                    <div class="notify-guide-grid">
+                        <div class="notify-guide-item">
+                            <h4>1. 後台即時看板 ＋ 跳出提醒</h4>
+                            <p>所有訂單都會立即寫入雲端資料庫並顯示在「訂單與通知管理」。開著後台時，有新訂單會立刻在上方跳出綠色提醒。</p>
+                        </div>
+                        <div class="notify-guide-item">
+                            <h4>2. LINE ／ Email 主動推播</h4>
+                            <p>在 Vercel 環境變數填入 LINE Messaging API（或 Resend Email）金鑰後，有人下單就會自動推送一則完整訂單訊息到您的手機 LINE。</p>
+                        </div>
+                        <div class="notify-guide-item">
+                            <h4>3. 學員結帳頁一鍵傳 LINE</h4>
+                            <p>學員送出訂單後，畫面會直接出現綠色「一鍵透過 LINE 傳送訂單給老師」按鈕，零設定即可立刻在 LINE 收到預約明細！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3>近期訂單快覽</h3>
+                    <button type="button" class="btn-admin" onclick="loadDashboardData()">🔄 重新整理</button>
                 </div>
                 <div style="overflow-x: auto;">
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th>日期</th>
-                                <th>客戶</th>
-                                <th>品項</th>
+                                <th>下單時間</th>
+                                <th>訂購人／聯絡方式</th>
+                                <th>選購課程明細</th>
                                 <th>金額</th>
-                                <th>推薦人</th>
                                 <th>狀態</th>
                             </tr>
                         </thead>
                         <tbody id="recent-orders-list">
-                            <!-- Injected by JS -->
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 3rem; color: #94a3b8;">載入中...</td>
+                                <td colspan="5" style="text-align: center; padding: 2.5rem; color: #94a3b8;">載入中...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -266,44 +926,295 @@
             </div>
         </section>
 
-        <!-- News Management Section (Hidden by default via switchTab) -->
-        <section id="news-content" style="display: none;">
-            <div class="admin-card" style="margin-bottom: 2rem;">
+        <!-- 2. 多元課程 DM 上架管理（全新核心功能） -->
+        <section id="courses-content" style="display: none;">
+            <div class="admin-card">
                 <div class="card-header">
-                    <h3>發布新靈性新聞</h3>
+                    <h3 id="course-form-heading">🖼️ 3 步驟輕鬆上架新課程 DM</h3>
+                    <button type="button" class="btn-admin" id="btn-seed-default-courses" onclick="seedDefaultCoursesToSupabase()">
+                        📥 一鍵匯入《總課程表》18 項預設課程
+                    </button>
                 </div>
-                <div style="padding: 2rem;">
-                    <form id="news-form" style="display: grid; gap: 1.5rem;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="card-inner">
+                    <form id="course-dm-form">
+                        <input type="hidden" id="course-edit-id" value="">
+                        <div class="dm-form-grid">
+                            <!-- 左側：DM 圖片上傳與預覽 -->
                             <div>
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">新聞標題</label>
-                                <input type="text" id="news-title" class="form-control" placeholder="例如：2025年療癒經濟趨勢"
-                                    required>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 700;">步驟 1：上傳課程 DM 圖片</label>
+                                <div class="dm-dropzone" id="dm-dropzone">
+                                    <img id="dm-preview-img" src="assets/總課程表.jpg" alt="DM 預覽" class="dm-preview-img">
+                                    <div style="font-weight: 600; color: #334155; margin-bottom: 0.3rem;">點擊選擇或拖曳 DM 圖片到這裡</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">支援一次選取多張 JPG / PNG / WebP（第 1 張為封面，其餘自動加入補充頁，最多 8 頁）</div>
+                                    <input type="file" id="dm-file-input" accept="image/*" multiple style="display: none;">
+                                </div>
+
+                                <div style="margin-top: 0.8rem;">
+                                    <label style="display: block; font-size: 0.82rem; color: #64748b; margin-bottom: 0.3rem;">或直接貼上封面圖片網址／站內路徑：</label>
+                                    <input type="text" id="course-dm-url" class="form-control" style="padding: 0.65rem; font-size: 0.88rem;" value="assets/總課程表.jpg" placeholder="https://... 或 assets/檔名.jpg">
+                                </div>
+
+                                <div class="quick-dm-picks">
+                                    <button type="button" class="quick-dm-btn" onclick="pickExistingDm('assets/總課程表.jpg')">總課程表</button>
+                                    <button type="button" class="quick-dm-btn" onclick="pickExistingDm('assets/services.jpg')">理療價目</button>
+                                    <button type="button" class="quick-dm-btn" onclick="pickExistingDm('assets/ai 課.png')">AI 課</button>
+                                    <button type="button" class="quick-dm-btn" onclick="pickExistingDm('assets/course-03.png')">居家芳療</button>
+                                    <button type="button" class="quick-dm-btn" onclick="pickExistingDm('assets/course-04.png')">手碟雨音</button>
+                                </div>
+
+                                <!-- 多頁 DM／補充頁管理條 -->
+                                <div class="dm-pages-panel" id="dm-pages-panel">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                                        <span style="font-size: 0.85rem; font-weight: 700; color: #2f5b54;">📑 DM 頁面與補充頁（<span id="dm-pages-count">1</span> / 8 頁）</span>
+                                        <button type="button" class="quick-dm-btn" id="btn-add-extra-dm">➕ 新增補充頁（可多選）</button>
+                                        <input type="file" id="dm-extra-file-input" accept="image/*" multiple style="display: none;">
+                                    </div>
+                                    <div class="dm-pages-strip" id="dm-pages-strip"></div>
+                                </div>
+
+                                <!-- DM 重點文字自動擷取面板 -->
+                                <div class="dm-ocr-panel" id="dm-ocr-panel">
+                                    <div class="dm-ocr-top">
+                                        <span class="dm-ocr-title">✨ DM 重點文字自動擷取</span>
+                                        <button type="button" class="btn-admin" id="btn-run-dm-ocr" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                            🔍 擷取目前 DM 並自動填表
+                                        </button>
+                                    </div>
+                                    <div class="dm-ocr-status" id="dm-ocr-status">
+                                        上傳新 DM 圖檔後將自動辨識重點文字並填入右側欄位；不確定欄位會以黃框標示，方便您手動微調。
+                                    </div>
+                                    <div class="dm-ocr-uncertain" id="dm-ocr-uncertain" style="display: none;"></div>
+                                    <details class="dm-ocr-raw-details" id="dm-ocr-raw-details">
+                                        <summary>📄 查看 DM 擷取原文（方便複製補填）</summary>
+                                        <textarea id="dm-ocr-raw-text" readonly rows="5" placeholder="尚未執行文字擷取..."></textarea>
+                                    </details>
+                                    <details class="dm-ocr-raw-details" id="dm-ai-key-details">
+                                        <summary>🔑 設定免費 Google Gemini API Key（大幅提升花俏海報辨識準確率）</summary>
+                                        <div style="margin-top: 0.55rem; display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
+                                            <input type="password" id="admin-gemini-key-input" class="form-control" style="flex: 1; min-width: 190px; padding: 0.45rem 0.65rem; font-size: 0.82rem;" placeholder="貼上免費 AIza... 金鑰（僅存於您的瀏覽器）">
+                                            <button type="button" class="btn-admin" id="btn-save-gemini-key" style="padding: 0.45rem 0.8rem; font-size: 0.8rem;">儲存金鑰</button>
+                                            <button type="button" class="btn-admin" id="btn-clear-gemini-key" style="padding: 0.45rem 0.7rem; font-size: 0.8rem; color: #ef4444;">清除</button>
+                                        </div>
+                                        <div id="dm-ai-engine-badge" style="margin-top: 0.4rem; font-size: 0.78rem; color: #475569;"></div>
+                                    </details>
+                                </div>
+                            </div>
+
+                            <!-- 右側：課程資訊與購物車方案設定 -->
+                            <div style="display: grid; gap: 1rem;">
+                                <div class="form-row-2">
+                                    <div>
+                                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 700;">步驟 2：課程／服務名稱 *</label>
+                                        <input type="text" id="course-title" class="form-control" placeholder="例如：銅頌缽音療舒壓課" required>
+                                    </div>
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                            <label style="font-weight: 700; margin: 0;">所屬分類 *</label>
+                                            <button type="button" class="quick-dm-btn" onclick="switchTab('categories')" title="前往新增或修改分類標籤">⚙️ 管理分類</button>
+                                        </div>
+                                        <select id="course-category" class="form-control" required>
+                                            <optgroup label="📚 多元課程 DM 頁面 (academy.html)">
+                                                <option value="AI 與科技應用">AI 與科技應用</option>
+                                                <option value="音樂與身心律動">音樂與身心律動</option>
+                                                <option value="書藝靜心與美學">書藝靜心與美學</option>
+                                                <option value="芳療與生活手作">芳療與生活手作</option>
+                                            </optgroup>
+                                            <optgroup label="🌿 療癒服務頁面 (shop.html)">
+                                                <option value="身體理療與精油">身體理療與精油</option>
+                                                <option value="音療與能量療癒">音療與能量療癒</option>
+                                                <option value="命理諮詢與心靈療癒">命理諮詢與心靈療癒</option>
+                                            </optgroup>
+                                            <optgroup label="🤝 交流會活動頁面 (events.html)">
+                                                <option value="政府補助與推廣交流會">政府補助與推廣交流會</option>
+                                                <option value="工作坊交流會與分享會">工作坊交流會與分享會</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                            <label style="font-weight: 700; margin: 0;">開課／服務區域 *</label>
+                                            <button type="button" class="quick-dm-btn" onclick="switchTab('categories')" title="前往新增或修改區域選項">⚙️ 管理區域</button>
+                                        </div>
+                                        <select id="course-region" class="form-control" required>
+                                            <option value="台北">台北</option>
+                                            <option value="新北">新北</option>
+                                            <option value="桃園">桃園</option>
+                                            <option value="中壢">中壢</option>
+                                            <option value="新竹">新竹</option>
+                                            <option value="台中">台中</option>
+                                            <option value="線上課程">線上課程</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">授課講師姓名（選填）</label>
+                                        <input type="text" id="course-instructor" class="form-control" placeholder="例如：小旺老師、Milu 米露老師">
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div>
+                                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">課程時長／堂數</label>
+                                        <input type="text" id="course-duration" class="form-control" placeholder="例如：80分鐘、一期6堂">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">特色標籤</label>
+                                        <input type="text" id="course-tag" class="form-control" placeholder="例如：熱門推薦、含租鼓、贈紅砭石梳">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">課程介紹說明 *</label>
+                                    <textarea id="course-desc" class="form-control" rows="3" placeholder="簡短說明課程亮點、適合對象或備註（例如：買5送1、含租鼓）..." required></textarea>
+                                </div>
+
+                                <!-- 步驟 3：購物車選項方案 -->
+                                <div style="background: #f8fafc; padding: 1.1rem; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                                        <label style="font-weight: 700; margin: 0;">步驟 3：購物車方案與價格（價格填 0 會顯示「諮詢報價」）</label>
+                                        <button type="button" class="btn-admin" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="addOptionRow()">＋ 新增方案</button>
+                                    </div>
+                                    <div id="course-options-container"></div>
+                                </div>
+
+                                <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+                                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600;">
+                                        <input type="checkbox" id="course-featured" checked> 同時顯示在首頁「熱門精選」
+                                    </label>
+                                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600;">
+                                        <input type="checkbox" id="course-active" checked> 立即公開上架
+                                    </label>
+                                </div>
+
+                                <div style="display: flex; gap: 0.8rem; margin-top: 0.5rem;">
+                                    <button type="submit" id="btn-submit-course" class="btn-admin btn-admin-primary" style="padding: 0.9rem 1.8rem; font-size: 1rem;">
+                                        🚀 立即上架到選購頁
+                                    </button>
+                                    <button type="button" id="btn-cancel-edit" class="btn-admin" style="display: none;" onclick="resetCourseForm()">
+                                        取消編輯
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 已上架課程 DM 列表 -->
+            <div class="admin-card">
+                <div class="card-header" style="flex-wrap: wrap; gap: 0.8rem;">
+                    <div>
+                        <h3 id="catalog-list-heading" style="margin: 0;">多元課程 DM 上下架清單（對應前台 academy.html）</h3>
+                        <span id="courses-source-badge" style="font-size: 0.8rem; color: #64748b;"></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                        <select id="catalog-region-filter" class="status-select-inline" onchange="setRegionFilter(this.value)" aria-label="依區域篩選">
+                            <option value="all">📍 全部區域</option>
+                        </select>
+                        <div class="status-filter-group" id="catalog-status-filter" role="group" aria-label="上下架狀態篩選">
+                            <button type="button" class="status-filter-btn active" data-filter="all" onclick="setStatusFilter('all', this)">全部</button>
+                            <button type="button" class="status-filter-btn" data-filter="active" onclick="setStatusFilter('active', this)">上架中</button>
+                            <button type="button" class="status-filter-btn" data-filter="inactive" onclick="setStatusFilter('inactive', this)">已下架</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>排序</th>
+                                <th>DM 預覽</th>
+                                <th>課程名稱與分類</th>
+                                <th>方案與價格</th>
+                                <th>上架狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-courses-list">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2.5rem; color: #94a3b8;">載入課程中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 完整訂單與通知管理 -->
+        <section id="orders-content" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3>所有學員預約訂單</h3>
+                    <button type="button" class="btn-admin" onclick="loadOrdersTable()">🔄 立即重新整理</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>時間／編號</th>
+                                <th>訂購人資訊</th>
+                                <th>選購課程與備註</th>
+                                <th>總金額</th>
+                                <th>處理狀態</th>
+                                <th>快速聯繫</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-orders-list">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2.5rem; color: #94a3b8;">載入訂單中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 最新消息管理 -->
+        <section id="news-content" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3 id="news-form-heading">📰 發布最新消息／靈性動態</h3>
+                </div>
+                <div class="card-inner">
+                    <form id="news-form" style="display: grid; gap: 1.25rem;">
+                        <input type="hidden" id="news-edit-id" value="">
+                        <div class="form-row-2">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">新聞／公告標題 *</label>
+                                <input type="text" id="news-title" class="form-control" placeholder="例如：最新音療工作坊開放報名" required>
                             </div>
                             <div>
-                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">分類標籤</label>
-                                <input type="text" id="news-tag" class="form-control" placeholder="例如：趨勢報導" required>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">分類標籤 *</label>
+                                <input type="text" id="news-tag" class="form-control" placeholder="例如：活動公告、靈性趨勢" required>
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">發布日期</label>
+                                <input type="date" id="news-date" class="form-control">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">原文連結 (URL，選填)</label>
+                                <input type="url" id="news-url" class="form-control" placeholder="選填：若為純站內公告可留空">
                             </div>
                         </div>
                         <div>
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">重點摘要</label>
-                            <textarea id="news-summary" class="form-control" style="height: 100px; resize: none;"
-                                placeholder="請輸入 100-200 字的黃金摘要..." required></textarea>
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">重點摘要／公告內容 *</label>
+                            <textarea id="news-summary" class="form-control" rows="4" placeholder="輸入完整摘要或公告說明（支援換行）..." required></textarea>
                         </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">原文連結 (URL)</label>
-                            <input type="url" id="news-url" class="form-control"
-                                placeholder="https://example.com/article" required>
+                        <div style="display: flex; gap: 0.8rem; align-items: center;">
+                            <button type="submit" id="btn-submit-news" class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.8rem;">🚀 發布最新消息</button>
+                            <button type="button" id="btn-cancel-news-edit" class="btn-admin" style="display: none;" onclick="resetNewsForm()">取消編輯</button>
                         </div>
-                        <button type="submit" class="btn-primary"
-                            style="padding: 1rem; border: none; border-radius: 8px; background: var(--admin-primary); color: white; font-weight: 700; cursor: pointer;">發布新聞</button>
                     </form>
                 </div>
             </div>
 
             <div class="admin-card">
                 <div class="card-header">
-                    <h3>已發布新聞</h3>
+                    <h3>已發布最新消息（同步顯示於首頁「最新消息」）</h3>
                 </div>
                 <div style="overflow-x: auto;">
                     <table class="admin-table">
@@ -316,8 +1227,192 @@
                                 <th>操作</th>
                             </tr>
                         </thead>
-                        <tbody id="admin-news-list">
-                            <!-- Injected by JS -->
+                        <tbody id="admin-news-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 分類標籤管理 -->
+        <section id="categories-content" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3 id="cat-form-heading">🏷️ 新增自訂分類標籤</h3>
+                </div>
+                <div class="card-inner">
+                    <form id="category-form" style="display: grid; gap: 1rem;">
+                        <input type="hidden" id="cat-edit-id" value="">
+                        <input type="hidden" id="cat-edit-old-name" value="">
+                        <div class="form-row-2">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 700;">分類名稱 *</label>
+                                <input type="text" id="cat-name" class="form-control" placeholder="例如：公益活動、冥想音療、生活美學" required>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 700;">顯示於哪一個前台頁面 *</label>
+                                <select id="cat-section" class="form-control" required>
+                                    <option value="courses">📚 多元課程 DM 頁 (academy.html)</option>
+                                    <option value="services">🌿 療癒服務頁 (shop.html)</option>
+                                    <option value="events">🤝 交流會活動頁 (events.html)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row-2" style="align-items: end;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">顯示排序（數字越小排越前面）</label>
+                                <input type="number" id="cat-sort" class="form-control" value="50" min="1" max="9999">
+                            </div>
+                            <div style="display: flex; gap: 0.7rem; align-items: center;">
+                                <button type="submit" id="btn-submit-cat" class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.6rem;">＋ 新增分類</button>
+                                <button type="button" id="btn-cancel-cat-edit" class="btn-admin" style="display: none;" onclick="resetCategoryForm()">取消編輯</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
+                    <h3>目前分類標籤清單</h3>
+                    <span style="font-size: 0.82rem; color: #64748b;">💡 修改分類名稱會自動將底下既有課程／服務同步更名；前台上架下拉選單與分頁頁籤皆即時更新。</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>排序</th>
+                                <th>分類名稱</th>
+                                <th>歸屬前台頁面</th>
+                                <th>目前項目數</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-categories-list">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 2rem; color: #94a3b8;">載入分類中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 區域分類管理（台北、桃園、中壢…） -->
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3 id="reg-form-heading">📍 區域分類管理（台北、桃園、中壢…）</h3>
+                </div>
+                <div class="card-inner">
+                    <form id="region-form" style="display: grid; gap: 1rem;">
+                        <input type="hidden" id="reg-edit-id" value="">
+                        <input type="hidden" id="reg-edit-old-name" value="">
+                        <div class="form-row-2" style="align-items: end;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 700;">區域名稱 *</label>
+                                <input type="text" id="reg-name" class="form-control" placeholder="例如：台北、桃園、中壢、新竹、線上課程" required>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">顯示排序（數字越小排越前面）</label>
+                                <input type="number" id="reg-sort" class="form-control" value="50" min="1" max="9999">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.7rem; align-items: center;">
+                            <button type="submit" id="btn-submit-reg" class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.6rem;">＋ 新增區域</button>
+                            <button type="button" id="btn-cancel-reg-edit" class="btn-admin" style="display: none;" onclick="resetRegionForm()">取消編輯</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
+                    <h3>目前區域清單</h3>
+                    <span style="font-size: 0.82rem; color: #64748b;">💡 修改區域名稱會自動將底下既有課程／服務同步更新；前台多元課程 DM 頁與療癒服務頁皆可依區域篩選。</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>排序</th>
+                                <th>區域名稱</th>
+                                <th>目前項目數</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-regions-list">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem; color: #94a3b8;">載入區域中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 合作講師 DM 上傳專區與邀請碼管理 -->
+        <section id="invites-content" style="display: none;">
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3>🔗 合作講師專屬 DM 上傳連結（不公開於官網導覽列）</h3>
+                </div>
+                <div class="card-inner" style="display: grid; gap: 0.9rem;">
+                    <p style="margin: 0; color: #475569; font-size: 0.92rem; line-height: 1.6;">
+                        將此專屬網址與下方有效的「講師邀請碼」提供給合作老師後，老師即可自行上傳課程／療癒 DM（支援 Gemini AI 自動擷取文字與區域），送出後直接公開上架至前台；您隨時可在後台編輯、調整排序或下架。
+                    </p>
+                    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+                        <input type="text" id="instructor-upload-base-url" class="form-control" readonly
+                            value="https://www.source31.com/instructor-upload.html"
+                            style="flex: 1; min-width: 260px; font-weight: 600; color: #2f5b54; background: #f8faf9;">
+                        <button type="button" class="btn-admin btn-admin-primary" onclick="copyInstructorShareLink('')">📋 複製專屬網址</button>
+                        <a href="instructor-upload.html" target="_blank" class="btn-admin">🔗 開啟預覽 ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3>🔑 新增講師邀請碼</h3>
+                </div>
+                <div class="card-inner">
+                    <form id="invite-form" style="display: grid; gap: 1rem;">
+                        <div class="form-row-2">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                    <label style="font-weight: 700; margin: 0;">邀請碼 *</label>
+                                    <button type="button" class="quick-dm-btn" onclick="generateRandomInviteCode()">🎲 隨機產生</button>
+                                </div>
+                                <input type="text" id="invite-code-new" class="form-control" placeholder="例如：LISA-2026、TAOYUAN-01" required>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.4rem; font-weight: 700;">備註／適用講師名稱 *</label>
+                                <input type="text" id="invite-label-new" class="form-control" placeholder="例如：小旺老師、桃園館合作講師群" required>
+                            </div>
+                        </div>
+                        <div>
+                            <button type="submit" id="btn-submit-invite" class="btn-admin btn-admin-primary" style="padding: 0.85rem 1.6rem;">＋ 建立邀請碼</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="card-header">
+                    <h3>目前邀請碼清單</h3>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>邀請碼</th>
+                                <th>備註／適用講師</th>
+                                <th>已上傳次數</th>
+                                <th>狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-invites-list">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 2rem; color: #94a3b8;">載入邀請碼中...</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -325,20 +1420,11 @@
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="container footer-bottom">
-            <p>&copy; 2025 源點身&心靈工作坊 - 管理系統. 版權所有.</p>
-            <div style="margin-top: 1rem; font-size: 0.8rem;">
-                客務聯繫：0918-735208 | 0953-515901
-            </div>
-        </div>
-    </footer>
-
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="admin.js"></script>
+    <script src="courses-store.js?v=20261129-3"></script>
+    <script src="admin.js?v=20261129-3"></script>
 </body>
 
 </html>

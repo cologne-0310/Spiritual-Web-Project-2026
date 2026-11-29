@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>合作講師 DM 上傳專區 | 源點身&amp;心靈工作坊</title>
+    <link rel="stylesheet" href="style.css?v=20261129-2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8faf9 0%, #f1f5f3 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .inst-topbar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.9rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .inst-topbar-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .inst-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: #2f5b54;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .inst-brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .inst-top-links {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .inst-link-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid #d5e2de;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .inst-link-pill:hover {
+            border-color: #6B8E88;
+            color: #2f5b54;
+            background: #f0f9f7;
+        }
+
+        .inst-container {
+            max-width: 1180px;
+            margin: 2rem auto 4rem;
+            padding: 0 1.25rem;
+        }
+
+        /* 邀請碼驗證卡片 */
+        .inst-gate-wrap {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 0;
+        }
+
+        .inst-gate-card {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2.3rem 2rem;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .inst-badge {
+            display: inline-block;
+            background: #edf5f3;
+            color: #2f5b54;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.85rem;
+        }
+
+        .inst-gate-card h1 {
+            margin: 0 0 0.55rem;
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+
+        .inst-gate-desc {
+            color: #64748b;
+            font-size: 0.93rem;
+            line-height: 1.65;
+            margin: 0 0 1.4rem;
+        }
+
+        .inst-gate-form {
+            display: grid;
+            gap: 0.9rem;
+            text-align: left;
+        }
+
+        .inst-gate-error {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .inst-btn {
+            padding: 0.75rem 1.35rem;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.94rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.18s ease;
+        }
+
+        .inst-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .inst-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .inst-btn-primary {
+            background: #6B8E88;
+            border-color: #6B8E88;
+            color: #ffffff;
+        }
+
+        .inst-btn-primary:hover:not(:disabled) {
+            background: #53726c;
+            border-color: #53726c;
+        }
+
+        /* 工作區 */
+        .inst-status-strip {
+            background: #ffffff;
+            border: 1px solid #d5e5e1;
+            border-radius: 14px;
+            padding: 1rem 1.35rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .inst-verified-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .inst-verified-title {
+            font-weight: 700;
+            color: #2f5b54;
+            font-size: 1rem;
+        }
+
+        .inst-verified-sub {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .inst-card {
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+        }
+
+        .inst-card-header {
+            padding: 1.25rem 1.75rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .inst-card-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #1e293b;
+        }
+
+        .inst-section-switch {
+            display: inline-flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .inst-section-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            border: 1.5px solid #dbe4e2;
+            background: #ffffff;
+            color: #475569;
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .inst-section-btn.active {
+            background: #2f5b54;
+            border-color: #2f5b54;
+            color: #ffffff;
+        }
+
+        .inst-card-body {
+            padding: 1.75rem;
+        }
+
+        .dm-form-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .dm-dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 1.4rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dm-dropzone:hover,
+        .dm-dropzone.dragover {
+            border-color: #6B8E88;
+            background: #f0f9f7;
+        }
+
+        .dm-preview-img {
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 10px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 0.9rem;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .dm-ocr-panel {
+            margin-top: 1rem;
+            background: #f0f9f7;
+            border: 1px solid #cce3de;
+            border-radius: 12px;
+            padding: 0.95rem 1rem;
+        }
+
+        .dm-ocr-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .dm-ocr-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #2f5b54;
+        }
+
+        .dm-ocr-status {
+            margin-top: 0.55rem;
+            font-size: 0.83rem;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .dm-ocr-uncertain {
+            margin-top: 0.55rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            font-size: 0.81rem;
+            line-height: 1.45;
+        }
+
+        .dm-ocr-raw-details {
+            margin-top: 0.65rem;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        .dm-ocr-raw-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #3f6b64;
+        }
+
+        .dm-ocr-raw-details textarea {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: #334155;
+            resize: vertical;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        .field-needs-review {
+            border-color: #f59e0b !important;
+            background-color: #fffbeb !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16) !important;
+        }
+
+        .option-row {
+            display: grid;
+            grid-template-columns: 1fr 135px auto;
+            gap: 0.55rem;
+            margin-bottom: 0.55rem;
+            align-items: center;
+        }
+
+        .inst-success-banner {
+            display: none;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #166534;
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 960px) {
+            .dm-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dm-pages-panel {
+            margin-top: 0.9rem;
+            padding: 0.75rem 0.85rem;
+            border-radius: 12px;
+            background: #f8faf9;
+            border: 1px solid #dbe4e2;
+        }
+
+        .dm-pages-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 0.55rem;
+            margin-top: 0.65rem;
+        }
+
+        .dm-page-chip {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .dm-page-chip.is-cover {
+            border-color: #2f5b54;
+            box-shadow: 0 0 0 2px rgba(47, 91, 84, 0.14);
+        }
+
+        .dm-page-chip-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #2f5b54;
+            white-space: nowrap;
+        }
+
+        .dm-page-chip img {
+            width: 100%;
+            height: 82px;
+            object-fit: cover;
+            border-radius: 5px;
+            background: #f1f5f9;
+        }
+
+        .dm-page-chip-actions {
+            display: flex;
+            gap: 2px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .dm-page-mini-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.7rem;
+            padding: 1px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+
+        .dm-page-mini-btn:hover:not(:disabled) {
+            background: #edf5f3;
+            border-color: #2f5b54;
+        }
+
+        .dm-page-mini-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .dm-page-mini-btn.is-del {
+            color: #ef4444;
+        }
+
+        @media (max-width: 640px) {
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+            .option-row {
+                grid-template-columns: 1fr 110px auto;
+            }
+            .inst-card-body {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="inst-topbar">
+        <div class="inst-topbar-inner">
+            <a href="index.html" class="inst-brand">
+                <img src="assets/logo.png" alt="源點 logo">
+                <span>源點身&amp;心靈工作坊・合作講師 DM 上傳專區</span>
+            </a>
+            <div class="inst-top-links">
+                <a href="academy.html" class="inst-link-pill" target="_blank">📚 查看多元課程 DM 頁 ↗</a>
+                <a href="shop.html" class="inst-link-pill" target="_blank">🌿 查看療癒服務頁 ↗</a>
+                <a href="events.html" class="inst-link-pill" target="_blank">🤝 查看交流會活動頁 ↗</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="inst-container">
+        <!-- 1. 講師邀請碼驗證門檻 -->
+        <section id="instructor-gate" class="inst-gate-wrap">
+            <div class="inst-gate-card">
+                <div class="inst-badge">👩‍🏫 合作講師專屬通道</div>
+                <h1>請輸入講師邀請碼</h1>
+                <p class="inst-gate-desc">
+                    驗證成功後即可直接上傳您的課程或療癒服務 DM，系統會透過 AI 自動擷取海報重點文字、區域與價格方案並立即上架至官網。
+                </p>
+
+                <form id="invite-verify-form" class="inst-gate-form">
+                    <div id="invite-gate-error" class="inst-gate-error"></div>
+                    <div>
+                        <label class="field-label" for="invite-code-input">講師邀請碼</label>
+                        <input type="text" id="invite-code-input" class="form-control"
+                            placeholder="請輸入源點工作坊提供的講師邀請碼" autocomplete="off" required>
+                    </div>
+                    <button type="submit" id="btn-verify-invite" class="inst-btn inst-btn-primary" style="width: 100%; padding: 0.9rem;">
+                        🔓 驗證並進入上傳頁
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. 講師 DM 上傳與自動辨識工作區 -->
+        <section id="instructor-workspace" style="display: none;">
+            <div class="inst-status-strip">
+                <div class="inst-verified-info">
+                    <span class="inst-verified-title" id="verified-invite-label">✅ 已通過講師驗證</span>
+                    <span class="inst-verified-sub">您上傳的 DM 送出後將直接公開至官網對應頁面；如需下架或調整排序可聯繫管理員協助。</span>
+                </div>
+                <button type="button" id="btn-instructor-logout" class="inst-btn">🔄 更換邀請碼</button>
+            </div>
+
+            <div id="inst-success-banner" class="inst-success-banner">
+                <div>
+                    <strong id="inst-success-title" style="display: block; font-size: 1.02rem; margin-bottom: 0.2rem;">✅ 已成功公開上架至官網！</strong>
+                    <span id="inst-success-sub" style="font-size: 0.88rem;"></span>
+                </div>
+                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <a id="inst-success-preview-link" href="academy.html" target="_blank" class="inst-btn inst-btn-primary">🔗 前往前台查看 ↗</a>
+                    <button type="button" id="btn-upload-another" class="inst-btn">➕ 繼續上傳下一張 DM</button>
+                </div>
+            </div>
+
+            <div class="inst-card">
+                <div class="inst-card-header">
+                    <h2>🖼️ 上傳您的課程或療癒 DM 海報</h2>
+                    <div class="inst-section-switch" role="group" aria-label="選擇上架專區">
+                        <button type="button" class="inst-section-btn active" data-section="courses">📚 多元課程 DM (academy.html)</button>
+                        <button type="button" class="inst-section-btn" data-section="services">🌿 療癒服務 (shop.html)</button>
+                        <button type="button" class="inst-section-btn" data-section="events">🤝 交流會活動 (events.html)</button>
+                    </div>
+                </div>
+
+                <div class="inst-card-body">
+                    <form id="instructor-dm-form">
+                        <div class="dm-form-grid">
+                            <!-- 左側：DM 圖片上傳與 AI 自動擷取 -->
+                            <div>
+                                <label class="field-label">步驟 1：選擇或拖曳您的 A4 宣傳 DM *</label>
+                                <div class="dm-dropzone" id="inst-dropzone">
+                                    <img id="inst-dm-preview" src="assets/總課程表.jpg" alt="DM 預覽圖" class="dm-preview-img">
+                                    <div style="font-weight: 700; color: #334155; margin-bottom: 0.25rem;">點擊選擇或拖曳 DM 圖片到這裡（可一次多選）</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">支援 JPG / PNG / WebP（第 1 張為封面，可加補充頁最多 8 頁，完整 A4 比例不裁切）</div>
+                                    <input type="file" id="inst-file-input" accept="image/*" multiple style="display: none;">
+                                </div>
+
+                                <div class="dm-pages-panel" id="inst-pages-panel">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                                        <span style="font-size: 0.85rem; font-weight: 700; color: #2f5b54;">📑 已選 DM 與補充頁（<span id="inst-pages-count">0</span> / 8 頁）</span>
+                                        <button type="button" class="inst-btn" id="btn-inst-add-extra" style="padding: 0.3rem 0.7rem; font-size: 0.78rem;">➕ 新增補充頁（可複選，最多 8 頁）</button>
+                                        <input type="file" id="inst-extra-file-input" accept="image/*" multiple style="display: none;">
+                                    </div>
+                                    <div class="dm-pages-strip" id="inst-pages-strip"></div>
+                                </div>
+
+                                <div class="dm-ocr-panel">
+                                    <div class="dm-ocr-top">
+                                        <span class="dm-ocr-title">✨ Gemini AI 海報文字與價格自動擷取</span>
+                                        <button type="button" class="inst-btn" id="btn-inst-run-ocr" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" disabled>
+                                            🔍 重新擷取並填表
+                                        </button>
+                                    </div>
+                                    <div class="dm-ocr-status" id="inst-ocr-status">
+                                        請先在上方選擇您要上架的 DM 圖檔，系統會自動辨識課程名稱、區域、時間、介紹與價格方案。
+                                    </div>
+                                    <div class="dm-ocr-uncertain" id="inst-ocr-uncertain" style="display: none;"></div>
+                                    <details class="dm-ocr-raw-details">
+                                        <summary>📄 查看海報原文（方便複製微調）</summary>
+                                        <textarea id="inst-ocr-raw-text" readonly rows="5" placeholder="上傳 DM 後將顯示擷取原文..."></textarea>
+                                    </details>
+                                </div>
+                            </div>
+
+                            <!-- 右側：資料填寫與上架 -->
+                            <div style="display: grid; gap: 1rem;">
+                                <div class="form-row-2">
+                                    <div>
+                                        <label class="field-label" for="inst-title">步驟 2：課程／服務名稱 *</label>
+                                        <input type="text" id="inst-title" class="form-control" placeholder="例如：銅頌缽音療舒壓工作坊" required>
+                                    </div>
+                                    <div>
+                                        <label class="field-label" for="inst-category">所屬分類 *</label>
+                                        <select id="inst-category" class="form-control" required></select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div>
+                                        <label class="field-label" for="inst-region">開課／服務區域 *</label>
+                                        <select id="inst-region" class="form-control" required></select>
+                                    </div>
+                                    <div>
+                                        <label class="field-label" for="inst-instructor-name">授課講師姓名 *</label>
+                                        <input type="text" id="inst-instructor-name" class="form-control" placeholder="例如：王小旺老師" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div>
+                                        <label class="field-label" for="inst-duration">上課時長／堂數</label>
+                                        <input type="text" id="inst-duration" class="form-control" placeholder="例如：80分鐘、一期6堂">
+                                    </div>
+                                    <div>
+                                        <label class="field-label" for="inst-tag">特色標籤</label>
+                                        <input type="text" id="inst-tag" class="form-control" placeholder="例如：早鳥優惠、實作體驗">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="field-label" for="inst-instructor-contact">講師聯絡方式／LINE ID（選填，僅管理後台可見）</label>
+                                    <input type="text" id="inst-instructor-contact" class="form-control" placeholder="方便工作坊與您核對報名與場地事宜">
+                                </div>
+
+                                <div>
+                                    <label class="field-label" for="inst-desc">課程／服務介紹說明 *</label>
+                                    <textarea id="inst-desc" class="form-control" rows="4" placeholder="請簡要說明課程亮點、適合對象、上課地點備註..." required></textarea>
+                                </div>
+
+                                <div style="background: #f8fafc; padding: 1.1rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
+                                        <label class="field-label" style="margin: 0;">步驟 3：預約／報名方案與金額（填 0 會顯示「諮詢報價」）</label>
+                                        <button type="button" class="inst-btn" id="btn-inst-add-opt" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">＋ 新增方案</button>
+                                    </div>
+                                    <div id="inst-options-container"></div>
+                                </div>
+
+                                <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.35rem;">
+                                    <button type="submit" id="btn-inst-submit" class="inst-btn inst-btn-primary" style="padding: 0.95rem 2rem; font-size: 1rem;">
+                                        🚀 確認無誤，直接公開上架
+                                    </button>
+                                    <button type="button" id="btn-inst-reset" class="inst-btn">清空重填</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="courses-store.js?v=20261129-3"></script>
+    <script src="instructor-upload.js?v=20261129-3"></script>
+</body>
+
+</html>
