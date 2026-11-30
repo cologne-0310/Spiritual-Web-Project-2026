@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261130d">
+    <link rel="stylesheet" href="crm-style.css?v=20261130e">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -244,6 +244,11 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0 mobile-wrap-actions">
+                        <button id="openLocalVaultBtn" onclick="openLocalVaultModal()"
+                            class="px-3 py-1.5 bg-[#FAF8F5] border border-[#8C76A6]/40 hover:bg-[#8C76A6]/10 text-[#3D3531] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1.5">
+                            <span>🔐 老師本機私有對照庫</span>
+                            <span id="localVaultStatusPill" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white border border-[#EAE4DC] text-[#8C827A]">未掛載</span>
+                        </button>
                         <button onclick="openExpertRulesModal()"
                             class="px-3 py-1.5 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all shrink-0 cursor-pointer">
                             📊 專家對策庫 (Google Sheets)
@@ -2365,6 +2370,93 @@
         </div>
     </div>
 
+    <!-- 4B. 合作老師本機私有 CRM 對照庫 (Zero-Knowledge Local Vault) Modal -->
+    <div id="localVaultModal" onclick="if(event.target===this) closeLocalVaultModal()"
+        class="hidden fixed inset-0 z-[65] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-3xl w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#8C76A6]/15 to-[#2E7D32]/10 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#8C76A6] to-[#2E7D32] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>🔐</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">合作老師本機私有 CRM 對照庫（第 1 層零敏資實體隔離）</h3>
+                        <p class="text-[11px] text-[#7C726A] font-medium">老師自管私人試算表或本機 CSV；真實姓名與電話僅存在您電腦瀏覽器記憶體中，0 位元組上傳中央</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeLocalVaultModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+                <div class="p-3.5 rounded-2xl bg-[#E8F5E9]/70 border border-[#C8E6C9] text-[#1B5E20] leading-relaxed">
+                    <strong>🛡️ 本機零知識隱私保證：</strong>掛載後的「真實姓名、聯絡電話、LINE 暱稱與私密關懷備忘」<strong>僅存於目前分頁的瀏覽器記憶體</strong>，絕不寫入 Supabase、絕不寫入 localStorage，關閉分頁即自動銷毀；中央智慧中台始終只能看見 <code class="px-1 bg-white rounded font-mono text-[#8C76A6]">Token_XXXX</code> 與非醫療身心靈軟標籤。
+                </div>
+
+                <!-- 區塊 1：取得老師私有 CRM 範本 -->
+                <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-[#3D3531]">步驟 1：取得合作老師專用「第 1 層私有 CRM 範本」</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-[#EAE4DC] text-[#8C76A6]">支援 Google Sheets / Excel</span>
+                    </div>
+                    <p class="text-[11px] text-[#7C726A] leading-relaxed">
+                        開啟 Google Sheets 範本後請點選「<strong>檔案 → 建立副本</strong>」存至您自己的私人雲端硬碟並維持「僅限自己存取」，或直接下載離線 CSV 範本在本機 Excel 編輯。
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <a href="https://docs.google.com/spreadsheets/d/1Jqjf1kGSy4moANeBYazr6egnzQLEG13rv_ODWAUwylA/edit"
+                            target="_blank" rel="noopener noreferrer"
+                            class="px-3.5 py-2 bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold rounded-xl shadow-xs hover:opacity-90 inline-flex items-center gap-1.5">
+                            <span>📊 開啟 Google Sheets 私有 CRM 範本（建立副本）</span>
+                        </a>
+                        <button type="button" onclick="downloadTeacherPrivateCrmTemplate()"
+                            class="px-3.5 py-2 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold rounded-xl cursor-pointer">
+                            📥 下載 Excel / CSV 離線範本
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 區塊 2：掛載第 1 層本機私有對照表 -->
+                <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-[#3D3531]">步驟 2：在本機瀏覽器掛載您的私有對照 CSV（不上傳雲端）</span>
+                        <span id="localVaultSummary" class="text-[11px] font-bold text-[#8C827A]">尚未掛載任何本機對照檔</span>
+                    </div>
+                    <p class="text-[11px] text-[#7C726A]">
+                        從「<code class="font-mono text-[#3D3531]">01_私有客戶名冊(僅存老師端)</code>」匯出 CSV 後於此選取，CRM 畫面即可自動將 Token 對應顯示為真實姓名（無須登入中央資料庫）。
+                    </p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                        <label class="flex-1 flex items-center justify-between gap-2 px-3.5 py-2 bg-white border border-dashed border-[#8C76A6]/60 rounded-xl cursor-pointer hover:bg-[#8C76A6]/5">
+                            <span class="font-bold text-[#8C76A6]">📂 選擇老師端第 1 層私有 CSV 檔案掛載...</span>
+                            <input id="localVaultCsvInput" type="file" accept=".csv,text/csv" onchange="handleLocalVaultFileSelect(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="handleClearLocalVault()"
+                            class="px-3.5 py-2 bg-white border border-[#FFCDD2] hover:bg-[#FFEBEE] text-[#C62828] font-bold rounded-xl shrink-0 cursor-pointer">
+                            🧹 立即清除本機記憶體對照
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 區塊 3：同步第 2 層去識別化軟標籤 -->
+                <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-[#3D3531]">步驟 3（選用）：匯入第 2 層去識別化軟標籤至中央媒合清單</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]">強制過濾姓名／電話</span>
+                    </div>
+                    <p class="text-[11px] text-[#7C726A]">
+                        請從試算表「<code class="font-mono text-[#3D3531]">02_上傳中央中台_零敏資匯出(自動去識別)</code>」匯出 CSV。系統匯入時會再次強制剝除任何姓名、電話與備忘欄位，僅同步 <code class="font-mono text-[#8C76A6]">user_token</code>、三色燈號與非醫療軟標籤。
+                    </p>
+                    <label class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1]/60 text-[#3D3531] font-bold rounded-xl cursor-pointer">
+                        <span>☁️ 選取第 2 層去識別化 CSV 匯入個案列表</span>
+                        <input id="deidentifiedSyncCsvInput" type="file" accept=".csv,text/csv" onchange="handleDeidentifiedSyncFileSelect(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end">
+                <button type="button" onclick="closeLocalVaultModal()"
+                    class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">關閉視窗</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 5. 店家與老師 Google + LINE 統一登入／雙軌綁定 Modal -->
     <div id="crmLoginModal" onclick="if(event.target===this) closeCrmLoginModal()"
         class="hidden fixed inset-0 z-[70] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -2594,11 +2686,12 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
-    <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261130d"></script>
-    <script src="wellness-diagnosis-db.js?v=20261130d"></script>
-    <script src="crm-cloud-sync.js?v=20261130d"></script>
-    <script src="app_v2.js?v=20261130d"></script>
+    <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
+    <script src="crm-algorithms.js?v=20261130e"></script>
+    <script src="crm-local-vault.js?v=20261130e"></script>
+    <script src="wellness-diagnosis-db.js?v=20261130e"></script>
+    <script src="crm-cloud-sync.js?v=20261130e"></script>
+    <script src="app_v2.js?v=20261130e"></script>
 </body>
 
 </html>

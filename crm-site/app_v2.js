@@ -1156,9 +1156,11 @@ window.renderClientTable = function() {
     const searchQuery = (document.getElementById('crmSearchInput')?.value || '').trim().toLowerCase();
     if (searchQuery) {
         list = list.filter(c => {
+            const localId = window.CrmLocalVault?.getIdentity?.(c.tokenId, c.id);
             const haystack = [
-                c.id, c.tenantId, c.tenantName, c.gender, c.ageGroup, c.region,
-                c.bodyLight, c.mindLight, c.history, ...(c.tags || [])
+                c.id, c.tokenId, c.tenantId, c.tenantName, c.gender, c.ageGroup, c.region,
+                c.bodyLight, c.mindLight, c.history, ...(c.tags || []),
+                localId?.realName || '', localId?.phone || '', localId?.lineName || ''
             ].join(' ').toLowerCase();
             return haystack.includes(searchQuery);
         });
@@ -1207,6 +1209,10 @@ window.renderClientTable = function() {
 
         const svgRadar = window.buildPreciseSvgRadar(c.radar);
         const simpleMeta = `${escapeHtml(c.gender)} · ${escapeHtml(c.ageGroup)} · ${escapeHtml(c.region)}`;
+        const localIdentity = window.CrmLocalVault?.getIdentity?.(c.tokenId, c.id);
+        const localNamePill = localIdentity?.realName
+            ? `<span class="px-1.5 py-0.5 bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] rounded text-[10px] font-extrabold whitespace-nowrap" title="僅存本機記憶體，未上傳中央">🔓 ${escapeHtml(localIdentity.realName)}</span>`
+            : '';
         const isRedClient = getLightLevel(c) === 'red';
         const redLockPill = isRedClient
             ? `<span class="px-2 py-0.5 bg-[#C62828] text-white rounded-md block text-center text-[10px] font-black whitespace-nowrap">🔒 外部專業轉介優先</span>`
@@ -1218,6 +1224,7 @@ window.renderClientTable = function() {
                     <div class="flex items-center space-x-1.5 whitespace-nowrap">
                         <span class="font-black text-[#3D3531] text-sm">${escapeHtml(c.id)}</span>
                         ${tenantBadge}
+                        ${localNamePill}
                     </div>
                     <div class="text-[11px] text-[#7C726A] font-semibold mt-1 whitespace-nowrap">
                         ${simpleMeta}
@@ -1401,19 +1408,55 @@ window.openClientDetailModal = function(clientId) {
         }
     }
 
-    // 第 2 層：私有個資隔離卡讀取
+    // 第 2 層：私有個資隔離卡讀取（優先讀取老師本機零知識對照庫）
     if (piiBadge && piiContent) {
-        if (!window.crmAuthState?.isAuthenticated) {
+        const localIdentity = window.CrmLocalVault?.getIdentity?.(tokenId, client.id);
+        if (localIdentity) {
+            piiBadge.innerText = '🔐 本機零敏資對照已掛載（0 位元組上傳中央）';
+            piiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20]';
+            piiContent.innerHTML = `
+                <div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="p-2.5 rounded-xl bg-white border border-[#C8E6C9]">
+                            <span class="text-[10px] font-bold text-[#7C726A] block">真實姓名（本機顯示）</span>
+                            <strong class="text-xs text-[#1B5E20]">${escapeHtml(localIdentity.realName || '—')}</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-[#C8E6C9]">
+                            <span class="text-[10px] font-bold text-[#7C726A] block">聯絡電話（本機顯示）</span>
+                            <strong class="text-xs text-[#3D3531]">${escapeHtml(localIdentity.phone || '—')}</strong>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-[#C8E6C9]">
+                            <span class="text-[10px] font-bold text-[#7C726A] block">LINE 暱稱（本機顯示）</span>
+                            <strong class="text-xs text-[#3D3531]">${escapeHtml(localIdentity.lineName || '—')}</strong>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="text-[11px] text-[#3D3531]">
+                            <span class="font-bold text-[#7C726A]">老師私密關懷備忘：</span>${escapeHtml(localIdentity.privateNotes || '（尚未填寫備忘）')}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openLocalVaultModal()" class="px-2.5 py-1 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#3D3531] text-[10px] font-bold rounded-lg cursor-pointer">🔄 切換對照檔</button>
+                            <button type="button" onclick="handleClearLocalVault()" class="px-2.5 py-1 bg-white border border-[#FFCDD2] hover:bg-[#FFEBEE] text-[#C62828] text-[10px] font-bold rounded-lg cursor-pointer">🧹 清除</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (!window.crmAuthState?.isAuthenticated) {
             piiBadge.innerText = '🔒 未登入僅顯示去識別化 Token';
             piiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#EAE4DC] text-[#8C827A]';
             piiContent.innerHTML = `
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <p class="text-[11px] text-[#7C726A] leading-relaxed">
-                        目前以去識別化 <code class="font-mono text-[#8C76A6]">${escapeHtml(tokenId)}</code> 檢視。第 2 層真實姓名、電話與個管備忘受 Supabase RLS 保護，需授權登入才可解鎖。
+                        目前以去識別化 <code class="font-mono text-[#8C76A6]">${escapeHtml(tokenId)}</code> 檢視。您可掛載老師私人試算表 CSV（0 位元組上傳中央），或授權登入讀取據點 RLS 隔離庫。
                     </p>
-                    <button type="button" onclick="crmSignInGoogle()" class="px-3 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531] font-bold rounded-xl shrink-0 cursor-pointer">
-                        🔐 Google 登入解鎖本據點個資
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" onclick="openLocalVaultModal()" class="px-3 py-1.5 bg-[#E8F5E9] hover:bg-[#C8E6C9]/60 border border-[#C8E6C9] text-[#1B5E20] font-bold rounded-xl cursor-pointer">
+                            📂 掛載老師本機 CSV 對照表
+                        </button>
+                        <button type="button" onclick="crmSignInGoogle()" class="px-3 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531] font-bold rounded-xl cursor-pointer">
+                            🔐 Google 登入解鎖據點庫
+                        </button>
+                    </div>
                 </div>
             `;
         } else {
@@ -1444,6 +1487,9 @@ window.openClientDetailModal = function(clientId) {
                             <div class="flex flex-col sm:flex-row gap-2 mt-2">
                                 <input id="piiNotesInput" type="text" value="" placeholder="B 端私有備忘" class="voice-card-input flex-1">
                                 <button type="button" onclick="saveModalPrivateIdentity('${escapeHtml(tokenId)}', '${escapeHtml(client.tenantId)}')" class="px-3 py-1.5 bg-[#2E7D32] text-white font-bold rounded-xl shrink-0 cursor-pointer">💾 建立私有檔案</button>
+                            </div>
+                            <div class="pt-2 flex justify-end">
+                                <button type="button" onclick="openLocalVaultModal()" class="text-[11px] font-bold text-[#8C76A6] underline cursor-pointer">📂 改為掛載老師本機 CSV 對照表（不上傳雲端）</button>
                             </div>
                         `;
                     } else {
@@ -4003,6 +4049,195 @@ window.resetDemoData = function() {
     window.showToast('已成功恢復預設示範資料庫！', 'info');
 };
 
+// ===== 合作老師本機零知識對照庫 (Local Zero-Knowledge Vault) 控制器 =====
+window.updateLocalVaultUiState = function() {
+    const pill = document.getElementById('localVaultStatusPill');
+    const summary = document.getElementById('localVaultSummary');
+    const stats = window.CrmLocalVault?.getStats?.() || { mounted: false, count: 0, fileName: '', loadedAt: null };
+
+    if (pill) {
+        if (stats.mounted) {
+            pill.innerText = `已掛載 ${stats.count} 筆`;
+            pill.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20]';
+        } else {
+            pill.innerText = '未掛載';
+            pill.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white border border-[#EAE4DC] text-[#8C827A]';
+        }
+    }
+
+    if (summary) {
+        if (stats.mounted) {
+            summary.innerText = `🟢 本機已掛載 ${stats.count} 筆真實對照（${stats.fileName}，僅存記憶體）`;
+            summary.className = 'text-[11px] font-bold text-[#1B5E20]';
+        } else {
+            summary.innerText = '尚未掛載任何本機對照檔';
+            summary.className = 'text-[11px] font-bold text-[#8C827A]';
+        }
+    }
+};
+
+window.openLocalVaultModal = function() {
+    window.updateLocalVaultUiState();
+    const modal = document.getElementById('localVaultModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.setAttribute('style', 'display: flex !important;');
+    }
+};
+
+window.closeLocalVaultModal = function() {
+    const modal = document.getElementById('localVaultModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('style', 'display: none !important;');
+    }
+};
+
+window.downloadTeacherPrivateCrmTemplate = function() {
+    if (!window.CrmLocalVault || typeof window.CrmLocalVault.downloadTeacherPrivateCsvTemplate !== 'function') {
+        window.showToast('本機對照模組尚未載入，請重新整理頁面。', 'error');
+        return;
+    }
+    window.CrmLocalVault.downloadTeacherPrivateCsvTemplate();
+    window.showToast('已下載「合作老師第 1 層私有 CRM 範本 CSV」，可離線以 Excel 或私人 Google Sheets 編輯！', 'success');
+};
+
+window.handleLocalVaultFileSelect = function(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const text = String(reader.result || '');
+            const stats = window.CrmLocalVault.loadFromCsvText(text, file.name);
+            window.updateLocalVaultUiState();
+            window.renderClientTable();
+            if (window.currentDetailClientId) {
+                const modal = document.getElementById('clientDetailModal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    window.openClientDetailModal(window.currentDetailClientId);
+                }
+            }
+            if (stats.count > 0) {
+                window.showToast(`已於本機記憶體掛載 ${stats.count} 筆私有對照（0 位元組上傳雲端）！`, 'success');
+            } else {
+                window.showToast('未讀取到有效對照列，請確認 CSV 含有 user_token／流水編號與真實姓名或電話欄位。', 'warning');
+            }
+        } catch (err) {
+            window.showToast(`讀取本機對照 CSV 失敗：${err.message || err}`, 'error');
+        } finally {
+            if (event?.target) event.target.value = '';
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+};
+
+window.handleClearLocalVault = function() {
+    if (window.CrmLocalVault && typeof window.CrmLocalVault.clearVault === 'function') {
+        window.CrmLocalVault.clearVault();
+    }
+    window.updateLocalVaultUiState();
+    window.renderClientTable();
+    if (window.currentDetailClientId) {
+        const modal = document.getElementById('clientDetailModal');
+        if (modal && !modal.classList.contains('hidden')) {
+            window.openClientDetailModal(window.currentDetailClientId);
+        }
+    }
+    window.showToast('已清除瀏覽器記憶體中的老師私有對照表。', 'info');
+};
+
+window.handleDeidentifiedSyncFileSelect = function(event) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const text = String(reader.result || '');
+            const profiles = window.CrmLocalVault?.parseDeidentifiedSyncCsv?.(text) || [];
+            if (!profiles.length) {
+                window.showToast('未偵測到可匯入的去識別化資料列，請確認使用第 2 層去識別化分頁匯出 CSV。', 'warning');
+                return;
+            }
+
+            if (!Array.isArray(window.clientsData)) window.clientsData = [];
+            let added = 0;
+            let updated = 0;
+
+            profiles.forEach(p => {
+                const existing = window.clientsData.find(c =>
+                    c.tokenId === p.tokenId || c.id === p.clientCode
+                );
+                if (existing) {
+                    existing.tenantId = p.tenantId || existing.tenantId;
+                    existing.gender = p.gender || existing.gender;
+                    existing.ageGroup = p.ageGroup || existing.ageGroup;
+                    existing.region = p.region || existing.region;
+                    existing.bodyLight = p.bodyLight || existing.bodyLight;
+                    existing.mindLight = p.mindLight || existing.mindLight;
+                    existing.tags = p.tags.length ? p.tags : existing.tags;
+                    existing.radar = p.radar || existing.radar;
+                    existing.isRedLocked = `${existing.bodyLight} ${existing.mindLight}`.includes('🔴');
+                    if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(existing);
+                    if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(existing);
+                    updated++;
+                } else {
+                    const isRed = `${p.bodyLight} ${p.mindLight}`.includes('🔴');
+                    const tenantObj = (window.TENANTS_DATABASE || []).find(t => t.id === p.tenantId);
+                    const newClient = {
+                        id: p.clientCode,
+                        tokenId: p.tokenId,
+                        tenantId: p.tenantId,
+                        tenantName: tenantObj ? `${tenantObj.id} ${tenantObj.name.replace(/據點|中心/g, '').slice(0, 3)}` : p.tenantId,
+                        gender: p.gender,
+                        ageGroup: p.ageGroup,
+                        region: p.region,
+                        bodyLight: p.bodyLight,
+                        mindLight: p.mindLight,
+                        isRedLocked: isRed,
+                        tags: p.tags,
+                        radar: p.radar,
+                        history: '由第 2 層去識別化 CSV 匯入（已強制剝除所有真實個資）',
+                        consentAccepted: p.consentAccepted,
+                        consentVersion: 'v3.5-2026',
+                        timeline: [
+                            {
+                                date: `${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`,
+                                source: '第 2 層去識別匯入',
+                                riskIndex: isRed ? 82 : (p.bodyLight.includes('🟡') ? 54 : 26),
+                                nervousness: 45,
+                                sadness: 30,
+                                anger: 20,
+                                bodyLevel: p.bodyLight.includes('🔴') ? 'red' : (p.bodyLight.includes('🟡') ? 'yellow' : 'green'),
+                                mindLevel: p.mindLight.includes('🔴') ? 'red' : (p.mindLight.includes('🟡') ? 'yellow' : 'green'),
+                                note: '去識別化軟標籤匯入',
+                                recommendedAction: '身心靈平衡追蹤'
+                            }
+                        ]
+                    };
+                    if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(newClient);
+                    window.clientsData.push(newClient);
+                    if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(newClient);
+                    added++;
+                }
+            });
+
+            window.saveAllToLocalStorage();
+            window.syncAllClientSelects();
+            window.renderClientTable();
+            window.renderMatchingView();
+            window.renderIncentiveView();
+            window.renderAnalyticsView();
+            window.showToast(`已完成第 2 層去識別化匯入：新增 ${added} 筆、更新 ${updated} 筆（已強制過濾真實個資）。`, 'success');
+        } catch (err) {
+            window.showToast(`去識別化匯入失敗：${err.message || err}`, 'error');
+        } finally {
+            if (event?.target) event.target.value = '';
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+};
+
 // ===== Esc 鍵關閉 Modal =====
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -4016,6 +4251,7 @@ document.addEventListener('keydown', (e) => {
     window.closeEditMyProfileModal();
     window.closeMedicalReferralModal();
     window.closeExpertRulesModal();
+    window.closeLocalVaultModal();
     if (typeof window.closeCrmLoginModal === 'function') window.closeCrmLoginModal();
     if (typeof window.closeManageMemberModal === 'function') window.closeManageMemberModal();
 });
@@ -4026,6 +4262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (window.clientsData || []).forEach(c => {
         if (!c.aiPrescription) rebuildClientPrescription(c);
     });
+    window.updateLocalVaultUiState();
     window.syncTenantSelects();
     window.syncAllClientSelects();
     window.changeTenantContext(window.currentTenantId || 'HQ');
