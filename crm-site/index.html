@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261130a">
+    <link rel="stylesheet" href="crm-style.css?v=20261130b">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -69,12 +69,13 @@
                     </select>
                 </div>
 
-                <!-- Google OAuth 雲端登入與權限控制區 -->
+                <!-- Google + LINE 店家與老師雙軌登入控制區 -->
                 <div id="crmAuthActionArea" class="flex items-center shrink-0">
-                    <button type="button" onclick="crmSignInGoogle()"
+                    <button type="button" onclick="openCrmLoginModal()"
                         class="px-3 py-1.5 bg-white hover:bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531] font-extrabold text-xs rounded-2xl shadow-2xs flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap">
                         <span>🔐</span>
-                        <span>Google 雲端登入</span>
+                        <span>店家／老師登入</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-[#FAF8F5] border border-[#EAE4DC] text-[10px] text-[#7C726A]">G / LINE</span>
                     </button>
                 </div>
 
@@ -1393,6 +1394,33 @@
                     <div id="tenantsListContainer" class="space-y-3 w-full">
                         <!-- 由 JS 動態渲染 -->
                     </div>
+
+                    <!-- 店家與各老師 Google + LINE 雙軌登入授權管理 -->
+                    <div class="pt-5 border-t border-[#F0EBE1] space-y-4 w-full">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-base font-extrabold text-[#3D3531]">🔐 店家與各老師帳號授權清單（Google / LINE 雙軌登入）</h4>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">管理各加盟店家負責人與駐點／合作老師之 Google 信箱與 LINE 綁定權限，並可一鍵核准新申請或複製專屬登入連結</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button" onclick="copyPartnerLoginLink('store_owner')"
+                                    class="px-3 py-2 bg-[#FAF8F5] hover:bg-white border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">
+                                    🔗 複製店家登入連結
+                                </button>
+                                <button type="button" onclick="copyPartnerLoginLink('teacher')"
+                                    class="px-3 py-2 bg-[#FAF8F5] hover:bg-white border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">
+                                    🔗 複製老師登入連結
+                                </button>
+                                <button type="button" onclick="openManageMemberModal()"
+                                    class="px-3.5 py-2 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">
+                                    ➕ 新增店家／老師授權
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tenantMembersListContainer" class="space-y-2.5 w-full">
+                            <!-- 由 app_v2.js 動態渲染 -->
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -2236,14 +2264,239 @@
         </div>
     </div>
 
+    <!-- 5. 店家與老師 Google + LINE 統一登入／雙軌綁定 Modal -->
+    <div id="crmLoginModal" onclick="if(event.target===this) closeCrmLoginModal()"
+        class="hidden fixed inset-0 z-[70] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#D86979]/10 to-[#8C76A6]/10 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>🔐</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">店家與老師雙軌登入中心</h3>
+                        <p class="text-[11px] text-[#8C827A] font-medium">支援 Google (Gmail) 與 LINE 一鍵登入，並可將兩種帳號綁定至同一身分</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCrmLoginModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs">
+                <div class="space-y-1.5">
+                    <span class="block text-[11px] font-extrabold text-[#7C726A]">1. 選擇您的登入身分：</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-crm-login-role="store_owner" onclick="selectCrmLoginRole('store_owner')"
+                            class="px-3 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer transition-all">🏪 店家負責人</button>
+                        <button type="button" data-crm-login-role="teacher" onclick="selectCrmLoginRole('teacher')"
+                            class="px-3 py-2 rounded-xl text-xs font-bold bg-[#FAF8F5] border border-[#F0EBE1] text-[#7C726A] hover:bg-white cursor-pointer transition-all">🌿 引導師／老師</button>
+                        <button type="button" data-crm-login-role="hq_admin" onclick="selectCrmLoginRole('hq_admin')"
+                            class="px-3 py-2 rounded-xl text-xs font-bold bg-[#FAF8F5] border border-[#F0EBE1] text-[#7C726A] hover:bg-white cursor-pointer transition-all">👑 總控管理</button>
+                    </div>
+                </div>
+
+                <div id="crmLoginModalNotice" class="hidden p-3 rounded-xl bg-[#FFEBEE] border border-[#FFCDD2] text-[#C62828] font-bold text-[11px]"></div>
+
+                <!-- 未登入狀態：選擇據點 + Google / LINE 按鈕 -->
+                <div id="crmLoginGuestPanel" class="space-y-4">
+                    <div id="crmLoginTenantWrap" class="space-y-1.5">
+                        <label for="crmLoginTenantSelect" class="block text-[11px] font-extrabold text-[#7C726A]">2. 所屬合作據點：</label>
+                        <select id="crmLoginTenantSelect"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#3D3531] focus:outline-none">
+                            <option value="B1">🏪 B1 : 源點身心靈管理中心 (台北大安)</option>
+                            <option value="B2">🏪 B2 : 暖光苑身心靈靜心館 (台北信義)</option>
+                            <option value="B3">🏪 B3 : 綠野樂活身心交流館 (台中西屯)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <button type="button" onclick="crmSignInGoogle()"
+                            class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#FAF8F5] border border-[#DADCE0] text-[#3D3531] font-extrabold text-sm shadow-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                                <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+                                <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+                            </svg>
+                            <span>使用 Google (Gmail) 登入</span>
+                        </button>
+
+                        <button type="button" onclick="crmSignInLine()"
+                            class="w-full py-3 px-4 rounded-2xl bg-[#06C755] hover:bg-[#05B34C] text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#FFFFFF" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                            </svg>
+                            <span>使用 LINE 帳號登入</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 已登入狀態：雙帳號綁定狀態與首次開通申請表單 -->
+                <div id="crmLoginBoundPanel" class="hidden space-y-4">
+                    <div id="crmLoginBoundSummary" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2"></div>
+
+                    <div id="crmBindSecondProviderWrap" class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2">
+                        <span class="block text-[11px] font-extrabold text-[#7C726A]">🔗 綁定第二種登入方式（可於同一帳號互用 Google / LINE 登入）：</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="crmBindGoogleBtn" onclick="crmSignInGoogle()"
+                                class="flex-1 py-2 px-3 rounded-xl bg-white border border-[#DADCE0] text-[#3D3531] font-extrabold text-xs cursor-pointer">
+                                綁定 Google (Gmail)
+                            </button>
+                            <button type="button" id="crmBindLineBtn" onclick="crmSignInLine()"
+                                class="flex-1 py-2 px-3 rounded-xl bg-[#06C755] text-white font-extrabold text-xs cursor-pointer">
+                                綁定 LINE 帳號
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="crmPartnerRegisterCard" class="p-4 rounded-2xl bg-white border border-[#EAE4DC] space-y-3">
+                        <div>
+                            <h4 class="text-xs font-extrabold text-[#3D3531]">📝 首次申請／更新所屬據點與老師身分</h4>
+                            <p class="text-[11px] text-[#8C827A]">送出後將建立待核准申請單，由總管理者於後台確認據點歸屬後啟用資料同步。</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label class="block text-[11px] font-bold text-[#7C726A]">顯示名稱（店家／老師姓名）</label>
+                                <input id="crmRegDisplayName" type="text" placeholder="例：王小美 引導師"
+                                    class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[11px] font-bold text-[#7C726A]">歸屬身分</label>
+                                <select id="crmRegRoleSelect"
+                                    class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                                    <option value="store_owner">🏪 店家／據點負責人</option>
+                                    <option value="teacher">🌿 引導師／合作老師</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label class="block text-[11px] font-bold text-[#7C726A]">所屬合作據點</label>
+                                <select id="crmRegTenantSelect"
+                                    class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                                    <option value="B1">B1 源點身心靈管理中心</option>
+                                    <option value="B2">B2 暖光苑身心靈靜心館</option>
+                                    <option value="B3">B3 綠野樂活身心交流館</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[11px] font-bold text-[#7C726A]">職稱（選填）</label>
+                                <input id="crmRegTitleInput" type="text" placeholder="例：駐點芳療引導師"
+                                    class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-[11px] font-bold text-[#7C726A]">專長體驗領域（選填）</label>
+                            <input id="crmRegSpecialtyInput" type="text" placeholder="例：528Hz 頌缽靜心、植萃精油調香"
+                                class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                        </div>
+                        <button type="button" onclick="crmSubmitPartnerRegistration()"
+                            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs shadow-sm cursor-pointer">
+                            ✅ 送出據點／老師身分綁定申請
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex items-center justify-between gap-2 text-[11px] text-[#8C827A]">
+                <span>遵循雙層解耦與據點 RLS 隔離規範</span>
+                <button type="button" onclick="closeCrmLoginModal()"
+                    class="px-4 py-1.5 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">關閉視窗</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 總部授權店家與老師帳號管理 Modal -->
+    <div id="manageMemberModal" onclick="if(event.target===this) closeManageMemberModal()"
+        class="hidden fixed inset-0 z-[75] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#8C76A6]/10 to-[#D86979]/10 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-[#3D3531]">🔐 設定店家／老師登入授權（Google &amp; LINE）</h3>
+                    <p class="text-[11px] text-[#8C827A] font-medium">由總管理者設定合作店家或引導師允許登入的 Google Gmail 或 LINE User ID</p>
+                </div>
+                <button type="button" onclick="closeManageMemberModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <input type="hidden" id="memberEditId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">姓名／顯示名稱</label>
+                        <input id="memberDisplayNameInput" type="text" placeholder="例：榮引導師"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">所屬據點</label>
+                        <select id="memberTenantSelect"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                            <option value="HQ">👑 HQ 總控</option>
+                            <option value="B1">B1 源點身心靈管理中心</option>
+                            <option value="B2">B2 暖光苑身心靈靜心館</option>
+                            <option value="B3">B3 綠野樂活身心交流館</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">授權角色</label>
+                        <select id="memberRoleSelect"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                            <option value="store_owner">🏪 店家／據點負責人</option>
+                            <option value="teacher">🌿 引導師／合作老師</option>
+                            <option value="hq_admin">👑 HQ 總管理者</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">帳號狀態</label>
+                        <select id="memberStatusSelect"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                            <option value="active">🟢 已核准啟用</option>
+                            <option value="pending">🟡 待審核</option>
+                            <option value="disabled">🔴 已停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">職稱（選填）</label>
+                        <input id="memberTitleInput" type="text" placeholder="例：駐點芳療引導師"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">專長領域（選填）</label>
+                        <input id="memberSpecialtyInput" type="text" placeholder="例：頌缽靜心、植萃調香"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-[#7C726A]">Google 登入信箱（Gmail，選填）</label>
+                    <input id="memberEmailInput" type="email" placeholder="example@gmail.com"
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-[#7C726A]">LINE User ID（選填，由使用者首次 LINE 登入後自動帶入或貼上）</label>
+                    <input id="memberLineIdInput" type="text" placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                        class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-mono font-bold text-[#3D3531]">
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end gap-2 text-xs">
+                <button type="button" onclick="closeManageMemberModal()"
+                    class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">取消</button>
+                <button type="button" onclick="submitManageMember()"
+                    class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold shadow-xs cursor-pointer">💾 儲存授權設定</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 非阻塞 Toast 通知容器 -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
     <!-- JS 腳本引用（依賴順序：身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="wellness-diagnosis-db.js?v=20261130a"></script>
-    <script src="crm-cloud-sync.js?v=20261130a"></script>
-    <script src="app_v2.js?v=20261130a"></script>
+    <script src="wellness-diagnosis-db.js?v=20261130b"></script>
+    <script src="crm-cloud-sync.js?v=20261130b"></script>
+    <script src="app_v2.js?v=20261130b"></script>
 </body>
 
 </html>

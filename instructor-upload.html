@@ -190,6 +190,73 @@
             border-color: #53726c;
         }
 
+        .inst-oauth-group {
+            display: grid;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .inst-btn-google {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #dadce0;
+            color: #1e293b;
+            padding: 0.85rem 1.2rem;
+            font-weight: 700;
+        }
+
+        .inst-btn-google:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .inst-btn-line {
+            width: 100%;
+            background: #06C755;
+            border-color: #06C755;
+            color: #ffffff;
+            padding: 0.85rem 1.2rem;
+            font-weight: 700;
+        }
+
+        .inst-btn-line:hover:not(:disabled) {
+            background: #05B34C;
+            border-color: #05B34C;
+        }
+
+        .inst-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1rem 0 1.1rem;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .inst-divider::before,
+        .inst-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .inst-oauth-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: #f0f9f7;
+            border: 1px solid #cce3dd;
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+            margin-bottom: 0.9rem;
+            text-align: left;
+            font-size: 0.84rem;
+            color: #2f5b54;
+        }
+
         /* 工作區 */
         .inst-status-strip {
             background: #ffffff;
@@ -530,14 +597,36 @@
     </header>
 
     <main class="inst-container">
-        <!-- 1. 講師邀請碼驗證門檻 -->
+        <!-- 1. 老師帳號快速登入 / 講師邀請碼驗證門檻 -->
         <section id="instructor-gate" class="inst-gate-wrap">
             <div class="inst-gate-card">
                 <div class="inst-badge">👩‍🏫 合作講師專屬通道</div>
-                <h1>請輸入講師邀請碼</h1>
+                <h1>老師登入或輸入邀請碼</h1>
                 <p class="inst-gate-desc">
-                    驗證成功後即可直接上傳您的課程或療癒服務 DM，系統會透過 AI 自動擷取海報重點文字、區域與價格方案並立即上架至官網。
+                    使用已授權之 Google／LINE 帳號快速登入，或輸入合作講師邀請碼後即可上傳課程／體驗 DM，系統自動擷取文案與方案上架至官網。
                 </p>
+
+                <div id="inst-oauth-user-bar" class="inst-oauth-bar"></div>
+
+                <div class="inst-oauth-group">
+                    <button type="button" id="btn-inst-google-login" class="inst-btn inst-btn-google">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+                            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+                        </svg>
+                        <span>使用 Google (Gmail) 快速登入</span>
+                    </button>
+                    <button type="button" id="btn-inst-line-login" class="inst-btn inst-btn-line">
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#FFFFFF" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                        </svg>
+                        <span>使用 LINE 帳號快速登入</span>
+                    </button>
+                </div>
+
+                <div class="inst-divider">或輸入合作講師邀請碼</div>
 
                 <form id="invite-verify-form" class="inst-gate-form">
                     <div id="invite-gate-error" class="inst-gate-error"></div>
@@ -560,7 +649,7 @@
                     <span class="inst-verified-title" id="verified-invite-label">✅ 已通過講師驗證</span>
                     <span class="inst-verified-sub">您上傳的 DM 送出後將直接公開至官網對應頁面；如需下架或調整排序可聯繫管理員協助。</span>
                 </div>
-                <button type="button" id="btn-instructor-logout" class="inst-btn">🔄 更換邀請碼</button>
+                <button type="button" id="btn-instructor-logout" class="inst-btn">🔄 登出／更換驗證</button>
             </div>
 
             <div id="inst-success-banner" class="inst-success-banner">
@@ -694,8 +783,8 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="courses-store.js?v=20261129-3"></script>
-    <script src="instructor-upload.js?v=20261129-3"></script>
+    <script src="courses-store.js?v=20261130b"></script>
+    <script src="instructor-upload.js?v=20261130b"></script>
 </body>
 
 </html>

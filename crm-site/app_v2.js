@@ -607,6 +607,22 @@ window.syncTenantSelects = function() {
         });
         meshSelect.value = prev;
     }
+
+    ['crmLoginTenantSelect', 'crmRegTenantSelect', 'memberTenantSelect'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = selId === 'memberTenantSelect' ? '<option value="HQ">👑 HQ 總控</option>' : '';
+        tenants.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.innerText = `🏪 ${t.id} : ${t.name} (${t.region})`;
+            el.appendChild(opt);
+        });
+        if (prev && Array.from(el.options).some(o => o.value === prev)) {
+            el.value = prev;
+        }
+    });
 };
 
 // ===== CRM KPI 動態更新 =====
@@ -2485,12 +2501,191 @@ window.renderTenantsList = function() {
                     <p class="text-xs text-[#7C726A] font-medium">駐點負責人: <strong>${escapeHtml(t.leader)}</strong> | 所在區域: ${escapeHtml(t.region)}</p>
                     <p class="text-[11px] text-[#8C76A6] font-semibold">服務專長: ${escapeHtml(t.specialty)}</p>
                 </div>
-                <div class="flex items-center space-x-2 shrink-0">
-                    <button onclick="showToast('已為據點【${escapeHtml(t.name)}】檢核系統金鑰與 SaaS 權限，連線狀態正常！', 'success')" class="px-3 py-1.5 bg-white border border-[#F0EBE1] hover:bg-[#FAF8F5] text-[#7C726A] font-bold text-xs rounded-xl shadow-2xs cursor-pointer">⚙️ 管理權限</button>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" onclick="copyPartnerLoginLink('store_owner', '${escapeHtml(t.id)}')" class="px-3 py-1.5 bg-white border border-[#F0EBE1] hover:bg-[#FAF8F5] text-[#8C76A6] font-bold text-xs rounded-xl shadow-2xs cursor-pointer">🔗 登入連結</button>
+                    <button type="button" onclick="openManageMemberModal(null, '${escapeHtml(t.id)}')" class="px-3 py-1.5 bg-white border border-[#F0EBE1] hover:bg-[#FAF8F5] text-[#7C726A] font-bold text-xs rounded-xl shadow-2xs cursor-pointer">⚙️ 管理授權</button>
                 </div>
             </div>
         `;
     });
+
+    if (typeof window.renderTenantMembersSection === 'function') {
+        window.renderTenantMembersSection();
+    }
+};
+
+window.copyPartnerLoginLink = async function(role, tenantId) {
+    const cleanRole = role === 'teacher' ? 'teacher' : 'store_owner';
+    const tenant = tenantId || (window.currentTenantId && window.currentTenantId !== 'HQ' ? window.currentTenantId : 'B1');
+    const url = `${window.location.origin}${window.location.pathname}?login=1&role=${encodeURIComponent(cleanRole)}&tenant=${encodeURIComponent(tenant)}`;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+        }
+        window.showToast(`已複製【${tenant} ${cleanRole === 'teacher' ? '引導師／老師' : '店家負責人'}】Google／LINE 專屬登入連結！`, 'success');
+    } catch (_) {
+        window.prompt('請複製下方 Google／LINE 專屬登入連結：', url);
+    }
+};
+
+window.renderTenantMembersSection = function() {
+    const container = document.getElementById('tenantMembersListContainer');
+    if (!container) return;
+
+    const list = Array.isArray(window.CRM_TENANT_MEMBERS) && window.CRM_TENANT_MEMBERS.length > 0
+        ? window.CRM_TENANT_MEMBERS
+        : [
+            {
+                id: 'demo-hq-1',
+                tenant_id: 'HQ',
+                role: 'hq_admin',
+                display_name: '系統總管理者 (HQ)',
+                role_title: '總控管理員',
+                specialty: '全生態圈權限督導',
+                auth_provider: 'google',
+                status: 'active',
+                email: 'c***@gmail.com',
+                line_user_id: null
+            }
+        ];
+
+    const roleLabelMap = {
+        hq_admin: '👑 HQ 總管理者',
+        store_owner: '🏪 店家負責人',
+        teacher: '🌿 引導師／老師'
+    };
+    const statusBadgeMap = {
+        active: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]">🟢 已核准</span>',
+        pending: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF8E1] text-[#E65100] border border-[#FFE082]">🟡 待核准</span>',
+        disabled: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2]">🔴 已停用</span>'
+    };
+    const isHqActive = window.crmAuthState?.isAuthenticated && window.crmAuthState?.role === 'hq_admin' && window.crmAuthState?.status === 'active';
+
+    container.innerHTML = list.map(m => {
+        const provText = m.auth_provider === 'both'
+            ? 'Google + LINE 雙綁定'
+            : (m.auth_provider === 'line' ? 'LINE 登入' : 'Google 登入');
+        const identText = [
+            m.email ? `📧 ${escapeHtml(m.email)}` : '',
+            m.line_user_id ? `💬 LINE: ${escapeHtml(m.line_user_id)}` : ''
+        ].filter(Boolean).join(' ｜ ') || '尚待補齊識別資料';
+
+        const isDemoRow = String(m.id || '').startsWith('demo-');
+        const actionsHtml = (!isDemoRow && isHqActive)
+            ? `
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    ${m.status === 'pending' ? `<button type="button" onclick="quickApproveMember('${escapeHtml(m.id)}')" class="px-2.5 py-1 bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] font-bold text-[11px] rounded-xl cursor-pointer">✅ 一鍵核准</button>` : ''}
+                    <button type="button" onclick="openManageMemberModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 bg-white border border-[#EAE4DC] text-[#3D3531] font-bold text-[11px] rounded-xl cursor-pointer">✏️ 編輯</button>
+                </div>
+            `
+            : `<button type="button" onclick="openManageMemberModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 bg-white border border-[#EAE4DC] text-[#7C726A] font-bold text-[11px] rounded-xl shrink-0 cursor-pointer">檢視／設定</button>`;
+
+        return `
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-[#8C76A6] text-white text-[10px] font-black">${escapeHtml(m.tenant_id || 'B1')}</span>
+                        <span class="text-xs font-black text-[#3D3531]">${escapeHtml(m.display_name || '夥伴帳號')}</span>
+                        <span class="text-[11px] font-bold text-[#7C726A]">${roleLabelMap[m.role] || escapeHtml(m.role)}</span>
+                        ${statusBadgeMap[m.status] || ''}
+                        <span class="px-2 py-0.5 rounded-md bg-white border border-[#EAE4DC] text-[10px] font-bold text-[#3D3531]">${escapeHtml(provText)}</span>
+                    </div>
+                    <div class="text-[11px] text-[#7C726A] font-medium truncate">
+                        ${identText}${m.role_title ? ` ｜ ${escapeHtml(m.role_title)}` : ''}${m.specialty ? ` (${escapeHtml(m.specialty)})` : ''}
+                    </div>
+                </div>
+                ${actionsHtml}
+            </div>
+        `;
+    }).join('');
+};
+
+window.openManageMemberModal = function(memberId, presetTenantId) {
+    window.syncTenantSelects();
+    const list = window.CRM_TENANT_MEMBERS || [];
+    const target = memberId ? list.find(item => item.id === memberId) : null;
+
+    document.getElementById('memberEditId').value = (target && !String(target.id).startsWith('demo-')) ? target.id : '';
+    document.getElementById('memberDisplayNameInput').value = target?.display_name || '';
+    document.getElementById('memberTenantSelect').value = target?.tenant_id || presetTenantId || (window.currentTenantId && window.currentTenantId !== 'HQ' ? window.currentTenantId : 'B1');
+    document.getElementById('memberRoleSelect').value = target?.role || 'store_owner';
+    document.getElementById('memberStatusSelect').value = target?.status || 'active';
+    document.getElementById('memberTitleInput').value = target?.role_title || '';
+    document.getElementById('memberSpecialtyInput').value = target?.specialty || '';
+    document.getElementById('memberEmailInput').value = target?.email && !String(target.email).includes('***') ? target.email : '';
+    document.getElementById('memberLineIdInput').value = target?.line_user_id && !String(target.line_user_id).includes('***') ? target.line_user_id : '';
+
+    const modal = document.getElementById('manageMemberModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.setAttribute('style', 'display: flex !important;');
+    }
+};
+
+window.closeManageMemberModal = function() {
+    const modal = document.getElementById('manageMemberModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('style', 'display: none !important;');
+    }
+};
+
+window.submitManageMember = async function() {
+    const payload = {
+        id: (document.getElementById('memberEditId')?.value || '').trim() || null,
+        display_name: (document.getElementById('memberDisplayNameInput')?.value || '').trim(),
+        tenant_id: document.getElementById('memberTenantSelect')?.value || 'B1',
+        role: document.getElementById('memberRoleSelect')?.value || 'teacher',
+        status: document.getElementById('memberStatusSelect')?.value || 'active',
+        role_title: (document.getElementById('memberTitleInput')?.value || '').trim(),
+        specialty: (document.getElementById('memberSpecialtyInput')?.value || '').trim(),
+        email: (document.getElementById('memberEmailInput')?.value || '').trim() || null,
+        line_user_id: (document.getElementById('memberLineIdInput')?.value || '').trim() || null
+    };
+
+    if (!payload.display_name) {
+        window.showToast('請輸入店家或老師顯示名稱！', 'warning');
+        return;
+    }
+    if (!payload.email && !payload.line_user_id) {
+        window.showToast('請至少填寫 Google Gmail 或 LINE User ID 其中一項！', 'warning');
+        return;
+    }
+
+    if (typeof window.crmAdminSaveMember !== 'function') {
+        window.showToast('雲端管理模組尚未就緒。', 'warning');
+        return;
+    }
+
+    const res = await window.crmAdminSaveMember(payload);
+    if (!res.ok) {
+        window.showToast(res.error || '儲存失敗，請確認已由總管理者 Google 登入。', 'warning', 5000);
+        return;
+    }
+
+    window.closeManageMemberModal();
+    window.showToast(`已儲存【${payload.display_name}】的 Google／LINE 登入授權設定！`, 'success');
+};
+
+window.quickApproveMember = async function(memberId) {
+    const target = (window.CRM_TENANT_MEMBERS || []).find(item => item.id === memberId);
+    if (!target || typeof window.crmAdminSaveMember !== 'function') return;
+    const res = await window.crmAdminSaveMember({
+        id: target.id,
+        tenant_id: target.tenant_id,
+        role: target.role,
+        display_name: target.display_name,
+        role_title: target.role_title,
+        specialty: target.specialty,
+        email: target.email,
+        line_user_id: target.line_user_id,
+        status: 'active'
+    });
+    if (!res.ok) {
+        window.showToast(res.error || '核准失敗，請先由總管理者透過 Google 登入。', 'warning', 4500);
+        return;
+    }
+    window.showToast(`已核准開通【${target.display_name}】登入權限！`, 'success');
 };
 
 window.openAddTenantModal = function() {
@@ -3490,6 +3685,8 @@ document.addEventListener('keydown', (e) => {
     window.closeEditMyProfileModal();
     window.closeMedicalReferralModal();
     window.closeExpertRulesModal();
+    if (typeof window.closeCrmLoginModal === 'function') window.closeCrmLoginModal();
+    if (typeof window.closeManageMemberModal === 'function') window.closeManageMemberModal();
 });
 
 // ===== 系統啟動初始化 =====
@@ -3506,6 +3703,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.renderMatchingView();
     window.renderIncentiveView();
     window.renderTenantsList();
+    window.renderTenantMembersSection();
     window.renderMeshBroadcasts();
     window.renderAnalyticsView();
 

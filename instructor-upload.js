@@ -4,9 +4,12 @@
 
 (function () {
     const SESSION_KEY = 'source31_instructor_code';
+    const INST_LINE_SESSION_KEY = 'source31_inst_line_session';
+    const INST_OAUTH_INVITE_PREFIX = 'source31_inst_bound_code_';
     const MAX_DM_PAGES = 8;
 
     let verifiedInviteCode = '';
+    let oauthProfile = null;
     let currentSection = 'courses';
     let categoriesCache = [];
     let regionsCache = [];
@@ -15,6 +18,140 @@
 
     function getClient() {
         return window.supabaseClient;
+    }
+
+    function getStoredInstLineSession() {
+        try {
+            const raw = localStorage.getItem(INST_LINE_SESSION_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function setStoredInstLineSession(data) {
+        try {
+            if (data) localStorage.setItem(INST_LINE_SESSION_KEY, JSON.stringify(data));
+            else localStorage.removeItem(INST_LINE_SESSION_KEY);
+        } catch (_) {}
+    }
+
+    function saveBoundInviteForOAuth(code) {
+        if (!oauthProfile || !code || code === 'OAUTH_AUTHORIZED') return;
+        try {
+            const key = `${INST_OAUTH_INVITE_PREFIX}${oauthProfile.provider}_${oauthProfile.id}`;
+            localStorage.setItem(key, code);
+        } catch (_) {}
+    }
+
+    function getBoundInviteForOAuth() {
+        if (!oauthProfile) return '';
+        try {
+            const key = `${INST_OAUTH_INVITE_PREFIX}${oauthProfile.provider}_${oauthProfile.id}`;
+            return localStorage.getItem(key) || '';
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function renderOAuthUserBar(extraHint = '') {
+        const bar = document.getElementById('inst-oauth-user-bar');
+        if (!bar) return;
+        if (!oauthProfile) {
+            bar.style.display = 'none';
+            bar.innerHTML = '';
+            return;
+        }
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const provLabel = oauthProfile.provider === 'line' ? 'LINE 帳號' : 'Google 帳號';
+        bar.style.display = 'flex';
+        bar.innerHTML = `
+            <div>
+                <strong>👤 已登入：${esc(oauthProfile.name)}（${provLabel}）</strong>
+                <div style="font-size:0.78rem;color:#475569;margin-top:2px;">${esc(extraHint || '首次登入請輸入一次講師邀請碼完成綁定，之後免重複輸入。')}</div>
+            </div>
+            <button type="button" id="btn-inst-oauth-signout" class="inst-btn" style="padding:0.35rem 0.7rem;font-size:0.78rem;">登出帳號</button>
+        `;
+        const signOutBtn = document.getElementById('btn-inst-oauth-signout');
+        if (signOutBtn) {
+            signOutBtn.addEventListener('click', () => signOutInstOAuth());
+        }
+    }
+
+    async function signInInstGoogle() {
+        showGateError('');
+        const sb = getClient();
+        if (!sb || !sb.auth) {
+            showGateError('無法連線驗證服務，請重新整理頁面後再試。');
+            return;
+        }
+        try {
+            const redirectTo = window.location.origin + window.location.pathname;
+            const { error } = await sb.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo,
+                    queryParams: { access_type: 'offline', prompt: 'select_account' }
+                }
+            });
+            if (error) throw error;
+        } catch (err) {
+            showGateError(`Google 登入失敗：${err.message || err}`);
+        }
+    }
+
+    function signInInstLine() {
+        showGateError('');
+        if (window.location.protocol === 'file:') {
+            showGateError('LINE 登入需於部署網址執行 OAuth 驗證。');
+            return;
+        }
+        const authUrl = `/api/auth/line?returnTo=${encodeURIComponent(window.location.pathname || '/instructor-upload.html')}&returnOrigin=${encodeURIComponent(window.location.origin)}&loginRole=teacher`;
+        window.location.href = authUrl;
+    }
+
+    async function signOutInstOAuth() {
+        const sb = getClient();
+        try {
+            if (sb && sb.auth) await sb.auth.signOut();
+        } catch (_) {}
+        setStoredInstLineSession(null);
+        oauthProfile = null;
+        renderOAuthUserBar();
+    }
+
+    async function handleInstLineCallback() {
+        const url = new URL(window.location.href);
+        const lineUserParam = url.searchParams.get('line_user');
+        const lineSigParam = url.searchParams.get('line_sig');
+        const lineErr = url.searchParams.get('line_auth_error');
+
+        if (lineUserParam && lineSigParam) {
+            try {
+                const res = await fetch('/api/auth/line-verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ line_user: lineUserParam, line_sig: lineSigParam })
+                });
+                const data = await res.json().catch(() => null);
+                if (res.ok && data?.valid && data.user) {
+                    setStoredInstLineSession({ user: data.user, verified: true, savedAt: Date.now() });
+                } else {
+                    showGateError('LINE 登入驗簽失敗或已逾時，請重新登入。');
+                }
+            } catch (_) {
+                showGateError('LINE 登入驗證服務目前無法連線，請確認於部署網址執行或改用邀請碼。');
+            }
+            url.searchParams.delete('line_user');
+            url.searchParams.delete('line_sig');
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        } else if (lineErr) {
+            showGateError(lineErr === 'not_configured'
+                ? 'LINE 登入尚未於伺服器完成設定，請先改用 Google 登入或輸入邀請碼。'
+                : 'LINE 登入未完成，請再試一次。');
+            url.searchParams.delete('line_auth_error');
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+        }
     }
 
     async function verifyInviteCode(rawCode) {
@@ -45,8 +182,9 @@
 
     async function enterWorkspace(code, label) {
         verifiedInviteCode = code;
+        saveBoundInviteForOAuth(code);
         try {
-            sessionStorage.setItem(SESSION_KEY, code);
+            if (code !== 'OAUTH_AUTHORIZED') sessionStorage.setItem(SESSION_KEY, code);
         } catch (_) { /* ignore */ }
 
         const gate = document.getElementById('instructor-gate');
@@ -55,17 +193,30 @@
 
         if (gate) gate.style.display = 'none';
         if (ws) ws.style.display = 'block';
-        if (badge) badge.textContent = `✅ 已通過講師驗證（${label || '合作講師'}）`;
+        if (badge) {
+            const provText = oauthProfile
+                ? ` · ${oauthProfile.provider === 'line' ? 'LINE' : 'Google'}: ${oauthProfile.name}`
+                : '';
+            badge.textContent = `✅ 已通過講師驗證（${label || '合作講師'}${provText}）`;
+        }
 
         await loadMetadataOptions();
         resetForm();
+
+        if (oauthProfile) {
+            const nameEl = document.getElementById('inst-instructor-name');
+            const contactEl = document.getElementById('inst-instructor-contact');
+            if (nameEl && !nameEl.value) nameEl.value = oauthProfile.name || '';
+            if (contactEl && !contactEl.value && oauthProfile.email) contactEl.value = oauthProfile.email;
+        }
     }
 
-    function leaveWorkspace() {
+    async function leaveWorkspace() {
         verifiedInviteCode = '';
         try {
             sessionStorage.removeItem(SESSION_KEY);
         } catch (_) { /* ignore */ }
+        await signOutInstOAuth();
         document.getElementById('instructor-workspace').style.display = 'none';
         document.getElementById('instructor-gate').style.display = 'flex';
         document.getElementById('invite-code-input').value = '';
@@ -622,6 +773,63 @@
             resetForm();
         });
         document.getElementById('instructor-dm-form').addEventListener('submit', handlePublishSubmit);
+
+        document.getElementById('btn-inst-google-login')?.addEventListener('click', signInInstGoogle);
+        document.getElementById('btn-inst-line-login')?.addEventListener('click', signInInstLine);
+
+        await handleInstLineCallback();
+
+        const sb = getClient();
+        if (sb) {
+            try {
+                const { data: sessionData } = await sb.auth.getSession();
+                const gUser = sessionData?.session?.user;
+                const lSess = getStoredInstLineSession();
+                if (gUser) {
+                    oauthProfile = {
+                        provider: 'google',
+                        id: gUser.id,
+                        name: gUser.user_metadata?.full_name || gUser.user_metadata?.name || (gUser.email ? gUser.email.split('@')[0] : 'Google 老師'),
+                        email: (gUser.email || '').toLowerCase(),
+                        avatar: gUser.user_metadata?.avatar_url || gUser.user_metadata?.picture || ''
+                    };
+                } else if (lSess && lSess.verified && lSess.user?.id) {
+                    oauthProfile = {
+                        provider: 'line',
+                        id: lSess.user.id,
+                        name: lSess.user.name || 'LINE 老師',
+                        email: (lSess.user.email || '').toLowerCase(),
+                        avatar: lSess.user.avatar || ''
+                    };
+                }
+            } catch (_) {}
+        }
+
+        if (oauthProfile && sb) {
+            try {
+                const { data: member } = await sb.rpc('crm_lookup_member_by_identity', {
+                    p_email: oauthProfile.email || null,
+                    p_line_user_id: oauthProfile.provider === 'line' ? oauthProfile.id : null
+                });
+                if (member?.found && member.status === 'active' && oauthProfile.provider === 'google') {
+                    await enterWorkspace('OAUTH_AUTHORIZED', member.display_name || oauthProfile.name);
+                    return;
+                }
+                const boundCode = getBoundInviteForOAuth();
+                if (boundCode) {
+                    const bRes = await verifyInviteCode(boundCode);
+                    if (bRes.valid) {
+                        await enterWorkspace(boundCode, bRes.label);
+                        return;
+                    }
+                }
+                renderOAuthUserBar(member?.found && member.status === 'pending'
+                    ? '帳號審核中，或請先輸入一次講師邀請碼即可立即開通上傳。'
+                    : '首次登入請輸入一次合作講師邀請碼完成綁定，之後免重輸！');
+            } catch (_) {
+                renderOAuthUserBar();
+            }
+        }
 
         const urlCode = new URLSearchParams(window.location.search).get('code');
         let savedCode = '';
