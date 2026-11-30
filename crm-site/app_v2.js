@@ -1833,6 +1833,74 @@ function analyzeMultimodalText(text, sourceType = 'LINE OA 對話', structuredCa
     return result;
 }
 
+window.setAiEngineModeBadge = function(mode, modelLabel) {
+    const badge = document.getElementById('aiEngineModeBadge');
+    if (!badge) return;
+    if (mode === 'gemini_ai') {
+        badge.innerText = `✨ Gemini AI 雲端引擎已啟用 (${modelLabel || 'gemini-3.5-flash-lite'})`;
+        badge.className = 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] shrink-0 whitespace-nowrap';
+    } else if (mode === 'loading') {
+        badge.innerText = '⏳ Gemini AI 深度語意解析中...';
+        badge.className = 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#FFF8E1] border border-[#FFE082] text-[#E65100] shrink-0 whitespace-nowrap';
+    } else {
+        badge.innerText = '⚡ 本地規則引擎備援模式 (離線/免金鑰可用)';
+        badge.className = 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#FAF8F5] border border-[#EAE4DC] text-[#8C76A6] shrink-0 whitespace-nowrap';
+    }
+};
+
+async function requestCloudAiAnalysis(payload) {
+    if (typeof window.fetch !== 'function' || window.location.protocol === 'file:') {
+        return { ok: true, mode: 'local_fallback', reason: 'static_env' };
+    }
+    try {
+        const res = await fetch('/api/crm-ai-analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            return { ok: true, mode: 'local_fallback', reason: `http_${res.status}` };
+        }
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+            return { ok: true, mode: 'local_fallback', reason: 'non_json_host' };
+        }
+        return await res.json();
+    } catch (_) {
+        return { ok: true, mode: 'local_fallback', reason: 'network_unavailable' };
+    }
+}
+
+function buildResultFromCloudAi(aiPayload, text, sourceType, structuredCard) {
+    const ai = aiPayload?.result;
+    if (!ai) return null;
+    const primaryLight = (ai.bodyLevel === 'red' || ai.mindLevel === 'red')
+        ? 'red'
+        : ((ai.bodyLevel === 'yellow' || ai.mindLevel === 'yellow') ? 'yellow' : 'green');
+    const expertRule = typeof window.matchDecoupledExpertRule === 'function'
+        ? window.matchDecoupledExpertRule(primaryLight, ai.tags || [])
+        : null;
+    return {
+        sourceType,
+        engineMode: 'gemini_ai',
+        aiModel: aiPayload.model || 'gemini-3.5-flash-lite',
+        text,
+        bodyLight: ai.bodyLight,
+        mindLight: ai.mindLight,
+        primaryLight,
+        isRedLocked: primaryLight === 'red',
+        riskIndex: ai.riskIndex,
+        emotions: ai.emotions,
+        tags: ai.tags,
+        recommendation: ai.recommendation,
+        reasoning: ai.reasoning || '',
+        metrics: ai.metrics,
+        expertRule,
+        structuredCard,
+        timestamp: new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })
+    };
+}
+
 window.switchDiagTab = function(tab) {
     const panels = {
         line: 'diagPanelLine',
@@ -1912,7 +1980,31 @@ window.sendLineMessage = function() {
     }
 
     if (input) input.value = '';
-    window.showToast('已完成 LINE 對話語意軟標籤分析，可點擊右上「儲存並寫入個案追蹤歷程」。', 'info');
+    window.setAiEngineModeBadge('loading');
+    window.showToast('已完成初步軟標籤分析，正在嘗試連線 Gemini AI 深度校正...', 'info');
+
+    requestCloudAiAnalysis({ mode: 'text', text: msg, sourceType: 'LINE OA 對話' }).then(cloud => {
+        if (cloud?.mode === 'gemini_ai' && cloud.result) {
+            const upgraded = buildResultFromCloudAi(cloud, msg, 'LINE OA 對話', null);
+            if (upgraded) {
+                window.lastDiagnosticResult = upgraded;
+                window.setAiEngineModeBadge('gemini_ai', upgraded.aiModel);
+                if (intEl) {
+                    intEl.innerText = upgraded.bodyLight;
+                    intEl.className = upgraded.bodyLight.includes('🔴') ? 'text-[#C62828] text-sm' : (upgraded.bodyLight.includes('🟡') ? 'text-[#E65100] text-sm' : 'text-[#2E7D32] text-sm');
+                }
+                if (strEl) {
+                    strEl.innerText = upgraded.mindLight;
+                    strEl.className = upgraded.mindLight.includes('🔴') ? 'text-[#C62828] text-sm' : (upgraded.mindLight.includes('🟡') ? 'text-[#E65100] text-sm' : 'text-[#2E7D32] text-sm');
+                }
+                if (advEl) {
+                    advEl.innerText = `標籤：${upgraded.tags.join('、')}｜對策：${upgraded.recommendation}`;
+                }
+                return;
+            }
+        }
+        window.setAiEngineModeBadge('local_fallback');
+    });
 };
 
 let activeSpeechRecognition = null;
@@ -2101,20 +2193,7 @@ window.simulateVoiceSample = function(sampleKey) {
     window.composeVoiceCardAndAnalyze();
 };
 
-window.analyzeVoiceTranscript = function(text, structuredCard = null) {
-    const box = document.getElementById('voiceNlpResult');
-    if (!box) return;
-    const clean = (text || '').trim();
-    if (!clean) {
-        box.innerHTML = '<p class="text-[#8C827A]">尚未進行語音分析，請點擊左側「範例按鈕」或填寫 6 大結構化小卡欄位。</p>';
-        return;
-    }
-
-    const res = analyzeMultimodalText(clean, '15秒結構化語音小卡', structuredCard);
-    window.analyticsStats.multimodalCount++;
-    window.updateCrmKpis();
-    window.saveAllToLocalStorage();
-
+function renderVoiceNlpCard(box, res) {
     const rule = res.expertRule;
     const redLockHtml = res.isRedLocked
         ? `<div class="p-3 rounded-xl bg-[#FFEBEE] border border-[#FFCDD2] text-[#C62828] font-bold text-[11px] flex flex-wrap items-center justify-between gap-2">
@@ -2135,6 +2214,10 @@ window.analyzeVoiceTranscript = function(text, structuredCard = null) {
            </div>`
         : '';
 
+    const engineBadge = res.engineMode === 'gemini_ai'
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]">✨ Gemini AI</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F5] text-[#8C76A6] border border-[#EAE4DC]">⚡ 本地規則引擎</span>`;
+
     box.innerHTML = `
         <div class="space-y-3 animate-fadeIn">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2142,7 +2225,10 @@ window.analyzeVoiceTranscript = function(text, structuredCard = null) {
                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${getLightBadgeClass(res.bodyLight)}">${escapeHtml(res.bodyLight)}</span>
                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${getLightBadgeClass(res.mindLight)}">${escapeHtml(res.mindLight)}</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531]">身心負荷指數 ${res.riskIndex}%</span>
+                <div class="flex items-center gap-1.5">
+                    ${engineBadge}
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531]">身心負荷指數 ${res.riskIndex}%</span>
+                </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-[11px]">
@@ -2169,21 +2255,123 @@ window.analyzeVoiceTranscript = function(text, structuredCard = null) {
             ${redLockHtml}
         </div>
     `;
+}
+
+window.analyzeVoiceTranscript = function(text, structuredCard = null) {
+    const box = document.getElementById('voiceNlpResult');
+    if (!box) return;
+    const clean = (text || '').trim();
+    if (!clean) {
+        box.innerHTML = '<p class="text-[#8C827A]">尚未進行語音分析，請點擊左側「範例按鈕」或填寫 6 大結構化小卡欄位。</p>';
+        return;
+    }
+
+    const res = analyzeMultimodalText(clean, '15秒結構化語音小卡', structuredCard);
+    window.analyticsStats.multimodalCount++;
+    window.updateCrmKpis();
+    window.saveAllToLocalStorage();
+    renderVoiceNlpCard(box, res);
+
+    window.setAiEngineModeBadge('loading');
+    requestCloudAiAnalysis({ mode: 'text', text: clean, sourceType: '15秒結構化語音小卡' }).then(cloud => {
+        if (cloud?.mode === 'gemini_ai' && cloud.result) {
+            const upgraded = buildResultFromCloudAi(cloud, clean, '15秒結構化語音小卡', structuredCard);
+            if (upgraded) {
+                window.lastDiagnosticResult = upgraded;
+                window.setAiEngineModeBadge('gemini_ai', upgraded.aiModel);
+                renderVoiceNlpCard(box, upgraded);
+                return;
+            }
+        }
+        window.setAiEngineModeBadge('local_fallback');
+    });
 };
+
+function renderOcrResultCard(data, isGeminiVision) {
+    const container = document.getElementById('ocrResultContainer');
+    if (!container) return;
+    const badgeHtml = isGeminiVision
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">✨ Gemini Vision AI 完成</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32]">圖卡辨識完成</span>';
+    container.innerHTML = `
+        <div class="space-y-3 animate-fadeIn">
+            <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-[#3D3531]">${escapeHtml(data.title)}</span>
+                ${badgeHtml}
+            </div>
+            <div class="space-y-1.5">
+                ${(data.metrics || []).map(m => `
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-[#FAF8F5] border border-[#F0EBE1]">
+                        <span class="font-bold text-[#3D3531]">${escapeHtml(m.label)}</span>
+                        <div class="text-right">
+                            <span class="font-black text-[#D86979] mr-2">${escapeHtml(m.value)}</span>
+                            <span class="text-[10px] font-bold text-[#7C726A]">${escapeHtml(m.flag)}</span>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="p-3 rounded-xl bg-[#E8F5E9]/60 border border-[#C8E6C9] text-[#2E7D32] font-bold">
+                AI 推薦生活體驗：${escapeHtml(data.recommendation)}
+            </div>
+        </div>
+    `;
+}
 
 window.handleOcrFileUpload = function(input) {
     const file = input?.files?.[0];
     if (!file) return;
     const preview = document.getElementById('ocrPreviewImg');
-    if (preview) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            preview.src = e.target.result;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const dataUrl = e.target?.result;
+        if (preview && dataUrl) {
+            preview.src = dataUrl;
             preview.classList.remove('hidden');
+        }
+        window.simulateOcrSample('stress', file.name);
+        if (!dataUrl) return;
+
+        const img = new Image();
+        img.onload = () => {
+            const scale = Math.min(1, 960 / (img.width || 960));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round((img.width || 640) * scale));
+            canvas.height = Math.max(1, Math.round((img.height || 480) * scale));
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            }
+            const compressed = canvas.toDataURL('image/jpeg', 0.84);
+            window.setAiEngineModeBadge('loading');
+            requestCloudAiAnalysis({
+                mode: 'image',
+                imageBase64: compressed,
+                mimeType: 'image/jpeg',
+                sourceType: '穿戴與生活紀錄圖卡辨識',
+                text: `圖卡檔名：${file.name}`
+            }).then(cloud => {
+                if (cloud?.mode === 'gemini_ai' && cloud.result) {
+                    const upgraded = buildResultFromCloudAi(cloud, `${file.name} - ${(cloud.result.metrics || []).map(m => `${m.label}: ${m.value}`).join('；')}`, '穿戴與生活紀錄圖卡辨識', null);
+                    if (upgraded) {
+                        window.lastDiagnosticResult = upgraded;
+                        window.setAiEngineModeBadge('gemini_ai', upgraded.aiModel);
+                        renderOcrResultCard({
+                            title: `AI 辨識圖卡：${file.name}`,
+                            metrics: upgraded.metrics || [],
+                            recommendation: upgraded.recommendation
+                        }, true);
+                        window.showToast('已完成 Gemini Vision 圖卡軟標籤即時辨識！', 'success');
+                        return;
+                    }
+                }
+                window.setAiEngineModeBadge('local_fallback');
+            });
         };
-        reader.readAsDataURL(file);
-    }
-    window.simulateOcrSample('stress', file.name);
+        img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
 };
 
 window.simulateOcrSample = function(sampleKey, customFileName) {
@@ -2887,7 +3075,7 @@ window.submitNewCourse = function() {
     window.closeAddCourseModal();
 };
 
-window.openMatchCourseModal = function(courseId) {
+window.openMatchCourseModal = function(courseId, presetClientId) {
     window.currentMatchingCourseId = courseId;
     const course = (window.COURSES_DATABASE || []).find(c => c.id === courseId) || (window.COURSES_DATABASE || [])[0];
     if (!course) return;
@@ -2908,6 +3096,9 @@ window.openMatchCourseModal = function(courseId) {
             opt.innerText = `${c.id} - ${c.tenantName || '據點'} (${c.gender}/${c.ageGroup}) [${(c.tags || []).slice(0, 3).join(' ')}]`;
             select.appendChild(opt);
         });
+        if (presetClientId && (window.clientsData || []).some(c => c.id === presetClientId)) {
+            select.value = presetClientId;
+        }
     }
 
     window.calculateMatchFitLive();
@@ -2937,12 +3128,17 @@ window.calculateMatchFitLive = function() {
     if (!client || !course) return;
 
     const scoreEl = document.getElementById('matchFitScore');
+    const puctEl = document.getElementById('matchPuctBreakdown');
     const reasonEl = document.getElementById('matchFitReason');
     const priceText = document.getElementById('matchCoursePriceText');
     const refText = document.getElementById('splitReferralText');
     const supText = document.getElementById('splitSupportText');
     const platText = document.getElementById('splitPlatformText');
     const hostText = document.getElementById('splitHostText');
+
+    const ranked = (window.CrmAlgorithms && typeof window.CrmAlgorithms.computePuctResourceRanking === 'function')
+        ? window.CrmAlgorithms.computePuctResourceRanking(client, [course], window.REFERRAL_ORDERS || [], { cPuct: window.currentPuctExplore || 1.4 })[0]
+        : null;
 
     const cTags = client.tags || [];
     const kTags = course.tags || [];
@@ -2955,8 +3151,8 @@ window.calculateMatchFitLive = function() {
         });
     });
 
-    const fitPct = Math.min(98, Math.max(75, 72 + matchCount * 11));
-    const fitLevel = fitPct >= 90 ? '🟢 極高契合' : (fitPct >= 80 ? '🟡 高度吻合' : '🔵 適合轉介');
+    const fitPct = ranked ? ranked.fitPct : Math.min(98, Math.max(75, 72 + matchCount * 11));
+    const fitLevel = fitPct >= 90 ? '🟢 PUCT 頂級契合' : (fitPct >= 80 ? '🟡 高度吻合' : '🔵 適配排程');
 
     if (scoreEl) {
         scoreEl.innerText = `${fitPct}% ${fitLevel}`;
@@ -2965,8 +3161,12 @@ window.calculateMatchFitLive = function() {
             : 'text-xs font-black text-[#D99B4E] bg-[#FFF8E1] px-2.5 py-0.5 rounded-full';
     }
 
+    if (puctEl && ranked) {
+        puctEl.innerText = `PUCT = ${ranked.puctScore.toFixed(3)} ｜ 歷史成效期望 Q=${ranked.Q} ＋ 探索加權 U=${ranked.U} (契合先驗 P=${ranked.P}, 據點承接量 N=${ranked.courseN})`;
+    }
+
     if (reasonEl) {
-        reasonEl.innerText = `會員具有【${cTags.slice(0, 2).join('、') || '身心靈保養'}】特徵，與【${course.title}】體驗活動高度契合！`;
+        reasonEl.innerText = ranked ? ranked.reason : `會員具有【${cTags.slice(0, 2).join('、') || '身心靈保養'}】特徵，與【${course.title}】體驗活動高度契合！`;
     }
 
     const isRedLocked = getLightLevel(client) === 'red' || Boolean(client.isRedLocked);
@@ -3083,7 +3283,58 @@ window.advanceOrderStatus = function(orderId) {
     window.renderPractitionerReferralEarnings();
 };
 
+window.currentPuctExplore = 1.4;
+
+window.updatePuctExploreParam = function(val) {
+    window.currentPuctExplore = Math.max(0.1, parseFloat(val) || 1.4);
+    const valEl = document.getElementById('puctExploreValue');
+    if (valEl) valEl.innerText = window.currentPuctExplore.toFixed(1);
+    window.renderPuctSchedulingBoard();
+};
+
+window.renderPuctSchedulingBoard = function() {
+    const tbody = document.getElementById('puctPriorityTableBody');
+    if (!tbody || !window.CrmAlgorithms) return;
+
+    const queue = window.CrmAlgorithms.computeHighCarePriorityQueue(
+        window.clientsData || [],
+        window.COURSES_DATABASE || [],
+        window.REFERRAL_ORDERS || [],
+        window.currentPuctExplore
+    );
+
+    tbody.innerHTML = queue.slice(0, 8).map((row, idx) => {
+        const badgeClass = row.lightLevel === 'red'
+            ? 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]'
+            : (row.lightLevel === 'yellow' ? 'bg-[#FFF3E0] text-[#E65100] border-[#FFE0B2]' : 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]');
+        const actionBtn = row.isRedLocked
+            ? `<button type="button" onclick="openMedicalReferralModal('${escapeHtml(row.clientId)}')" class="px-2.5 py-1 bg-[#C62828] text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">🏥 外部專業轉介</button>`
+            : `<button type="button" onclick="openMatchCourseModal('${escapeHtml(row.topCourseId || 'CRS01')}', '${escapeHtml(row.clientId)}')" class="px-2.5 py-1 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">🤝 依 PUCT 媒合</button>`;
+        return `
+            <tr class="hover:bg-[#FAF8F5] transition-all">
+                <td class="py-2.5 px-3.5 font-black text-[#8C76A6] whitespace-nowrap">#${idx + 1}</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">
+                    <span class="font-extrabold text-[#3D3531] mr-1.5">${escapeHtml(row.clientId)}</span>
+                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeClass}">${escapeHtml(row.bodyLight || '')}</span>
+                </td>
+                <td class="py-2.5 px-3.5 font-black ${row.isRedLocked ? 'text-[#C62828]' : 'text-[#D99B4E]'} whitespace-nowrap">
+                    ${row.priorityScore} 分 <span class="text-[10px] font-medium text-[#8C827A]">(負荷 ${row.latestRisk}%)</span>
+                </td>
+                <td class="py-2.5 px-3.5">
+                    <div class="font-bold text-[#3D3531] line-clamp-1">${escapeHtml(row.topCourseTitle)}</div>
+                    <div class="text-[10px] text-[#7C726A]">${escapeHtml(row.topProvider)} ｜ 契合 ${row.fitPct}%</div>
+                </td>
+                <td class="py-2.5 px-3.5 font-mono text-[11px] text-[#5A4634] whitespace-nowrap">
+                    <strong>${row.puctScore.toFixed(3)}</strong> <span class="text-[#8C827A]">(Q=${row.Q}, P=${row.P}, U=${row.U})</span>
+                </td>
+                <td class="py-2.5 px-3.5 text-center whitespace-nowrap">${actionBtn}</td>
+            </tr>
+        `;
+    }).join('');
+};
+
 window.renderMatchingView = function() {
+    window.renderPuctSchedulingBoard();
     const coursesContainer = document.getElementById('matchingCoursesContainer');
     const ordersBody = document.getElementById('referralOrdersTableBody');
     const logContainer = document.getElementById('matchingActivityLog');
@@ -3170,7 +3421,87 @@ window.renderMatchingView = function() {
     if (kpiHost) kpiHost.innerText = `NT$ ${totalHost.toLocaleString()}`;
 };
 
+window.renderPValueAuditBoard = function() {
+    if (!window.CrmAlgorithms) return;
+    const pAudit = window.CrmAlgorithms.computeCohortPValueAudit(window.clientsData || []);
+    const partnerRows = window.CrmAlgorithms.computePartnerContributionAudit(
+        window.TENANTS_DATABASE || [],
+        window.clientsData || [],
+        window.REFERRAL_ORDERS || []
+    );
+
+    const nEl = document.getElementById('pvalueSampleCount');
+    const dEl = document.getElementById('pvalueMeanDelta');
+    const tEl = document.getElementById('pvalueTStat');
+    const dfEl = document.getElementById('pvalueDfLabel');
+    const pEl = document.getElementById('pvalueScoreBadge');
+    const sigEl = document.getElementById('pvalueSigLabel');
+
+    if (nEl) nEl.innerText = `${pAudit.sampleSize} 位`;
+    if (dEl) dEl.innerText = `${pAudit.meanDelta >= 0 ? '+' : ''}${pAudit.meanDelta} 分`;
+    if (tEl) tEl.innerText = `t = ${pAudit.tStat}`;
+    if (dfEl) dfEl.innerText = `自由度 df = ${pAudit.df} (SD=${pAudit.sdDelta})`;
+    if (pEl) {
+        pEl.innerText = `p = ${pAudit.pValue}`;
+        pEl.className = pAudit.isSignificant ? 'text-xl font-black text-[#2E7D32]' : 'text-xl font-black text-[#D86979]';
+    }
+    if (sigEl) {
+        sigEl.innerText = pAudit.significanceLabel;
+        sigEl.className = pAudit.isSignificant ? 'text-[10px] font-bold text-[#2E7D32] block' : 'text-[10px] font-bold text-[#D99B4E] block';
+    }
+
+    const body = document.getElementById('partnerContributionTableBody');
+    if (body) {
+        body.innerHTML = partnerRows.map(r => `
+            <tr class="hover:bg-[#FAF8F5] transition-all">
+                <td class="py-2.5 px-3.5 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded bg-[#8C76A6] text-white text-[10px] font-black mr-1.5">${escapeHtml(r.tenantId)}</span>
+                    <span class="font-bold text-[#3D3531]">${escapeHtml(r.tenantName)}</span>
+                    <span class="text-[10px] text-[#8C827A] ml-1">(${escapeHtml(r.leader)})</span>
+                </td>
+                <td class="py-2.5 px-3.5 font-extrabold text-[#D86979] whitespace-nowrap">${r.roScore} <span class="text-[10px] text-[#8C827A] font-normal">(轉出 ${r.outCount} 單)</span></td>
+                <td class="py-2.5 px-3.5 font-extrabold text-[#2E7D32] whitespace-nowrap">${r.tiScore} <span class="text-[10px] text-[#8C827A] font-normal">(均降負荷 ${r.avgDelta >= 0 ? '+' : ''}${r.avgDelta})</span></td>
+                <td class="py-2.5 px-3.5 font-extrabold text-[#D99B4E] whitespace-nowrap">${r.tsScore}</td>
+                <td class="py-2.5 px-3.5 font-black text-[#3D3531] whitespace-nowrap">${r.composite} 分</td>
+                <td class="py-2.5 px-3.5 font-black text-[#8C76A6] whitespace-nowrap">${r.sharePct}%</td>
+            </tr>
+        `).join('');
+    }
+};
+
+window.exportSitiAuditReportJson = function() {
+    if (!window.CrmAlgorithms) return;
+    const report = {
+        generatedAt: new Date().toISOString(),
+        framework: 'SITI V3.5 五大核心技術實測稽核報表',
+        cPuctExplore: window.currentPuctExplore || 1.4,
+        pValueCohortAudit: window.CrmAlgorithms.computeCohortPValueAudit(window.clientsData || []),
+        partnerRoTiTsAudit: window.CrmAlgorithms.computePartnerContributionAudit(
+            window.TENANTS_DATABASE || [],
+            window.clientsData || [],
+            window.REFERRAL_ORDERS || []
+        ),
+        puctHighCarePriorityTop10: window.CrmAlgorithms.computeHighCarePriorityQueue(
+            window.clientsData || [],
+            window.COURSES_DATABASE || [],
+            window.REFERRAL_ORDERS || [],
+            window.currentPuctExplore || 1.4
+        ).slice(0, 10)
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `siti-v35-audit-report-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    window.showToast('已匯出 SITI V3.5 P-Value 與 RO/TI/TS 量化驗證報告！', 'success');
+};
+
 window.renderIncentiveView = function() {
+    window.renderPValueAuditBoard();
     const tableBody = document.getElementById('adminCommissionTableBody');
     const ledgerBody = document.getElementById('commissionLedgerTableBody');
 

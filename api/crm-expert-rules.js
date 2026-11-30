@@ -218,7 +218,7 @@ async function fetchSupabaseRulesCache() {
     return Array.isArray(rows) ? rows : [];
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
     setCorsHeaders(req, res);
 
     if (req.method === 'OPTIONS') {
@@ -289,4 +289,4 @@ module.exports = async (req, res) => {
         count: FALLBACK_EXPERT_RULES.length,
         rules: FALLBACK_EXPERT_RULES
     });
-};
+}

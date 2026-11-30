@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261130b">
+    <link rel="stylesheet" href="crm-style.css?v=20261130d">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -449,6 +449,10 @@
                                 <p class="text-xs text-[#8C827A] mt-0.5 font-medium">整合 LINE OA 對話、15 秒結構化語音口述小卡與穿戴生活圖卡辨識，持續寫入去識別化時序追蹤（僅作身心靈判讀）</p>
                             </div>
                         </div>
+                        <span id="aiEngineModeBadge"
+                            class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#FAF8F5] border border-[#EAE4DC] text-[#8C76A6] shrink-0 whitespace-nowrap">
+                            ⚡ 引擎待機（支援 Gemini AI + 本地規則備援）
+                        </span>
                     </div>
 
                     <!-- 4 大 KPI 面板 -->
@@ -1061,6 +1065,42 @@
                         </div>
                     </div>
 
+                    <!-- 核心四：MCTS / PUCT 動態資源排程與高關懷優先置頂引擎 -->
+                    <div class="p-5 rounded-3xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-4 w-full">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-[#3D3531]">🧭 核心四：MCTS / PUCT 動態資源優化排程與高關懷置頂引擎</h4>
+                                <p class="text-[11px] text-[#7C726A] mt-0.5 font-medium">
+                                    即時計算 <code class="px-1 bg-white rounded font-mono text-[#8C76A6]">PUCT = Q(歷史履約) + c_puct × P(標籤契合) × √(N+1)/(1+N_a)</code>，置頂高關懷個案並平衡各據點承接負載
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-2xl border border-[#EAE4DC] shrink-0">
+                                <span class="text-[11px] font-bold text-[#7C726A] whitespace-nowrap">探索平衡係數 c_puct：</span>
+                                <input id="puctExploreSlider" type="range" min="0.5" max="2.5" step="0.1" value="1.4"
+                                    oninput="updatePuctExploreParam(this.value)"
+                                    class="w-24 accent-[#8C76A6] cursor-pointer">
+                                <span id="puctExploreValue" class="text-xs font-black text-[#8C76A6] w-9 text-right">1.4</span>
+                            </div>
+                        </div>
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] bg-white">
+                            <table class="crm-table w-full text-left border-collapse min-w-[840px]">
+                                <thead>
+                                    <tr class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-[11px] border-b border-[#EAE4DC]">
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">置頂序</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">個案 / 身心燈號</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">高關懷優先分</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">PUCT 最優推薦課程與據點</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">PUCT 指標拆解 (Q / P / U)</th>
+                                        <th class="py-2.5 px-3.5 text-center whitespace-nowrap">動態調配操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="puctPriorityTableBody" class="divide-y divide-[#F0EBE1] text-xs font-semibold text-[#3D3531]">
+                                    <!-- 由 app_v2.js 動態運算渲染 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <!-- 全台據點上架課程市集 -->
                     <div class="space-y-3 w-full">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1166,6 +1206,63 @@
                             <span class="text-xs font-bold text-[#8C827A] block">🏛️ 平台營運抽成 (5%)</span>
                             <div id="totalPlatformFeeText" class="text-2xl font-black text-[#2E7D32] mt-1">NT$ 440</div>
                             <span class="text-[10px] text-[#2E7D32] block">數位中台維運費</span>
+                        </div>
+                    </div>
+
+                    <!-- 核心五：P-Value 顯著性檢定與 RO / TI / TS 協作貢獻審計看板 -->
+                    <div class="p-5 rounded-3xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-4 w-full">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-[#3D3531]">📐 核心五：P-Value 體驗成效顯著性檢定與 RO / TI / TS 協作貢獻審計</h4>
+                                <p class="text-[11px] text-[#7C726A] mt-0.5 font-medium">
+                                    依據去識別化時序追蹤計算配對 t 檢定（前後測身心負荷改善差值），並量化各據點 RO 利他轉介、TI 執行成效與 TS 團隊滿意度
+                                </p>
+                            </div>
+                            <button type="button" onclick="exportSitiAuditReportJson()"
+                                class="px-3.5 py-2 bg-white hover:bg-[#F0EBE1]/50 border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl shadow-2xs shrink-0 cursor-pointer whitespace-nowrap">
+                                📥 匯出 SITI 驗證審計報告 (.json)
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+                            <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] space-y-1">
+                                <span class="text-[11px] font-bold text-[#8C827A] block">有效前後測追蹤樣本</span>
+                                <span id="pvalueSampleCount" class="text-xl font-black text-[#3D3531]">- 位</span>
+                                <span class="text-[10px] text-[#7C726A] block">具 2 筆以上歷程紀錄</span>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] space-y-1">
+                                <span class="text-[11px] font-bold text-[#8C827A] block">平均身心負荷改善幅度</span>
+                                <span id="pvalueMeanDelta" class="text-xl font-black text-[#2E7D32]">- 分</span>
+                                <span class="text-[10px] text-[#2E7D32] block">初測與近期負荷指數差</span>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] space-y-1">
+                                <span class="text-[11px] font-bold text-[#8C827A] block">配對檢定 t 統計量</span>
+                                <span id="pvalueTStat" class="text-xl font-black text-[#8C76A6]">t = -</span>
+                                <span id="pvalueDfLabel" class="text-[10px] text-[#7C726A] block">自由度 df = -</span>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white border border-[#F0EBE1] space-y-1">
+                                <span class="text-[11px] font-bold text-[#8C827A] block">雙尾顯著性 P-Value</span>
+                                <span id="pvalueScoreBadge" class="text-xl font-black text-[#D86979]">p = -</span>
+                                <span id="pvalueSigLabel" class="text-[10px] font-bold text-[#2E7D32] block">計算中</span>
+                            </div>
+                        </div>
+
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] bg-white">
+                            <table class="crm-table w-full text-left border-collapse min-w-[780px]">
+                                <thead>
+                                    <tr class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-[11px] border-b border-[#EAE4DC]">
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">據點 / 負責人</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">RO 利他轉介分</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">TI 成效執行分</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">TS 協作滿意度</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">綜合歸因分</th>
+                                        <th class="py-2.5 px-3.5 whitespace-nowrap">建議貢獻佔比</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="partnerContributionTableBody" class="divide-y divide-[#F0EBE1] text-xs font-semibold text-[#3D3531]">
+                                    <!-- 由 app_v2.js 動態渲染 -->
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
@@ -2109,10 +2206,14 @@
 
                 <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-2">
                     <div class="flex justify-between items-center gap-2">
-                        <span class="font-bold text-[#7C726A]">🤖 AI 標籤契合度判讀：</span>
+                        <span class="font-bold text-[#7C726A]">🤖 MCTS / PUCT 與軟標籤契合度判讀：</span>
                         <span id="matchFitScore"
                             class="text-xs font-black text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">96%
                             極高契合</span>
+                    </div>
+                    <div id="matchPuctBreakdown"
+                        class="text-[11px] font-mono text-[#7C726A] bg-white px-2.5 py-1.5 rounded-xl border border-[#F0EBE1]">
+                        PUCT = 0.000 (Q=0.000, P=0.000, U=0.000)
                     </div>
                     <p id="matchFitReason" class="text-[#8C827A] leading-relaxed">個案具有夜間休憩微調與身心舒壓需求，與本體驗課程高度契合！</p>
                 </div>
@@ -2493,10 +2594,11 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
-    <!-- JS 腳本引用（依賴順序：身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="wellness-diagnosis-db.js?v=20261130b"></script>
-    <script src="crm-cloud-sync.js?v=20261130c"></script>
-    <script src="app_v2.js?v=20261130b"></script>
+    <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
+    <script src="crm-algorithms.js?v=20261130d"></script>
+    <script src="wellness-diagnosis-db.js?v=20261130d"></script>
+    <script src="crm-cloud-sync.js?v=20261130d"></script>
+    <script src="app_v2.js?v=20261130d"></script>
 </body>
 
 </html>
