@@ -162,6 +162,26 @@
         } catch (_) {}
     }
 
+    function setSharedOAuthReturnCookie(targetUrl) {
+        try {
+            const host = String(window.location.hostname || '').toLowerCase();
+            const isHttps = window.location.protocol === 'https:';
+            const domainAttr = (host === 'source31.com' || host.endsWith('.source31.com')) ? '; domain=.source31.com' : '';
+            const secureAttr = isHttps ? '; Secure' : '';
+            document.cookie = `s31_oauth_return=${encodeURIComponent(targetUrl)}${domainAttr}; path=/; max-age=300; SameSite=Lax${secureAttr}`;
+        } catch (_) {}
+    }
+
+    function clearSharedOAuthReturnCookie() {
+        try {
+            const host = String(window.location.hostname || '').toLowerCase();
+            if (host === 'source31.com' || host.endsWith('.source31.com')) {
+                document.cookie = 's31_oauth_return=; domain=.source31.com; path=/; max-age=0; SameSite=Lax; Secure';
+            }
+            document.cookie = 's31_oauth_return=; path=/; max-age=0; SameSite=Lax';
+        } catch (_) {}
+    }
+
     function getRoleLabel(role, tenantId, status) {
         if (status === 'pending') return '審核中';
         if (status === 'disabled') return '已停用';
@@ -413,6 +433,7 @@
 
         try {
             const redirectTo = window.location.origin + window.location.pathname;
+            setSharedOAuthReturnCookie(redirectTo);
             const { error } = await crmSupabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
@@ -544,6 +565,7 @@
         } catch (_) {}
         setStoredLineSession(null);
         setPendingLoginIntent(null);
+        clearSharedOAuthReturnCookie();
         window.crmAuthState.isAuthenticated = false;
         window.crmAuthState.provider = '';
         window.crmAuthState.user = null;
@@ -712,6 +734,7 @@
     }
 
     window.crmCloudBootstrap = async function() {
+        clearSharedOAuthReturnCookie();
         window.updateCloudAndAuthBadges();
         await handleCrmLineCallback();
         if (!crmSupabase) return false;
