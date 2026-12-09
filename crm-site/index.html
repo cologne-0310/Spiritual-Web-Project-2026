@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261209a">
+    <link rel="stylesheet" href="crm-style.css?v=20261209b">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -228,6 +228,13 @@
                         <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🌐</span><span>網狀廣播與事件</span></div>
                         <span
                             class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#8C76A6] shrink-0 whitespace-nowrap">廣播</span>
+                    </button>
+
+                    <button id="tab-siti-lab" onclick="switchTab('siti-lab')"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🔬</span><span>SITI 研發實驗驗證</span></div>
+                        <span
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#2E7D32] shrink-0 whitespace-nowrap">查核</span>
                     </button>
                 </div>
             </div>
@@ -1589,6 +1596,170 @@
                 </div>
             </div>
 
+            <!-- 平台選單 6: SITI V3.5 研發實驗驗證中心 (view-siti-lab) -->
+            <div id="view-siti-lab" class="w-full min-w-0 flex flex-col space-y-6 hidden">
+                <!-- 卡片 1：期中查核 AI Ground Truth 專家標註評測台 -->
+                <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-5 w-full crm-card-safe">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8C76A6] to-[#2E7D32] text-white flex items-center justify-center font-bold shadow-md shrink-0">
+                                <span>🔬</span>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-xl font-extrabold text-[#3D3531]">SITI 期中查核｜AI Ground Truth 專家標註評測台</h3>
+                                    <span id="gtPassBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32]">檢驗中...</span>
+                                </div>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">3 位領域專家（曾海英 CEO / 侯富霞老師 / 黃孔良博士）獨立盲標多數決 vs AI 燈號分類一致率（目標 Accuracy/F1 ≥ 80%、Cohen's Kappa ≥ 0.75）</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button type="button" onclick="load100GroundTruthBenchmark()"
+                                class="px-3.5 py-2 bg-[#FAF8F5] border border-[#8C76A6]/40 hover:bg-[#8C76A6]/10 text-[#3D3531] font-bold text-xs rounded-xl cursor-pointer">
+                                📥 載入 100 筆基準測試集
+                            </button>
+                            <button type="button" onclick="exportGroundTruthReportJson()"
+                                class="px-3.5 py-2 bg-gradient-to-r from-[#8C76A6] to-[#2E7D32] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer">
+                                📤 匯出 Ground Truth 報告 (.json)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                        <div class="kpi-card p-4 rounded-2xl space-y-1">
+                            <span class="text-xs font-bold text-[#8C827A] block">測試集樣本數</span>
+                            <span id="gtSampleCount" class="text-2xl font-black text-[#3D3531] block">20 筆</span>
+                            <span class="text-[10px] font-bold text-[#8C76A6] block">可切換 100 筆完整集</span>
+                        </div>
+                        <div class="kpi-card p-4 rounded-2xl space-y-1">
+                            <span class="text-xs font-bold text-[#8C827A] block">分類準確率 (Accuracy)</span>
+                            <span id="gtAccuracyVal" class="text-2xl font-black text-[#2E7D32] block">0.0%</span>
+                            <span class="text-[10px] font-bold text-[#7C726A] block">計畫書查核門檻 ≥ 80.0%</span>
+                        </div>
+                        <div class="kpi-card p-4 rounded-2xl space-y-1">
+                            <span class="text-xs font-bold text-[#8C827A] block">綜合指標 (Macro F1)</span>
+                            <span id="gtF1Val" class="text-2xl font-black text-[#8C76A6] block">0.0%</span>
+                            <span id="gtPrecisionRecallMeta" class="text-[10px] font-bold text-[#7C726A] block">P=0% / R=0%</span>
+                        </div>
+                        <div class="kpi-card p-4 rounded-2xl space-y-1">
+                            <span class="text-xs font-bold text-[#8C827A] block">Cohen's Kappa 一致係數</span>
+                            <span id="gtKappaVal" class="text-2xl font-black text-[#D86979] block">0.000</span>
+                            <span id="gtAgreementMeta" class="text-[10px] font-bold text-[#7C726A] block">審查目標 κ ≥ 0.750</span>
+                        </div>
+                    </div>
+
+                    <!-- 新增自訂測試語句 -->
+                    <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row gap-2">
+                        <input id="gtCustomTextInput" type="text"
+                            placeholder="輸入新的去識別化測試語句（例：最近加班壓力大到喘不過氣，喜歡森林走走放鬆）..."
+                            class="flex-1 bg-white border border-[#EAE4DC] rounded-xl px-3.5 py-2 text-xs font-semibold text-[#3D3531]">
+                        <select id="gtCustomExpertLight" class="bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531]">
+                            <option value="yellow">專家標註：🟡 黃燈</option>
+                            <option value="red">專家標註：🔴 紅燈</option>
+                            <option value="green">專家標註：🟢 綠燈</option>
+                        </select>
+                        <button type="button" onclick="addCustomGroundTruthSample()"
+                            class="px-4 py-2 bg-[#3D3531] text-white font-bold text-xs rounded-xl shrink-0 cursor-pointer">
+                            ➕ 加入標註集並重算
+                        </button>
+                    </div>
+
+                    <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] max-h-80 overflow-y-auto">
+                        <table class="crm-table w-full text-left border-collapse min-w-[760px]">
+                            <thead class="sticky top-0 bg-[#FAF8F5] z-10">
+                                <tr class="border-b border-[#EAE4DC] text-[#7C726A] text-[11px] font-extrabold">
+                                    <th class="py-2.5 px-3 whitespace-nowrap">編號</th>
+                                    <th class="py-2.5 px-3">去識別化敘述文本</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">AI 判讀</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">專家 1 (曾海英)</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">專家 2 (侯富霞)</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">專家 3 (黃孔良)</th>
+                                    <th class="py-2.5 px-3 whitespace-nowrap">共識 / 結果</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gtBenchmarkTableBody" class="divide-y divide-[#F0EBE1] text-xs font-medium text-[#3D3531]"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 卡片 2：期末查核 三大研發實驗計時與轉介提升驗證 -->
+                <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-5 w-full crm-card-safe">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-[#3D3531]">⏱️ 期末查核｜三大研發實驗（建檔降時 ≥ 40% ／ 跨店轉介提升 ≥ 20%）</h3>
+                            <p class="text-xs text-[#8C827A] mt-0.5 font-medium">支援現場實測計時「傳統手動打字」vs「15 秒 AI 語音小卡」，即時統計節省時間比例與轉介成長率</p>
+                        </div>
+                        <div class="px-4 py-2 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] font-mono text-sm font-black text-[#8C76A6]" id="expStopwatchDisplay">
+                            待命計時：0.0 秒
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
+                            <span class="text-[11px] font-bold text-[#7C726A] block">傳統手動打字均時</span>
+                            <span id="expManualAvgSec" class="text-xl font-black text-[#3D3531] block">0.0 秒</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-1">
+                            <span class="text-[11px] font-bold text-[#7C726A] block">AI 15 秒語音小卡均時</span>
+                            <span id="expAiAvgSec" class="text-xl font-black text-[#8C76A6] block">0.0 秒</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#E8F5E9]/70 border border-[#C8E6C9] space-y-1">
+                            <span class="text-[11px] font-bold text-[#2E7D32] block">需求整理降時幅度</span>
+                            <span id="expTimeSavedPct" class="text-xl font-black text-[#1B5E20] block">0.0%</span>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-[#FFF8E1]/70 border border-[#FFE082] space-y-1">
+                            <span class="text-[11px] font-bold text-[#E65100] block">跨據點轉介相對提升</span>
+                            <span id="expReferralLiftPct" class="text-xl font-black text-[#D86979] block">+0.0%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3 text-xs">
+                            <div class="font-extrabold text-[#3D3531]">🎯 實地碼表計時或手動登錄實驗紀錄</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="expManualTimerBtn" onclick="startStopTimingExperiment('manual')"
+                                    class="px-3.5 py-2 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#3D3531] font-bold rounded-xl cursor-pointer">
+                                    ▶ 開始「手動打字建檔」計時
+                                </button>
+                                <button type="button" id="expAiTimerBtn" onclick="startStopTimingExperiment('ai_voice')"
+                                    class="px-3.5 py-2 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold rounded-xl cursor-pointer">
+                                    🎙️ 開始「AI 語音建檔」計時
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <select id="expManualEntryMode" class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                                    <option value="manual">傳統手動組</option>
+                                    <option value="ai_voice">AI 語音小卡組</option>
+                                </select>
+                                <input id="expManualEntrySec" type="number" min="1" value="22" class="w-24 bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold">
+                                <span class="text-[11px] text-[#7C726A] font-bold">秒</span>
+                                <button type="button" onclick="addManualTimingEntry()" class="px-3 py-1.5 bg-[#2E7D32] text-white font-bold rounded-xl cursor-pointer">➕ 補登紀錄</button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2 text-xs">
+                            <div class="font-extrabold text-[#3D3531]">📝 最近計時實驗樣本紀錄</div>
+                            <div id="expTimingLogList" class="space-y-1.5 max-h-32 overflow-y-auto text-[11px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 3：Phase 2 / Phase 3 商業驗證 KPI 達成率與總報告匯出 -->
+                <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-5 w-full crm-card-safe">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-[#3D3531]">📊 Phase 2 / Phase 3 查核指標達標總覽（三拆解金流實績）</h3>
+                            <p class="text-xs text-[#8C827A] mt-0.5 font-medium">即時對齊 V3.5 計畫書驗收標的：5 據點 / 20 人員 / 200 建檔 / 100 單 / GMV 50 萬（20% 平台費＋5% 公司技術維運費）</p>
+                        </div>
+                        <button type="button" onclick="exportSitiFullLabReportJson()"
+                            class="px-4 py-2 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 shrink-0 cursor-pointer">
+                            📊 匯出完整 SITI V3.5 研發驗證總報告 (.json)
+                        </button>
+                    </div>
+                    <div id="sitiPhaseKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+
         </div>
 
     </main>
@@ -2390,6 +2561,10 @@
                     </div>
                 </div>
 
+                <div id="expertRulesDriveFilterBar" class="flex flex-wrap items-center gap-1.5">
+                    <!-- 由 app_v2.js 動態渲染五驅動篩選鈕 -->
+                </div>
+
                 <div id="expertRulesTableWrapper" class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
                     <!-- 由 app_v2.js 動態渲染 -->
                 </div>
@@ -2992,11 +3167,11 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261209a"></script>
-    <script src="crm-local-vault.js?v=20261209a"></script>
-    <script src="wellness-diagnosis-db.js?v=20261209a"></script>
-    <script src="crm-cloud-sync.js?v=20261209a"></script>
-    <script src="app_v2.js?v=20261209a"></script>
+    <script src="crm-algorithms.js?v=20261209b"></script>
+    <script src="crm-local-vault.js?v=20261209b"></script>
+    <script src="wellness-diagnosis-db.js?v=20261209b"></script>
+    <script src="crm-cloud-sync.js?v=20261209b"></script>
+    <script src="app_v2.js?v=20261209b"></script>
 </body>
 
 </html>
