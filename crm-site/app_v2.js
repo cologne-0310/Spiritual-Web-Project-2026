@@ -391,6 +391,7 @@ window.currentMatchingCourseId = null;
 window.currentDetailClientId = null;
 window.currentSurveyType = 'bsrs';
 window.analyticsStats = { multimodalCount: 42, ocrCount: 15 };
+window.operatingMode = 'demo';
 window.lastDiagnosticResult = null;
 window.biRadarChartInstance = null;
 window.biRiskChartInstance = null;
@@ -1691,6 +1692,15 @@ window.openAddClientModal = function() {
     const idInput = document.getElementById('newClientIdInput');
     if (idInput) idInput.value = candidate;
 
+    const piiWarn = document.getElementById('addClientPiiWarning');
+    if (piiWarn) {
+        piiWarn.classList.add('hidden');
+        piiWarn.innerText = '';
+    }
+    if (typeof window.renderTagChipPicker === 'function') {
+        window.renderTagChipPicker('addClientTagChips', 'newClientTagsInput');
+    }
+
     const modal = document.getElementById('addClientModal');
     if (modal) {
         modal.classList.remove('hidden');
@@ -1710,7 +1720,7 @@ window.submitAddClient = function() {
     const consentCheck = document.getElementById('newClientConsentCheck');
     if (consentCheck && !consentCheck.checked) {
         window.showToast('請先勾選「《個資法》前置去識別化授權 (v3.5-2026)」條款再新增個案！', 'warning');
-        return;
+        return false;
     }
 
     const rawId = (document.getElementById('newClientIdInput')?.value || '').trim();
@@ -1720,9 +1730,25 @@ window.submitAddClient = function() {
     const region = (document.getElementById('newClientRegionInput')?.value || '').trim() || '大安';
     const tagsStr = document.getElementById('newClientTagsInput')?.value || '';
 
+    const piiWarn = document.getElementById('addClientPiiWarning');
+    const piiCheck = window.CrmLocalVault?.detectAccidentalPiiInText?.(`${id} ${region} ${tagsStr}`);
+    if (piiCheck && piiCheck.hasPii) {
+        const msg = `⚠️ 偵測到「${piiCheck.reasons.join('、')}」！中台僅存放去識別化代碼與非醫療軟標籤，請勿填入真實電話、Email 或身分證，個資請改記錄於老師私人試算表。`;
+        if (piiWarn) {
+            piiWarn.innerText = msg;
+            piiWarn.classList.remove('hidden');
+        }
+        window.showToast(msg, 'warning', 5000);
+        return false;
+    }
+    if (piiWarn) {
+        piiWarn.classList.add('hidden');
+        piiWarn.innerText = '';
+    }
+
     if ((window.clientsData || []).some(c => c.id === id)) {
         window.showToast(`個案 ID ${id} 已存在，請更換其他編號！`, 'warning');
-        return;
+        return false;
     }
 
     const tags = tagsStr
@@ -3062,6 +3088,9 @@ window.renderCoursesGrid = function() {
 
 window.openAddCourseModal = function() {
     window.syncTenantSelects();
+    if (typeof window.renderTagChipPicker === 'function') {
+        window.renderTagChipPicker('addCourseTagChips', 'newCourseTags');
+    }
     const modal = document.getElementById('addCourseModal');
     if (modal) {
         modal.classList.remove('hidden');
@@ -3348,6 +3377,17 @@ window.renderPuctSchedulingBoard = function() {
         window.REFERRAL_ORDERS || [],
         window.currentPuctExplore
     );
+
+    if (queue.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="py-6 text-center text-xs font-bold text-[#8C827A]">
+                    目前尚無會員或體驗課程資料，新增個案／課程或匯入第 2 層去識別化 CSV 後將自動產生 PUCT 動態排程。
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
     tbody.innerHTML = queue.slice(0, 8).map((row, idx) => {
         const badgeClass = row.lightLevel === 'red'
@@ -3925,6 +3965,7 @@ window.saveAllToLocalStorage = function() {
         localStorage.setItem('AI_CRM_BROADCASTS', JSON.stringify(window.MESH_BROADCASTS || []));
         localStorage.setItem('AI_CRM_MEDICAL_REFERRALS', JSON.stringify(window.MEDICAL_REFERRALS || []));
         localStorage.setItem('AI_CRM_ANALYTICS_STATS', JSON.stringify(window.analyticsStats || { multimodalCount: 42, ocrCount: 15 }));
+        localStorage.setItem('AI_CRM_OPERATING_MODE', window.operatingMode || 'demo');
     } catch (e) {
         console.warn('LocalStorage 保存警告:', e);
     }
@@ -3980,6 +4021,9 @@ window.loadAllFromLocalStorage = function() {
 
         const savedStats = localStorage.getItem('AI_CRM_ANALYTICS_STATS');
         if (savedStats) window.analyticsStats = JSON.parse(savedStats);
+
+        const savedMode = localStorage.getItem('AI_CRM_OPERATING_MODE');
+        if (savedMode === 'live' || savedMode === 'demo') window.operatingMode = savedMode;
     } catch (e) {
         console.warn('LocalStorage 讀取警告:', e);
     }
@@ -4016,7 +4060,7 @@ window.exportBackupJson = function() {
 window.resetDemoData = function() {
     if (!window.confirm('確定要清除本機自訂異動並恢復為系統預設示範資料嗎？')) return;
 
-    ['AI_CRM_CLIENTS', 'AI_CRM_ORDERS', 'AI_CRM_COURSES', 'AI_CRM_TENANTS', 'AI_CRM_LOGS', 'AI_CRM_BROADCASTS', 'AI_CRM_ANALYTICS_STATS'].forEach(k => {
+    ['AI_CRM_CLIENTS', 'AI_CRM_ORDERS', 'AI_CRM_COURSES', 'AI_CRM_TENANTS', 'AI_CRM_LOGS', 'AI_CRM_BROADCASTS', 'AI_CRM_ANALYTICS_STATS', 'AI_CRM_OPERATING_MODE'].forEach(k => {
         localStorage.removeItem(k);
     });
 
@@ -4027,6 +4071,7 @@ window.resetDemoData = function() {
     window.MATCHING_LOGS = cloneData(DEFAULT_MATCHING_LOGS);
     window.MESH_BROADCASTS = cloneData(DEFAULT_BROADCASTS);
     window.analyticsStats = { multimodalCount: 42, ocrCount: 15 };
+    window.operatingMode = 'demo';
     window.currentTenantId = 'HQ';
     window.currentTagFilter = 'ALL';
 
@@ -4034,6 +4079,7 @@ window.resetDemoData = function() {
     if (searchInput) searchInput.value = '';
 
     window.saveAllToLocalStorage();
+    window.updateOperatingModeBadge();
     window.syncTenantSelects();
     window.syncAllClientSelects();
     window.changeTenantContext('HQ');
@@ -4102,6 +4148,47 @@ window.downloadTeacherPrivateCrmTemplate = function() {
     window.showToast('已下載「合作老師第 1 層私有 CRM 範本 CSV」，可離線以 Excel 或私人 Google Sheets 編輯！', 'success');
 };
 
+window.pendingLocalVaultUpload = null;
+window.pendingDeidentifiedUpload = null;
+
+window.cancelPendingLocalVaultPreview = function() {
+    window.pendingLocalVaultUpload = null;
+    const box = document.getElementById('localVaultPreviewBox');
+    if (box) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+    }
+};
+
+window.cancelPendingDeidentifiedPreview = function() {
+    window.pendingDeidentifiedUpload = null;
+    const box = document.getElementById('deidentifiedPreviewBox');
+    if (box) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+    }
+};
+
+window.confirmPendingLocalVaultLoad = function() {
+    if (!window.pendingLocalVaultUpload) return;
+    const { text, fileName } = window.pendingLocalVaultUpload;
+    const stats = window.CrmLocalVault.loadFromCsvText(text, fileName);
+    window.cancelPendingLocalVaultPreview();
+    window.updateLocalVaultUiState();
+    window.renderClientTable();
+    if (window.currentDetailClientId) {
+        const modal = document.getElementById('clientDetailModal');
+        if (modal && !modal.classList.contains('hidden')) {
+            window.openClientDetailModal(window.currentDetailClientId);
+        }
+    }
+    if (stats.count > 0) {
+        window.showToast(`已於本機記憶體掛載 ${stats.count} 筆私有對照（0 位元組上傳雲端）！`, 'success');
+    } else {
+        window.showToast('未讀取到有效對照列，請確認 CSV 含有 user_token／流水編號與真實姓名或電話欄位。', 'warning');
+    }
+};
+
 window.handleLocalVaultFileSelect = function(event) {
     const file = event?.target?.files?.[0];
     if (!file) return;
@@ -4109,20 +4196,52 @@ window.handleLocalVaultFileSelect = function(event) {
     reader.onload = () => {
         try {
             const text = String(reader.result || '');
-            const stats = window.CrmLocalVault.loadFromCsvText(text, file.name);
-            window.updateLocalVaultUiState();
-            window.renderClientTable();
-            if (window.currentDetailClientId) {
-                const modal = document.getElementById('clientDetailModal');
-                if (modal && !modal.classList.contains('hidden')) {
-                    window.openClientDetailModal(window.currentDetailClientId);
-                }
+            const diag = window.CrmLocalVault?.inspectPrivateCsv?.(text);
+            const box = document.getElementById('localVaultPreviewBox');
+            if (!diag || !box) {
+                window.pendingLocalVaultUpload = { text, fileName: file.name };
+                window.confirmPendingLocalVaultLoad();
+                return;
             }
-            if (stats.count > 0) {
-                window.showToast(`已於本機記憶體掛載 ${stats.count} 筆私有對照（0 位元組上傳雲端）！`, 'success');
-            } else {
-                window.showToast('未讀取到有效對照列，請確認 CSV 含有 user_token／流水編號與真實姓名或電話欄位。', 'warning');
-            }
+            window.pendingLocalVaultUpload = diag.ok ? { text, fileName: file.name } : null;
+            const colPills = [
+                ['代碼/Token', diag.detectedColumns.token || diag.detectedColumns.code],
+                ['真實姓名', diag.detectedColumns.realName],
+                ['聯絡電話', diag.detectedColumns.phone],
+                ['LINE暱稱', diag.detectedColumns.lineName],
+                ['私密備忘', diag.detectedColumns.privateNotes]
+            ].map(([label, ok]) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${ok ? 'bg-[#E8F5E9] border-[#C8E6C9] text-[#1B5E20]' : 'bg-[#FAF8F5] border-[#EAE4DC] text-[#8C827A]'}">${ok ? '✓' : '—'} ${label}</span>`).join(' ');
+
+            const previewHtml = diag.previewRows.map(r => `
+                <tr class="border-t border-[#F0EBE1] text-[11px]">
+                    <td class="py-1.5 px-2 font-mono font-bold text-[#8C76A6]">${escapeHtml(r.tokenId)}</td>
+                    <td class="py-1.5 px-2 font-bold text-[#1B5E20]">${escapeHtml(r.realName || '—')}</td>
+                    <td class="py-1.5 px-2 text-[#3D3531]">${escapeHtml(r.phone || '—')}</td>
+                    <td class="py-1.5 px-2 text-[#7C726A] truncate max-w-[160px]">${escapeHtml(r.lineName || '—')}</td>
+                </tr>
+            `).join('');
+
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-[#3D3531]">🔍 檔案格式預覽：${escapeHtml(file.name)}（共 ${diag.totalRows} 列，可掛載 ${diag.validCount} 筆）</span>
+                    <div class="flex flex-wrap gap-1">${colPills}</div>
+                </div>
+                ${diag.missingColumns.length ? `<div class="p-2 rounded-lg bg-[#FFEBEE] text-[#C62828] text-[11px] font-bold">❌ 缺少必要欄位：${escapeHtml(diag.missingColumns.join('、'))}。請確認選擇「01_私有客戶名冊」匯出的 CSV。</div>` : ''}
+                ${diag.warnings.length ? `<div class="text-[11px] text-[#E65100] font-semibold">💡 ${escapeHtml(diag.warnings.join('；'))}</div>` : ''}
+                ${diag.previewRows.length ? `
+                    <div class="overflow-x-auto rounded-lg border border-[#F0EBE1]">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-[#FAF8F5] text-[10px] text-[#7C726A] font-extrabold"><th class="py-1 px-2">Token</th><th class="py-1 px-2">真實姓名</th><th class="py-1 px-2">電話</th><th class="py-1 px-2">LINE</th></tr></thead>
+                            <tbody>${previewHtml}</tbody>
+                        </table>
+                    </div>
+                ` : ''}
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="cancelPendingLocalVaultPreview()" class="px-3 py-1.5 rounded-lg border border-[#EAE4DC] bg-white text-[#7C726A] font-bold text-[11px] cursor-pointer">取消</button>
+                    ${diag.ok ? `<button type="button" onclick="confirmPendingLocalVaultLoad()" class="px-3.5 py-1.5 rounded-lg bg-[#2E7D32] text-white font-bold text-[11px] cursor-pointer">✅ 確認掛載 ${diag.validCount} 筆至本機記憶體</button>` : ''}
+                </div>
+            `;
+            box.classList.remove('hidden');
         } catch (err) {
             window.showToast(`讀取本機對照 CSV 失敗：${err.message || err}`, 'error');
         } finally {
@@ -4136,6 +4255,7 @@ window.handleClearLocalVault = function() {
     if (window.CrmLocalVault && typeof window.CrmLocalVault.clearVault === 'function') {
         window.CrmLocalVault.clearVault();
     }
+    window.cancelPendingLocalVaultPreview();
     window.updateLocalVaultUiState();
     window.renderClientTable();
     if (window.currentDetailClientId) {
@@ -4147,6 +4267,83 @@ window.handleClearLocalVault = function() {
     window.showToast('已清除瀏覽器記憶體中的老師私有對照表。', 'info');
 };
 
+window.confirmPendingDeidentifiedSync = function() {
+    if (!window.pendingDeidentifiedUpload) return;
+    const { profiles } = window.pendingDeidentifiedUpload;
+    window.cancelPendingDeidentifiedPreview();
+    if (!profiles || !profiles.length) return;
+
+    if (!Array.isArray(window.clientsData)) window.clientsData = [];
+    let added = 0;
+    let updated = 0;
+
+    profiles.forEach(p => {
+        const existing = window.clientsData.find(c =>
+            c.tokenId === p.tokenId || c.id === p.clientCode
+        );
+        if (existing) {
+            existing.tenantId = p.tenantId || existing.tenantId;
+            existing.gender = p.gender || existing.gender;
+            existing.ageGroup = p.ageGroup || existing.ageGroup;
+            existing.region = p.region || existing.region;
+            existing.bodyLight = p.bodyLight || existing.bodyLight;
+            existing.mindLight = p.mindLight || existing.mindLight;
+            existing.tags = p.tags.length ? p.tags : existing.tags;
+            existing.radar = p.radar || existing.radar;
+            existing.isRedLocked = `${existing.bodyLight} ${existing.mindLight}`.includes('🔴');
+            if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(existing);
+            if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(existing);
+            updated++;
+        } else {
+            const isRed = `${p.bodyLight} ${p.mindLight}`.includes('🔴');
+            const tenantObj = (window.TENANTS_DATABASE || []).find(t => t.id === p.tenantId);
+            const newClient = {
+                id: p.clientCode,
+                tokenId: p.tokenId,
+                tenantId: p.tenantId,
+                tenantName: tenantObj ? `${tenantObj.id} ${tenantObj.name.replace(/據點|中心/g, '').slice(0, 3)}` : p.tenantId,
+                gender: p.gender,
+                ageGroup: p.ageGroup,
+                region: p.region,
+                bodyLight: p.bodyLight,
+                mindLight: p.mindLight,
+                isRedLocked: isRed,
+                tags: p.tags,
+                radar: p.radar,
+                history: '由第 2 層去識別化 CSV 匯入（已強制剝除所有真實個資）',
+                consentAccepted: p.consentAccepted,
+                consentVersion: 'v3.5-2026',
+                timeline: [
+                    {
+                        date: `${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`,
+                        source: '第 2 層去識別匯入',
+                        riskIndex: isRed ? 82 : (p.bodyLight.includes('🟡') ? 54 : 26),
+                        nervousness: 45,
+                        sadness: 30,
+                        anger: 20,
+                        bodyLevel: p.bodyLight.includes('🔴') ? 'red' : (p.bodyLight.includes('🟡') ? 'yellow' : 'green'),
+                        mindLevel: p.mindLight.includes('🔴') ? 'red' : (p.mindLight.includes('🟡') ? 'yellow' : 'green'),
+                        note: '去識別化軟標籤匯入',
+                        recommendedAction: '身心靈平衡追蹤'
+                    }
+                ]
+            };
+            if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(newClient);
+            window.clientsData.push(newClient);
+            if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(newClient);
+            added++;
+        }
+    });
+
+    window.saveAllToLocalStorage();
+    window.syncAllClientSelects();
+    window.renderClientTable();
+    window.renderMatchingView();
+    window.renderIncentiveView();
+    window.renderAnalyticsView();
+    window.showToast(`已完成第 2 層去識別化匯入：新增 ${added} 筆、更新 ${updated} 筆（已強制過濾真實個資）。`, 'success');
+};
+
 window.handleDeidentifiedSyncFileSelect = function(event) {
     const file = event?.target?.files?.[0];
     if (!file) return;
@@ -4155,80 +4352,48 @@ window.handleDeidentifiedSyncFileSelect = function(event) {
         try {
             const text = String(reader.result || '');
             const profiles = window.CrmLocalVault?.parseDeidentifiedSyncCsv?.(text) || [];
-            if (!profiles.length) {
-                window.showToast('未偵測到可匯入的去識別化資料列，請確認使用第 2 層去識別化分頁匯出 CSV。', 'warning');
+            const diag = window.CrmLocalVault?.inspectDeidentifiedCsv?.(text);
+            const box = document.getElementById('deidentifiedPreviewBox');
+            if (!diag || !box) {
+                if (!profiles.length) {
+                    window.showToast('未偵測到可匯入的去識別化資料列，請確認使用第 2 層去識別化分頁匯出 CSV。', 'warning');
+                    return;
+                }
+                window.pendingDeidentifiedUpload = { profiles, fileName: file.name };
+                window.confirmPendingDeidentifiedSync();
                 return;
             }
+            window.pendingDeidentifiedUpload = diag.ok ? { profiles, fileName: file.name } : null;
+            const strippedNotice = diag.strippedPiiColumns.length
+                ? `<div class="p-2 rounded-lg bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] text-[11px] font-bold">🛡️ 已自動偵測並強制剝除個資欄位：${escapeHtml(diag.strippedPiiColumns.join('、'))}（絕不進入中台）</div>`
+                : `<div class="text-[11px] text-[#2E7D32] font-bold">✅ 檔案純淨，未含任何姓名或電話欄位</div>`;
+            const previewHtml = diag.previewRows.map(p => `
+                <tr class="border-t border-[#F0EBE1] text-[11px]">
+                    <td class="py-1.5 px-2 font-mono font-bold text-[#8C76A6]">${escapeHtml(p.tokenId)}</td>
+                    <td class="py-1.5 px-2">${escapeHtml(p.tenantId)}</td>
+                    <td class="py-1.5 px-2">${escapeHtml(p.bodyLight)} / ${escapeHtml(p.mindLight)}</td>
+                    <td class="py-1.5 px-2 truncate max-w-[200px]">${escapeHtml((p.tags || []).join(', '))}</td>
+                </tr>
+            `).join('');
 
-            if (!Array.isArray(window.clientsData)) window.clientsData = [];
-            let added = 0;
-            let updated = 0;
-
-            profiles.forEach(p => {
-                const existing = window.clientsData.find(c =>
-                    c.tokenId === p.tokenId || c.id === p.clientCode
-                );
-                if (existing) {
-                    existing.tenantId = p.tenantId || existing.tenantId;
-                    existing.gender = p.gender || existing.gender;
-                    existing.ageGroup = p.ageGroup || existing.ageGroup;
-                    existing.region = p.region || existing.region;
-                    existing.bodyLight = p.bodyLight || existing.bodyLight;
-                    existing.mindLight = p.mindLight || existing.mindLight;
-                    existing.tags = p.tags.length ? p.tags : existing.tags;
-                    existing.radar = p.radar || existing.radar;
-                    existing.isRedLocked = `${existing.bodyLight} ${existing.mindLight}`.includes('🔴');
-                    if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(existing);
-                    if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(existing);
-                    updated++;
-                } else {
-                    const isRed = `${p.bodyLight} ${p.mindLight}`.includes('🔴');
-                    const tenantObj = (window.TENANTS_DATABASE || []).find(t => t.id === p.tenantId);
-                    const newClient = {
-                        id: p.clientCode,
-                        tokenId: p.tokenId,
-                        tenantId: p.tenantId,
-                        tenantName: tenantObj ? `${tenantObj.id} ${tenantObj.name.replace(/據點|中心/g, '').slice(0, 3)}` : p.tenantId,
-                        gender: p.gender,
-                        ageGroup: p.ageGroup,
-                        region: p.region,
-                        bodyLight: p.bodyLight,
-                        mindLight: p.mindLight,
-                        isRedLocked: isRed,
-                        tags: p.tags,
-                        radar: p.radar,
-                        history: '由第 2 層去識別化 CSV 匯入（已強制剝除所有真實個資）',
-                        consentAccepted: p.consentAccepted,
-                        consentVersion: 'v3.5-2026',
-                        timeline: [
-                            {
-                                date: `${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(new Date().getDate()).padStart(2, '0')}`,
-                                source: '第 2 層去識別匯入',
-                                riskIndex: isRed ? 82 : (p.bodyLight.includes('🟡') ? 54 : 26),
-                                nervousness: 45,
-                                sadness: 30,
-                                anger: 20,
-                                bodyLevel: p.bodyLight.includes('🔴') ? 'red' : (p.bodyLight.includes('🟡') ? 'yellow' : 'green'),
-                                mindLevel: p.mindLight.includes('🔴') ? 'red' : (p.mindLight.includes('🟡') ? 'yellow' : 'green'),
-                                note: '去識別化軟標籤匯入',
-                                recommendedAction: '身心靈平衡追蹤'
-                            }
-                        ]
-                    };
-                    if (typeof rebuildClientPrescription === 'function') rebuildClientPrescription(newClient);
-                    window.clientsData.push(newClient);
-                    if (typeof window.crmCloudSaveProfile === 'function') window.crmCloudSaveProfile(newClient);
-                    added++;
-                }
-            });
-
-            window.saveAllToLocalStorage();
-            window.syncAllClientSelects();
-            window.renderClientTable();
-            window.renderMatchingView();
-            window.renderIncentiveView();
-            window.renderAnalyticsView();
-            window.showToast(`已完成第 2 層去識別化匯入：新增 ${added} 筆、更新 ${updated} 筆（已強制過濾真實個資）。`, 'success');
+            box.innerHTML = `
+                <div class="font-extrabold text-[#3D3531]">🔍 第 2 層去識別化預覽：${escapeHtml(file.name)}（共 ${diag.totalRows} 列，可同步 ${diag.validCount} 筆）</div>
+                ${strippedNotice}
+                ${diag.missingColumns.length ? `<div class="p-2 rounded-lg bg-[#FFEBEE] text-[#C62828] text-[11px] font-bold">❌ 缺少必要識別欄位：${escapeHtml(diag.missingColumns.join('、'))}</div>` : ''}
+                ${diag.previewRows.length ? `
+                    <div class="overflow-x-auto rounded-lg border border-[#F0EBE1]">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-[#FAF8F5] text-[10px] text-[#7C726A] font-extrabold"><th class="py-1 px-2">Token</th><th class="py-1 px-2">據點</th><th class="py-1 px-2">燈號</th><th class="py-1 px-2">非醫療軟標籤</th></tr></thead>
+                            <tbody>${previewHtml}</tbody>
+                        </table>
+                    </div>
+                ` : ''}
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="cancelPendingDeidentifiedPreview()" class="px-3 py-1.5 rounded-lg border border-[#EAE4DC] bg-white text-[#7C726A] font-bold text-[11px] cursor-pointer">取消</button>
+                    ${diag.ok ? `<button type="button" onclick="confirmPendingDeidentifiedSync()" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold text-[11px] cursor-pointer">✅ 確認匯入 ${diag.validCount} 筆去識別化個案</button>` : ''}
+                </div>
+            `;
+            box.classList.remove('hidden');
         } catch (err) {
             window.showToast(`去識別化匯入失敗：${err.message || err}`, 'error');
         } finally {
@@ -4236,6 +4401,229 @@ window.handleDeidentifiedSyncFileSelect = function(event) {
         }
     };
     reader.readAsText(file, 'utf-8');
+};
+
+// ===== 階段 1：標準身心靈標籤晶片選擇器 =====
+window.STANDARD_HOLISTIC_TAGS = [
+    { group: '狀態', tags: ['#狀態:夜眠淺眠', '#狀態:心緒緊繃', '#狀態:步調緊湊', '#狀態:肌力需保養'] },
+    { group: '生活', tags: ['#生活:久坐僵硬', '#生活:作息偏晚', '#生活:補水提醒'] },
+    { group: '興趣', tags: ['#興趣:頌缽靜心', '#興趣:手盤音頻', '#興趣:花草茶席', '#興趣:芳療舒壓', '#興趣:園藝綠療', '#興趣:正念伸展'] }
+];
+
+window.renderTagChipPicker = function(containerId, inputId) {
+    const container = document.getElementById(containerId);
+    const input = document.getElementById(inputId);
+    if (!container || !input) return;
+
+    const currentSet = new Set(
+        String(input.value || '')
+            .split(/[,，、|]+/)
+            .map(t => t.trim())
+            .filter(Boolean)
+            .map(t => (t.startsWith('#') ? t : `#${t}`))
+    );
+
+    container.innerHTML = window.STANDARD_HOLISTIC_TAGS.map(grp => `
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-extrabold text-[#8C827A] shrink-0">${escapeHtml(grp.group)}：</span>
+            ${grp.tags.map(tag => {
+                const active = currentSet.has(tag) || currentSet.has(`#${tag.replace(/^#[^:]+:/, '')}`) || String(input.value || '').includes(tag.replace(/^#[^:]+:/, ''));
+                const cls = active
+                    ? 'bg-[#8C76A6] text-white border-[#8C76A6]'
+                    : 'bg-white text-[#5A4634] border-[#EAE4DC] hover:bg-[#FAF8F5]';
+                return `<button type="button" onclick="toggleTagChip('${escapeHtml(inputId)}', '${escapeHtml(tag)}', '${escapeHtml(containerId)}')" class="px-2 py-0.5 border rounded-lg text-[10px] font-bold transition-all cursor-pointer ${cls}">${escapeHtml(tag)}</button>`;
+            }).join('')}
+        </div>
+    `).join('');
+};
+
+window.toggleTagChip = function(inputId, tag, containerId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const rawList = String(input.value || '')
+        .split(/[,，、|]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+    const shortName = tag.replace(/^#[^:]+:/, '');
+    const existsIdx = rawList.findIndex(item => item === tag || item === `#${shortName}` || item === shortName);
+    if (existsIdx >= 0) {
+        rawList.splice(existsIdx, 1);
+    } else {
+        rawList.push(tag);
+    }
+    input.value = rawList.join(', ');
+    window.renderTagChipPicker(containerId, inputId);
+};
+
+window.fillSampleAddClient = function() {
+    const region = document.getElementById('newClientRegionInput');
+    const tags = document.getElementById('newClientTagsInput');
+    const warn = document.getElementById('addClientPiiWarning');
+    if (region) region.value = '文山';
+    if (tags) tags.value = '#狀態:夜眠淺眠, #生活:久坐僵硬, #興趣:頌缽靜心';
+    if (warn) {
+        warn.classList.add('hidden');
+        warn.innerText = '';
+    }
+    window.renderTagChipPicker('addClientTagChips', 'newClientTagsInput');
+    window.showToast('已填入標準去識別化範例（無任何真實個資）。', 'info');
+};
+
+window.fillSampleAddCourse = function() {
+    const title = document.getElementById('newCourseTitle');
+    const price = document.getElementById('newCoursePrice');
+    const tags = document.getElementById('newCourseTags');
+    const desc = document.getElementById('newCourseDesc');
+    if (title) title.value = '432Hz 頌缽靜心與花草舒壓茶席';
+    if (price) price.value = '1800';
+    if (tags) tags.value = '#狀態:夜眠淺眠, #狀態:心緒緊繃, #興趣:頌缽靜心, #興趣:花草茶席';
+    if (desc) desc.value = '結合溫潤頌缽共振與草本茶飲交流，協助夥伴釋放日常步調緊繃，找回平穩身心節奏（非醫療舒壓體驗）。';
+    window.renderTagChipPicker('addCourseTagChips', 'newCourseTags');
+    window.showToast('已填入標準體驗課程範例！', 'info');
+};
+
+// ===== 階段 2：營運操作指南與格式速查 Modal 控制器 =====
+window.switchOpsGuideTab = function(tabKey) {
+    const keys = ['teacher', 'store', 'format'];
+    const activeKey = keys.includes(tabKey) ? tabKey : 'teacher';
+    keys.forEach(k => {
+        const panel = document.getElementById(`opsGuidePanel-${k}`);
+        const btn = document.getElementById(`opsGuideTabBtn-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== activeKey);
+        if (btn) {
+            btn.className = k === activeKey
+                ? 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white shadow-xs cursor-pointer'
+                : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#EAE4DC] text-[#7C726A] hover:bg-[#F0EBE1]/50 cursor-pointer';
+        }
+    });
+};
+
+window.openOpsGuideModal = function(tabKey) {
+    window.switchOpsGuideTab(tabKey || 'teacher');
+    const modal = document.getElementById('opsGuideModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.setAttribute('style', 'display: flex !important;');
+    }
+};
+
+window.closeOpsGuideModal = function() {
+    const modal = document.getElementById('opsGuideModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('style', 'display: none !important;');
+    }
+};
+
+window.copyGuideExample = function(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => {
+            window.showToast(`已複製範例：「${text}」`, 'success');
+        }).catch(() => {
+            window.showToast(`範例內容：${text}`, 'info');
+        });
+    } else {
+        window.showToast(`範例內容：${text}`, 'info');
+    }
+};
+
+// ===== 階段 3：正式營運開張精靈與模式徽章控制器 =====
+window.updateOperatingModeBadge = function() {
+    const badge = document.getElementById('operatingModeBadge');
+    if (!badge) return;
+    if (window.operatingMode === 'live') {
+        badge.innerText = '🟢 正式營運模式';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] shrink-0';
+    } else {
+        badge.innerText = '🧪 示範練習模式';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF8E1] border border-[#FFE082] text-[#E65100] shrink-0';
+    }
+};
+
+window.goLiveWizardStep = function(stepNum) {
+    [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`goLiveStep-${n}`);
+        if (el) el.classList.toggle('hidden', n !== stepNum);
+    });
+};
+
+window.openGoLiveWizardModal = function() {
+    window.goLiveWizardStep(1);
+    const modal = document.getElementById('goLiveWizardModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.setAttribute('style', 'display: flex !important;');
+    }
+};
+
+window.closeGoLiveWizardModal = function() {
+    const modal = document.getElementById('goLiveWizardModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.setAttribute('style', 'display: none !important;');
+    }
+};
+
+window.executeGoLiveInitialization = function() {
+    const tenantId = (document.getElementById('goLiveTenantId')?.value || '').trim().toUpperCase() || 'S01';
+    const tenantName = (document.getElementById('goLiveTenantName')?.value || '').trim();
+    const leader = (document.getElementById('goLiveTenantLeader')?.value || '').trim() || '據點主理人';
+    const region = (document.getElementById('goLiveTenantRegion')?.value || '').trim() || '台北';
+    const specialty = (document.getElementById('goLiveTenantSpecialty')?.value || '').trim() || '頌缽靜心, 植萃芳療';
+
+    if (!tenantName) {
+        window.showToast('請輸入第 1 間正式據點名稱！', 'warning');
+        return false;
+    }
+
+    const wantBackup = Boolean(document.getElementById('goLiveBackupCheck')?.checked);
+    if (wantBackup && typeof window.exportBackupJson === 'function') {
+        window.exportBackupJson();
+    }
+
+    window.TENANTS_DATABASE = [
+        {
+            id: tenantId,
+            name: tenantName,
+            leader,
+            region,
+            specialty,
+            desc: '一點路 Source 31 正式營運據點，提供身心靈非醫療陪伴與社區舒壓課程服務。',
+            status: '🟢 正式營運中'
+        }
+    ];
+    window.clientsData = [];
+    window.COURSES_DATABASE = [];
+    window.REFERRAL_ORDERS = [];
+    window.MATCHING_LOGS = [`[${new Date().toLocaleTimeString('zh-TW', { hour12: false })}] [正式開張] 已清空示範資料，啟用正式據點 ${tenantId} ${tenantName}。`];
+    window.MESH_BROADCASTS = [];
+    window.MEDICAL_REFERRALS = [];
+    window.analyticsStats = { multimodalCount: 0, ocrCount: 0 };
+    window.operatingMode = 'live';
+    window.currentTenantId = tenantId;
+    window.currentTagFilter = 'ALL';
+
+    window.saveAllToLocalStorage();
+    window.updateOperatingModeBadge();
+    window.syncTenantSelects();
+    window.syncAllClientSelects();
+    window.changeTenantContext(tenantId);
+    window.filterClientByTag('ALL');
+    window.renderCoursesGrid();
+    window.renderEcoDirectory();
+    window.renderMatchingView();
+    window.renderIncentiveView();
+    window.renderTenantsList();
+    window.renderMeshBroadcasts();
+    window.renderAnalyticsView();
+
+    const sumEl = document.getElementById('goLiveSuccessSummary');
+    if (sumEl) {
+        sumEl.innerText = `示範資料已清空，已啟用正式據點「${tenantId} ${tenantName}」（主理人：${leader}）。`;
+    }
+    window.goLiveWizardStep(3);
+    window.showToast(`🎉 已切換為正式營運模式並建立據點 ${tenantId}！`, 'success');
+    return true;
 };
 
 // ===== Esc 鍵關閉 Modal =====
@@ -4252,6 +4640,8 @@ document.addEventListener('keydown', (e) => {
     window.closeMedicalReferralModal();
     window.closeExpertRulesModal();
     window.closeLocalVaultModal();
+    window.closeOpsGuideModal();
+    window.closeGoLiveWizardModal();
     if (typeof window.closeCrmLoginModal === 'function') window.closeCrmLoginModal();
     if (typeof window.closeManageMemberModal === 'function') window.closeManageMemberModal();
 });
@@ -4262,6 +4652,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (window.clientsData || []).forEach(c => {
         if (!c.aiPrescription) rebuildClientPrescription(c);
     });
+    window.updateOperatingModeBadge();
     window.updateLocalVaultUiState();
     window.syncTenantSelects();
     window.syncAllClientSelects();

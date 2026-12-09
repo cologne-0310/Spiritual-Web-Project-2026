@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261130e">
+    <link rel="stylesheet" href="crm-style.css?v=20261209a">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -68,6 +68,13 @@
                         <option value="B3">🏪 B3 : 綠野樂活身心交流館 (台中西屯)</option>
                     </select>
                 </div>
+
+                <!-- 🧭 營運操作指南與格式速查 -->
+                <button type="button" onclick="openOpsGuideModal()" id="openOpsGuideBtn"
+                    class="px-3 py-1.5 bg-[#FAF8F5] hover:bg-[#F0EBE1] border border-[#EAE4DC] text-[#3D3531] font-extrabold text-xs rounded-2xl shadow-2xs flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap">
+                    <span>🧭</span>
+                    <span>操作指南</span>
+                </button>
 
                 <!-- Google + LINE 店家與老師雙軌登入控制區 -->
                 <div id="crmAuthActionArea" class="flex items-center shrink-0">
@@ -237,6 +244,8 @@
                     <div class="flex items-center space-x-2.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                         <p class="text-xs font-bold text-[#3D3531] flex flex-wrap items-center gap-2 min-w-0">
+                            <span id="operatingModeBadge"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF8E1] border border-[#FFE082] text-[#E65100] shrink-0">🧪 示範練習模式</span>
                             <span id="sandboxModeLabel">☁️ 雙層解耦雲端連線模式 (Privacy-by-Design)</span>
                             <span id="sandboxSubBadge"
                                 class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5E9] text-[#2E7D32] shrink-0">去識別化中轉池同步</span>
@@ -260,6 +269,10 @@
                         <button onclick="resetDemoData()"
                             class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FFEBEE] hover:text-[#C62828] text-[#8C827A] font-bold text-xs rounded-xl transition-all shrink-0 cursor-pointer">
                             🔄 重置示範資料
+                        </button>
+                        <button id="openGoLiveBtn" onclick="openGoLiveWizardModal()"
+                            class="px-3 py-1.5 bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all shrink-0 cursor-pointer">
+                            🚀 正式開張設定
                         </button>
                     </div>
                 </div>
@@ -1881,10 +1894,20 @@
                     </div>
                 </div>
 
-                <div class="space-y-1">
-                    <label class="block text-[#7C726A] font-bold">身心靈生活標籤 (用逗號分開)：</label>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-[#7C726A] font-bold">身心靈生活標籤（直接點選下方晶片，或以逗號分開）：</label>
+                        <button type="button" onclick="fillSampleAddClient()"
+                            class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#FAF8F5] text-[#8C76A6] text-[10px] font-extrabold rounded-lg cursor-pointer shrink-0">
+                            ✨ 填入示範
+                        </button>
+                    </div>
                     <input type="text" id="newClientTagsInput" value="#狀態:夜眠淺眠, #生活:久坐僵硬"
+                        oninput="renderTagChipPicker('addClientTagChips', 'newClientTagsInput')"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-xl px-3.5 py-2 font-bold text-xs text-[#3D3531] focus:outline-none">
+                    <div id="addClientTagChips" class="space-y-1.5 pt-1"></div>
+                    <p class="text-[10px] text-[#8C827A] font-medium">⚠️ 請勿在此欄或區域欄輸入真實姓名、手機號碼或 Email（個資請存老師私人試算表）。</p>
+                    <div id="addClientPiiWarning" class="hidden p-2.5 rounded-xl bg-[#FFEBEE] border border-[#FFCDD2] text-[#C62828] text-[11px] font-bold"></div>
                 </div>
 
                 <!-- 前置個資去識別化授權條款 (v3.5-2026) -->
@@ -2158,10 +2181,18 @@
                         </div>
                     </div>
                 </div>
-                <div>
-                    <label class="block font-bold text-[#7C726A] mb-1">適合對象 / 身心靈生活標籤 (用逗號隔開)</label>
-                    <input type="text" id="newCourseTags" placeholder="例如：夜眠淺眠, 心緒緊繃, 久坐僵硬, 情緒舒壓活動"
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block font-bold text-[#7C726A]">適合對象 / 身心靈生活標籤（點選下方晶片加入，影響 PUCT 推薦精準度）</label>
+                        <button type="button" onclick="fillSampleAddCourse()"
+                            class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#FAF8F5] text-[#D99B4E] text-[10px] font-extrabold rounded-lg cursor-pointer shrink-0">
+                            ✨ 填入體驗課範例
+                        </button>
+                    </div>
+                    <input type="text" id="newCourseTags" placeholder="例如：#狀態:夜眠淺眠, #狀態:心緒緊繃, #興趣:頌缽靜心"
+                        oninput="renderTagChipPicker('addCourseTagChips', 'newCourseTags')"
                         class="w-full bg-[#FAF8F5] border border-[#F0EBE1] rounded-2xl px-4 py-2.5 font-bold text-[#3D3531]">
+                    <div id="addCourseTagChips" class="space-y-1.5 pt-0.5"></div>
                 </div>
                 <div>
                     <label class="block font-bold text-[#7C726A] mb-1">課程特色與非醫療舒壓體驗介紹</label>
@@ -2433,6 +2464,7 @@
                             🧹 立即清除本機記憶體對照
                         </button>
                     </div>
+                    <div id="localVaultPreviewBox" class="hidden p-3 rounded-xl bg-white border border-[#EAE4DC] space-y-2"></div>
                 </div>
 
                 <!-- 區塊 3：同步第 2 層去識別化軟標籤 -->
@@ -2448,6 +2480,7 @@
                         <span>☁️ 選取第 2 層去識別化 CSV 匯入個案列表</span>
                         <input id="deidentifiedSyncCsvInput" type="file" accept=".csv,text/csv" onchange="handleDeidentifiedSyncFileSelect(event)" class="hidden">
                     </label>
+                    <div id="deidentifiedPreviewBox" class="hidden p-3 rounded-xl bg-white border border-[#EAE4DC] space-y-2"></div>
                 </div>
             </div>
             <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end">
@@ -2682,16 +2715,288 @@
         </div>
     </div>
 
+    <!-- 7. 營運操作指南與資料格式速查 Modal (#opsGuideModal) -->
+    <div id="opsGuideModal" onclick="if(event.target===this) closeOpsGuideModal()"
+        class="hidden fixed inset-0 z-[72] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-3xl w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#8C76A6]/15 to-[#D99B4E]/15 flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#8C76A6] to-[#D99B4E] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>🧭</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">一點路 (Source 31) 實戰營運操作指南 &amp; 格式速查</h3>
+                        <p class="text-[11px] text-[#7C726A] font-medium">不用背格式、依角色 3 步驟即可上工（100% 非醫療身心靈覺察規範）</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="teacher-guide.html" target="_blank" rel="noopener noreferrer"
+                        class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FAF8F5] text-[#3D3531] font-bold text-[11px] rounded-xl whitespace-nowrap">
+                        🖨️ 開啟 A4 列印版手冊
+                    </a>
+                    <button type="button" onclick="closeOpsGuideModal()"
+                        class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <!-- 角色切換 Tabs -->
+            <div class="px-5 pt-4 pb-2 bg-[#FAF8F5] border-b border-[#F0EBE1] flex flex-wrap gap-2">
+                <button type="button" id="opsGuideTabBtn-teacher" onclick="switchOpsGuideTab('teacher')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white shadow-xs cursor-pointer">
+                    👩‍🏫 合作老師日常 (3 步驟)
+                </button>
+                <button type="button" id="opsGuideTabBtn-store" onclick="switchOpsGuideTab('store')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#EAE4DC] text-[#7C726A] hover:bg-[#F0EBE1]/50 cursor-pointer">
+                    🏪 店家／據點管理 (3 步驟)
+                </button>
+                <button type="button" id="opsGuideTabBtn-format" onclick="switchOpsGuideTab('format')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#EAE4DC] text-[#7C726A] hover:bg-[#F0EBE1]/50 cursor-pointer">
+                    📋 資料格式速查表
+                </button>
+            </div>
+
+            <div class="p-5 max-h-[68vh] overflow-y-auto text-xs space-y-4">
+                <!-- Panel 1: 合作老師日常 -->
+                <div id="opsGuidePanel-teacher" class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 1：把學員真實姓名／電話留在您自己的私人 Google 試算表</div>
+                            <p class="text-[11px] text-[#7C726A]">建立試算表副本（維持「僅限自己存取」），填入據點代碼與流水編號即自動生出 <code class="font-mono text-[#8C76A6]">Token_XXXX</code>；在 CRM 要看姓名時再匯出 CSV 本機掛載（0 位元組上傳雲端）。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); openLocalVaultModal();"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#E8F5E9] text-[#2E7D32] font-bold rounded-xl shrink-0 cursor-pointer">
+                            🔐 前往本機對照庫 ➔
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 2：用「15 秒口述小卡」或直接貼對話紀錄（免背任何格式）</div>
+                            <p class="text-[11px] text-[#7C726A]">說或貼：「Token_C001 這週睡不太沉、肩頸僵硬，喜歡頌缽與花草茶」，Gemini AI 會自動抽出非醫療身心靈軟標籤與三色燈號。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); switchTab('nlp');"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#F3E5F5] text-[#8C76A6] font-bold rounded-xl shrink-0 cursor-pointer">
+                            🧠 前往 AI 多模態台 ➔
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 3：引導學員填寫「雙軌問卷」與「五驅動雷達」</div>
+                            <p class="text-[11px] text-[#7C726A]">全點選評分與滑桿操作，不須任何格式輸入；提交後自動繪製個人歷史波動折線圖，並列入 P-Value 改善成效統計。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); switchTab('survey');"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FFEBEE] text-[#D86979] font-bold rounded-xl shrink-0 cursor-pointer">
+                            📋 前往評估量表 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel 2: 店家／據點管理 -->
+                <div id="opsGuidePanel-store" class="hidden space-y-3">
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 1：上架據點體驗課程並點選適合標籤</div>
+                            <p class="text-[11px] text-[#7C726A]">預設採用 SITI V3.5 四方分潤架構（承接據點 80% / 轉介 10% / 協助 5% / 平台中台 5%），點選標籤晶片即可精準配對。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); openAddCourseModal();"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FFF8E1] text-[#D99B4E] font-bold rounded-xl shrink-0 cursor-pointer">
+                            🎓 上架新課程 ➔
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 2：使用 MCTS / PUCT 高關懷排程進行跨店媒合</div>
+                            <p class="text-[11px] text-[#7C726A]">系統自動計算 PUCT 分數置頂最需關懷學員；黃／綠燈可一鍵傳接跨店體驗，紅燈個案則自動鎖定商業派單。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); switchTab('matching');"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#E8F5E9] text-[#2E7D32] font-bold rounded-xl shrink-0 cursor-pointer">
+                            🤝 前往媒合管理 ➔
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="font-extrabold text-[#3D3531]">步驟 3：檢視 P-Value 審計與 RO/TI/TS 協作貢獻表</div>
+                            <p class="text-[11px] text-[#7C726A]">每月可查看據點利他轉介 (RO)、承接改善 (TI) 與滿意度 (TS) 佔比，並一鍵匯出 SITI V3.5 JSON 審計報告。</p>
+                        </div>
+                        <button type="button" onclick="closeOpsGuideModal(); switchTab('incentive');"
+                            class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#F3E5F5] text-[#8C76A6] font-bold rounded-xl shrink-0 cursor-pointer">
+                            💰 前往分潤審計 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel 3: 資料格式速查表 -->
+                <div id="opsGuidePanel-format" class="hidden table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
+                    <table class="crm-table w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="bg-[#FAF8F5] border-b border-[#EAE4DC] text-[#7C726A] text-[11px] font-extrabold">
+                                <th class="py-2.5 px-3">欄位／入口名稱</th>
+                                <th class="py-2.5 px-3">格式規則</th>
+                                <th class="py-2.5 px-3">正確範例</th>
+                                <th class="py-2.5 px-3 text-center">動作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#F0EBE1] text-[11px] text-[#3D3531]">
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">流水編號 &amp; Token</td>
+                                <td class="py-2.5 px-3">私人表填 <code class="font-mono">1</code> 或 <code class="font-mono">C011</code></td>
+                                <td class="py-2.5 px-3 font-mono text-[#8C76A6]">Token_B1_001</td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" onclick="copyGuideExample('Token_B1_001')" class="px-2 py-1 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg text-[10px] font-bold cursor-pointer">📋 複製</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">私人表軟標籤欄</td>
+                                <td class="py-2.5 px-3">用直線 <code class="font-mono">|</code> 分隔</td>
+                                <td class="py-2.5 px-3 font-mono">夜眠淺眠|心緒緊繃|頌缽靜心</td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" onclick="copyGuideExample('夜眠淺眠|心緒緊繃|頌缽靜心')" class="px-2 py-1 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg text-[10px] font-bold cursor-pointer">📋 複製</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">五驅動自評欄</td>
+                                <td class="py-2.5 px-3">斜線分隔 5 數 (0~100)</td>
+                                <td class="py-2.5 px-3 font-mono">60/55/70/65/50</td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" onclick="copyGuideExample('60/55/70/65/50')" class="px-2 py-1 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg text-[10px] font-bold cursor-pointer">📋 複製</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">CRM 新增個案/課程標籤</td>
+                                <td class="py-2.5 px-3">點選晶片或逗號分隔</td>
+                                <td class="py-2.5 px-3 font-mono">#狀態:夜眠淺眠, #興趣:頌缽靜心</td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" onclick="copyGuideExample('#狀態:夜眠淺眠, #興趣:頌缽靜心')" class="px-2 py-1 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg text-[10px] font-bold cursor-pointer">📋 複製</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">15 秒口述小卡</td>
+                                <td class="py-2.5 px-3">自然口語（無須格式）</td>
+                                <td class="py-2.5 px-3">Token_C011 這週睡不好且肩頸僵硬，喜歡花草茶與頌缽</td>
+                                <td class="py-2.5 px-3 text-center"><button type="button" onclick="copyGuideExample('Token_C011 這週睡不好且肩頸僵硬，喜歡花草茶與頌缽')" class="px-2 py-1 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg text-[10px] font-bold cursor-pointer">📋 複製</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 px-3 font-bold">課程四方分潤結構</td>
+                                <td class="py-2.5 px-3">承接80% / 轉介10% / 協作5% / 平台5%</td>
+                                <td class="py-2.5 px-3 font-mono">80/10/5/5 (合計 100%)</td>
+                                <td class="py-2.5 px-3 text-center"><span class="text-[10px] text-[#2E7D32] font-bold">系統預設</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#F0EBE1] bg-[#FAF8F5] flex justify-end">
+                <button type="button" onclick="closeOpsGuideModal()"
+                    class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold text-xs cursor-pointer">關閉指南</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. 正式營運開張精靈 Modal (#goLiveWizardModal) -->
+    <div id="goLiveWizardModal" onclick="if(event.target===this) closeGoLiveWizardModal()"
+        class="hidden fixed inset-0 z-[74] overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-[#EAE4DC] overflow-hidden animate-fadeIn">
+            <div class="p-5 border-b border-[#F0EBE1] bg-gradient-to-r from-[#D86979]/15 to-[#8C76A6]/15 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#D86979] to-[#8C76A6] text-white flex items-center justify-center font-bold shrink-0">
+                        <span>🚀</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#3D3531]">正式營運開張精靈（清空示範資料 ➔ 正式啟用）</h3>
+                        <p class="text-[11px] text-[#7C726A] font-medium">3 步驟建立您的第 1 間真實據點並進入乾淨的正式資料庫</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGoLiveWizardModal()"
+                    class="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center text-[#7C726A] font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs">
+                <!-- Step 1 -->
+                <div id="goLiveStep-1" class="space-y-3">
+                    <div class="p-3.5 rounded-2xl bg-[#FFF8E1] border border-[#FFE082] text-[#795548] space-y-1.5 leading-relaxed">
+                        <div class="font-extrabold text-[#E65100]">步驟 1 / 3：安全備份與清空系統示範資料</div>
+                        <p>將清除系統預設的示範資料（<code class="font-mono">C001～C010</code> 個案、示範據點 <code class="font-mono">B1～B3</code>、示範課程與示範訂單），避免真實會員與展示數據混淆。</p>
+                        <p class="text-[11px] font-bold text-[#2E7D32]">✅ 會保留：您的 Google / LINE 登入授權狀態、Google Sheets 專家對策資料庫與老師本機對照設定。</p>
+                    </div>
+                    <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] cursor-pointer font-bold text-[#3D3531]">
+                        <input id="goLiveBackupCheck" type="checkbox" checked class="accent-[#8C76A6]">
+                        <span>清空前先自動下載一份目前資料的 JSON 備份（推薦）</span>
+                    </label>
+                    <p class="text-[11px] text-[#8C827A]">💡 提醒：日後若要向審查委員展示，隨時可點擊「🔄 重置示範資料」切回示範練習模式。</p>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <button type="button" onclick="closeGoLiveWizardModal()" class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">取消</button>
+                        <button type="button" onclick="goLiveWizardStep(2)" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white font-bold shadow-xs cursor-pointer">下一步：設定第 1 間真實據點 ➔</button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="goLiveStep-2" class="hidden space-y-3">
+                    <div class="font-extrabold text-[#3D3531]">步驟 2 / 3：設定您的第 1 間正式營運據點</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="block font-bold text-[#7C726A]">據點代碼 *</label>
+                            <input id="goLiveTenantId" type="text" value="S01" placeholder="例：S01"
+                                class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-mono font-bold text-[#3D3531]">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block font-bold text-[#7C726A]">主理人 / 引導師 *</label>
+                            <input id="goLiveTenantLeader" type="text" value="源點主理人" placeholder="例：曾老師"
+                                class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-[#7C726A]">正式據點名稱 *</label>
+                        <input id="goLiveTenantName" type="text" value="一點路 Source 31 文山旗艦中心" placeholder="例：一點路 Source 31 文山旗艦中心"
+                            class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="block font-bold text-[#7C726A]">服務地區</label>
+                            <input id="goLiveTenantRegion" type="text" value="台北文山" placeholder="例：台北文山"
+                                class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block font-bold text-[#7C726A]">核心專長領域</label>
+                            <input id="goLiveTenantSpecialty" type="text" value="頌缽靜心, 植萃芳療, 花草茶席" placeholder="例：頌缽靜心, 芳療舒壓"
+                                class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 font-bold text-[#3D3531]">
+                        </div>
+                    </div>
+                    <div class="pt-2 flex justify-between gap-2">
+                        <button type="button" onclick="goLiveWizardStep(1)" class="px-4 py-2 rounded-xl border border-[#EAE4DC] bg-white text-[#7C726A] font-bold cursor-pointer">← 上一步</button>
+                        <button type="button" onclick="executeGoLiveInitialization()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#2E7D32] to-[#8C76A6] text-white font-bold shadow-xs cursor-pointer">✅ 完成正式開張初始化</button>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="goLiveStep-3" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] space-y-1">
+                        <div class="font-extrabold text-sm">🎉 正式營運模式已就緒！</div>
+                        <p id="goLiveSuccessSummary" class="text-[11px] font-semibold">示範資料已清空，並已啟用您的第 1 間真實營運據點。</p>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="font-extrabold text-[#3D3531] block">下一步建議（可直接點擊執行）：</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="closeGoLiveWizardModal(); openLocalVaultModal();"
+                                class="p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#E8F5E9]/60 text-left space-y-1 cursor-pointer">
+                                <span class="font-extrabold text-[#2E7D32] block">📂 匯入第 1 批名單 CSV</span>
+                                <span class="text-[11px] text-[#7C726A] block">從老師私人試算表匯入第 2 層去識別化軟標籤</span>
+                            </button>
+                            <button type="button" onclick="closeGoLiveWizardModal(); switchTab('matching'); openAddCourseModal();"
+                                class="p-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#FFF8E1]/60 text-left space-y-1 cursor-pointer">
+                                <span class="font-extrabold text-[#D99B4E] block">🎓 上架第 1 堂真實體驗課</span>
+                                <span class="text-[11px] text-[#7C726A] block">讓各據點與引導師可開始進行跨店媒合</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pt-2 flex justify-end">
+                        <button type="button" onclick="closeGoLiveWizardModal()" class="px-5 py-2 rounded-xl bg-[#3D3531] text-white font-bold cursor-pointer">開始正式營運 ➔</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 非阻塞 Toast 通知容器 -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
     <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261130e"></script>
-    <script src="crm-local-vault.js?v=20261130e"></script>
-    <script src="wellness-diagnosis-db.js?v=20261130e"></script>
-    <script src="crm-cloud-sync.js?v=20261130e"></script>
-    <script src="app_v2.js?v=20261130e"></script>
+    <script src="crm-algorithms.js?v=20261209a"></script>
+    <script src="crm-local-vault.js?v=20261209a"></script>
+    <script src="wellness-diagnosis-db.js?v=20261209a"></script>
+    <script src="crm-cloud-sync.js?v=20261209a"></script>
+    <script src="app_v2.js?v=20261209a"></script>
 </body>
 
 </html>

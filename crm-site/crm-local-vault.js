@@ -358,6 +358,126 @@
         return '\uFEFF' + lines.join('\r\n');
     }
 
+    /**
+     * 偵測文字中是否誤填台灣手機、市話、電子信箱或身分證字號（防呆攔截用）
+     */
+    function detectAccidentalPiiInText(text) {
+        const s = String(text || '');
+        const reasons = [];
+        if (/(?:^|[^\d])09\d{2}[-\s]?\d{3}[-\s]?\d{3}(?:[^\d]|$)/.test(s)) {
+            reasons.push('疑似台灣手機號碼');
+        }
+        if (/(?:^|[^\d])0[2-8][-\s]?\d{3,4}[-\s]?\d{4}(?:[^\d]|$)/.test(s)) {
+            reasons.push('疑似市話號碼');
+        }
+        if (/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/.test(s)) {
+            reasons.push('疑似電子信箱 Email');
+        }
+        if (/(?:^|[^A-Za-z0-9])[A-Za-z][12]\d{8}(?:[^A-Za-z0-9]|$)/.test(s)) {
+            reasons.push('疑似身分證字號');
+        }
+        return {
+            hasPii: reasons.length > 0,
+            reasons
+        };
+    }
+
+    /**
+     * 預覽與診斷第 1 層老師私有 CSV（不寫入記憶體，確認後再掛載）
+     */
+    function inspectPrivateCsv(csvText) {
+        const rows = parseCsvRows(csvText);
+        if (rows.length < 2) {
+            return {
+                ok: false,
+                totalRows: 0,
+                validCount: 0,
+                skippedCount: 0,
+                detectedColumns: { token: false, tenant: false, code: false, realName: false, phone: false, lineName: false, privateNotes: false },
+                missingColumns: ['標題列或資料列不足（需至少 1 列標題與 1 列資料）'],
+                warnings: [],
+                previewRows: []
+            };
+        }
+
+        const headers = rows[0].map(h => String(h || '').trim().toLowerCase());
+        const detectedColumns = {
+            token: findColIndex(headers, ['user_token', 'token_id', 'token', '去識別化代碼', '加密代碼']) >= 0,
+            tenant: findColIndex(headers, ['所屬據點代碼', 'tenant_id', '據點代碼', 'tenant']) >= 0,
+            code: findColIndex(headers, ['流水編號', 'client_code', '個案編號', '編號']) >= 0,
+            realName: findColIndex(headers, ['真實姓名', 'real_name', '姓名', 'name']) >= 0,
+            phone: findColIndex(headers, ['聯絡電話', 'phone', '電話', 'mobile']) >= 0,
+            lineName: findColIndex(headers, ['line暱稱', 'line_name', 'line', 'line名稱']) >= 0,
+            privateNotes: findColIndex(headers, ['老師私密關懷備忘', 'private_notes', '私密備忘', '備忘', 'notes']) >= 0
+        };
+
+        const missingColumns = [];
+        if (!detectedColumns.token && !detectedColumns.code) {
+            missingColumns.push('user_token 或 流水編號');
+        }
+        if (!detectedColumns.realName && !detectedColumns.phone) {
+            missingColumns.push('真實姓名 或 聯絡電話');
+        }
+
+        const warnings = [];
+        if (!detectedColumns.tenant) warnings.push('未偵測到「所屬據點代碼」，將預設使用 B1');
+        if (!detectedColumns.lineName) warnings.push('未偵測到「LINE暱稱」欄位（選填，不影響掛載）');
+
+        const parsed = parsePrivateSheetCsv(csvText);
+        if (parsed.skipped > 0) {
+            warnings.push(`有 ${parsed.skipped} 列因缺少編號或姓名/電話已略過`);
+        }
+
+        return {
+            ok: missingColumns.length === 0 && parsed.count > 0,
+            totalRows: rows.length - 1,
+            validCount: parsed.count,
+            skippedCount: parsed.skipped,
+            detectedColumns,
+            missingColumns,
+            warnings,
+            previewRows: parsed.records.slice(0, 3)
+        };
+    }
+
+    /**
+     * 預覽與診斷第 2 層去識別化同步 CSV，明確列出會被剝除的個資欄位
+     */
+    function inspectDeidentifiedCsv(csvText) {
+        const rows = parseCsvRows(csvText);
+        if (rows.length < 2) {
+            return {
+                ok: false,
+                totalRows: 0,
+                validCount: 0,
+                strippedPiiColumns: [],
+                missingColumns: ['標題列或資料列不足（需至少 1 列標題與 1 列資料）'],
+                previewRows: []
+            };
+        }
+
+        const rawHeaders = rows[0].map(h => String(h || '').trim());
+        const lowerHeaders = rawHeaders.map(h => h.toLowerCase());
+        const hasId = findColIndex(lowerHeaders, ['user_token', 'token_id', '去識別化代碼', 'client_code', '流水編號', '個案編號']) >= 0;
+        const missingColumns = hasId ? [] : ['user_token（或 client_code / 流水編號）'];
+
+        const piiColumnPatterns = ['真實姓名', 'real_name', '姓名', '聯絡電話', 'phone', '電話', 'mobile', 'line暱稱', 'line_name', '私密', 'private_notes', '備忘'];
+        const strippedPiiColumns = rawHeaders.filter(h => {
+            const lh = h.toLowerCase();
+            return piiColumnPatterns.some(p => lh.includes(p));
+        });
+
+        const profiles = parseDeidentifiedSyncCsv(csvText);
+        return {
+            ok: missingColumns.length === 0 && profiles.length > 0,
+            totalRows: rows.length - 1,
+            validCount: profiles.length,
+            strippedPiiColumns,
+            missingColumns,
+            previewRows: profiles.slice(0, 3)
+        };
+    }
+
     function downloadTeacherPrivateCsvTemplate() {
         const csvContent = buildTeacherPrivateCsvTemplate();
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
@@ -381,6 +501,9 @@
         getStats,
         clearVault,
         parseDeidentifiedSyncCsv,
+        inspectPrivateCsv,
+        inspectDeidentifiedCsv,
+        detectAccidentalPiiInText,
         buildTeacherPrivateCsvTemplate,
         downloadTeacherPrivateCsvTemplate
     };
