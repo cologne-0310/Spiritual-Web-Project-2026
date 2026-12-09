@@ -1029,6 +1029,18 @@ window.handleSearchSort = function() {
 };
 
 window.changeTenantContext = function(tenantId) {
+    const authSt = window.crmAuthState;
+    if (authSt?.isAuthenticated && authSt.status === 'active' && authSt.role !== 'hq_admin') {
+        const allowedId = authSt.tenantId || 'B1';
+        if (tenantId && tenantId !== allowedId) {
+            const sel = document.getElementById('currentTenantSelect');
+            if (sel && Array.from(sel.options).some(o => o.value === allowedId)) {
+                sel.value = allowedId;
+            }
+            window.showToast(`依據點權限已鎖定僅可檢視所屬據點【${allowedId}】。`, 'warning');
+            tenantId = allowedId;
+        }
+    }
     window.currentTenantId = tenantId || 'HQ';
 
     const roleBadge = document.getElementById('roleBadge');
@@ -1134,6 +1146,11 @@ window.switchTab = function(tabId) {
 };
 
 window.switchSystemMode = function(mode) {
+    const authSt = window.crmAuthState;
+    if (mode === 'platform' && authSt?.isAuthenticated && authSt.status === 'active' && authSt.role === 'teacher') {
+        window.showToast('目前登入為合作老師身分，僅開放「SaaS 租戶端」管理個資與日常追蹤。', 'warning');
+        mode = 'saas';
+    }
     const menuSaas = document.getElementById('menuSaas');
     const menuPlatform = document.getElementById('menuPlatform');
     const btnSaas = document.getElementById('modeBtnSaas');
@@ -1148,7 +1165,12 @@ window.switchSystemMode = function(mode) {
     } else {
         if (menuPlatform) { menuPlatform.classList.add('hidden'); menuPlatform.style.display = 'none'; }
         if (menuSaas) { menuSaas.classList.remove('hidden'); menuSaas.style.display = 'block'; }
-        if (btnPlatform) btnPlatform.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
+        if (btnPlatform) {
+            btnPlatform.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all text-[#8C827A] hover:text-[#3D3531] cursor-pointer';
+            if (authSt?.isAuthenticated && authSt.status === 'active' && authSt.role === 'teacher') {
+                btnPlatform.classList.add('hidden');
+            }
+        }
         if (btnSaas) btnSaas.className = 'py-2 px-2 rounded-xl font-extrabold text-[11px] whitespace-nowrap transition-all bg-gradient-to-r from-[#D86979] to-[#8C76A6] text-white shadow-xs cursor-pointer';
         window.switchTab('crm');
     }
@@ -3002,6 +3024,7 @@ window.submitAddTenant = function() {
     if (!window.TENANTS_DATABASE) window.TENANTS_DATABASE = [];
     window.TENANTS_DATABASE.push(newTenant);
 
+    if (typeof window.crmCloudSaveTenant === 'function') window.crmCloudSaveTenant(newTenant);
     window.saveAllToLocalStorage();
     window.syncTenantSelects();
     window.renderTenantsList();
@@ -3058,6 +3081,7 @@ window.submitEditMyProfile = function() {
         if (region) target.region = region;
         if (specialty) target.specialty = specialty;
         if (desc) target.desc = desc;
+        if (typeof window.crmCloudSaveTenant === 'function') window.crmCloudSaveTenant(target);
     }
 
     window.saveAllToLocalStorage();
@@ -3077,12 +3101,17 @@ window.renderCoursesGrid = function() {
     if (!grid) return;
     grid.innerHTML = '';
     (window.COURSES_DATABASE || []).forEach(c => {
+        const isWebSync = String(c.id || '').startsWith('WEB-');
+        const syncPill = isWebSync ? '<span class="px-2 py-0.5 bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] rounded-lg text-[10px] font-extrabold">🌐 官網同步</span>' : '';
         const tagsHtml = (c.tags || []).map(t => `<span class="px-2 py-0.5 bg-[#FAF8F5] border border-[#F0EBE1] text-[#8C76A6] text-[10px] font-bold rounded-md">${escapeHtml(t)}</span>`).join(' ');
         grid.innerHTML += `
             <div class="p-5 rounded-3xl bg-[#FAF8F5] border border-[#F0EBE1] space-y-3 hover:bg-white transition-all shadow-xs flex flex-col justify-between">
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 bg-[#8C76A6] text-white font-extrabold rounded-lg text-xs">${escapeHtml(c.provider)}</span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2.5 py-0.5 bg-[#8C76A6] text-white font-extrabold rounded-lg text-xs">${escapeHtml(c.provider)}</span>
+                            ${syncPill}
+                        </div>
                         <span class="text-sm font-black text-[#D86979]">NT$ ${(c.price || 2000).toLocaleString()}</span>
                     </div>
                     <h4 class="text-base font-extrabold text-[#3D3531]">${escapeHtml(c.title)}</h4>
@@ -3150,6 +3179,7 @@ window.submitNewCourse = function() {
     if (!window.COURSES_DATABASE) window.COURSES_DATABASE = [];
     window.COURSES_DATABASE.push(newCourse);
 
+    if (typeof window.crmCloudSaveCourse === 'function') window.crmCloudSaveCourse(newCourse);
     const stamp = new Date().toLocaleTimeString('zh-TW', { hour12: false });
     window.MATCHING_LOGS.unshift(`[${stamp}] [課程上架] ${provider} 成功發布新課程 [${title}] (定價 NT$ ${price.toLocaleString()})，已同步至全台媒合大盤。`);
 
@@ -3333,6 +3363,7 @@ window.confirmMatchPush = function() {
     if (!window.REFERRAL_ORDERS) window.REFERRAL_ORDERS = [];
     window.REFERRAL_ORDERS.unshift(newOrder);
 
+    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(newOrder);
     const logMsg = `[${nowTime}] [發起轉介] ${client.tenantName || 'B1'} 將個案 ${client.id} 轉介至 ${course.provider} [${course.title}]，建立工單 ${newOrderId} (待承接)。`;
     window.MATCHING_LOGS.unshift(logMsg);
 
@@ -3364,6 +3395,7 @@ window.advanceOrderStatus = function(orderId) {
         window.showToast(`工單 ${order.id} 清算完成！分潤金已發放至各據點帳戶。`, 'success');
     }
 
+    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(order);
     window.saveAllToLocalStorage();
     window.renderMatchingView();
     window.renderIncentiveView();
@@ -3431,8 +3463,17 @@ window.renderPuctSchedulingBoard = function() {
     }).join('');
 };
 
+window.updateWebSyncStatusBar = function() {
+    const el = document.getElementById('webSyncStatusBar');
+    if (!el) return;
+    const webCourses = (window.COURSES_DATABASE || []).filter(c => String(c.id || '').startsWith('WEB-')).length;
+    const webOrders = (window.REFERRAL_ORDERS || []).filter(o => String(o.id || '').startsWith('WEB-')).length;
+    el.innerText = `🌐 官網 (www.source31.com) 雙向同步就緒：已同步 ${webCourses} 門課程 / ${webOrders} 筆零敏資訂單`;
+};
+
 window.renderMatchingView = function() {
     window.renderPuctSchedulingBoard();
+    window.updateWebSyncStatusBar();
     const coursesContainer = document.getElementById('matchingCoursesContainer');
     const ordersBody = document.getElementById('referralOrdersTableBody');
     const logContainer = document.getElementById('matchingActivityLog');
@@ -3440,12 +3481,17 @@ window.renderMatchingView = function() {
     if (coursesContainer) {
         coursesContainer.innerHTML = '';
         (window.COURSES_DATABASE || []).forEach(c => {
+            const isWebSync = String(c.id || '').startsWith('WEB-');
+            const syncPill = isWebSync ? '<span class="px-2 py-0.5 bg-[#E8F5E9] border border-[#C8E6C9] text-[#1B5E20] rounded-md text-[10px] font-extrabold">🌐 官網自動同步</span>' : '';
             const tagsHtml = (c.tags || []).map(t => `<span class="px-2 py-0.5 bg-[#FAF8F5] border border-[#F0EBE1] text-[#8C76A6] text-[10px] font-bold rounded-md">${escapeHtml(t)}</span>`).join(' ');
             coursesContainer.innerHTML += `
                 <div class="p-5 rounded-3xl bg-white border border-[#F0EBE1] space-y-3 hover:shadow-md transition-all flex flex-col justify-between">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-0.5 bg-[#8C76A6]/10 text-[#8C76A6] border border-[#8C76A6]/20 rounded-lg text-xs font-black">${escapeHtml(c.provider)}</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 bg-[#8C76A6]/10 text-[#8C76A6] border border-[#8C76A6]/20 rounded-lg text-xs font-black">${escapeHtml(c.provider)}</span>
+                                ${syncPill}
+                            </div>
                             <span class="text-sm font-black text-[#D86979]">NT$ ${(c.price || 2000).toLocaleString()}</span>
                         </div>
                         <h4 class="text-sm font-extrabold text-[#3D3531] leading-snug">${escapeHtml(c.title)}</h4>
@@ -3487,7 +3533,10 @@ window.renderMatchingView = function() {
 
             ordersBody.innerHTML += `
                 <tr class="hover:bg-[#FAF8F5] transition-all border-b border-[#F0EBE1]">
-                    <td class="py-3 px-4 font-mono font-bold text-xs text-[#8C827A]">${escapeHtml(o.id)}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-xs text-[#8C827A]">
+                        <div>${escapeHtml(o.id)}</div>
+                        ${String(o.id || '').startsWith('WEB-') ? '<span class="px-1.5 py-0.5 bg-[#E8F5E9] text-[#1B5E20] rounded text-[9px] font-extrabold">🌐 官網</span>' : ''}
+                    </td>
                     <td class="py-3 px-4 font-extrabold text-[#3D3531]">${escapeHtml(o.clientName)}</td>
                     <td class="py-3 px-4 font-bold text-[#D86979]">${escapeHtml(o.fromTenant)}</td>
                     <td class="py-3 px-4 font-bold text-[#2E7D32]">${escapeHtml(o.toTenant)}</td>
@@ -3697,6 +3746,7 @@ window.updateCourseCommissionRate = function(courseId, type, val) {
     course.platformRate = next.platformRate;
     course.hostRate = 100 - totalFee;
 
+    if (typeof window.crmCloudSaveCourse === 'function') window.crmCloudSaveCourse(course);
     window.saveAllToLocalStorage();
     window.renderIncentiveView();
     window.renderMatchingView();
@@ -3710,6 +3760,7 @@ window.settleSingleOrder = function(orderId) {
     const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
     window.MATCHING_LOGS.unshift(`[${nowTime}] [清算撥款] 工單 ${order.id} 完成四方清算：轉介方 NT$ ${order.referralCommission}、協助方 NT$ ${order.supportCommission}、承接據點 NT$ ${order.hostRevenue}。`);
 
+    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(order);
     window.saveAllToLocalStorage();
     window.renderMatchingView();
     window.renderIncentiveView();
@@ -3722,6 +3773,7 @@ window.settleAllPendingCommissions = function() {
     (window.REFERRAL_ORDERS || []).forEach(o => {
         if (o.status !== '💰 已結算') {
             o.status = '💰 已結算';
+            if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(o);
             count++;
         }
     });
@@ -3877,6 +3929,7 @@ window.publishMeshBroadcast = function() {
     if (!window.MESH_BROADCASTS) window.MESH_BROADCASTS = [];
     window.MESH_BROADCASTS.unshift(newEntry);
 
+    if (typeof window.crmCloudPublishBroadcast === 'function') window.crmCloudPublishBroadcast(newEntry);
     if (input) input.value = '';
     window.saveAllToLocalStorage();
     window.renderMeshBroadcasts();
@@ -4638,6 +4691,7 @@ window.executeGoLiveInitialization = function() {
             status: '🟢 正式營運中'
         }
     ];
+    if (typeof window.crmCloudSaveTenant === 'function') window.crmCloudSaveTenant(window.TENANTS_DATABASE[0]);
     window.clientsData = [];
     window.COURSES_DATABASE = [];
     window.REFERRAL_ORDERS = [];

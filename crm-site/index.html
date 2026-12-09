@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261209b">
+    <link rel="stylesheet" href="crm-style.css?v=20261210a">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -46,6 +46,8 @@
                         <span id="roleBadge"
                             class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#D86979]/10 text-[#D86979] border border-[#D86979]/20 whitespace-nowrap">👑
                             總管理者視角</span>
+                        <span id="rbacLockBadge"
+                            class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[#7C726A] border border-[#EAE4DC] whitespace-nowrap">🔓 展示預覽</span>
                     </div>
                     <p class="text-[11px] text-[#8C827A] font-semibold truncate">B1 源點身心靈 / B2 暖光苑靜心館 / B3 綠野樂活 全台加盟連線中</p>
                 </div>
@@ -1062,6 +1064,18 @@
                         <button onclick="openAddCourseModal()"
                             class="px-4 py-2.5 bg-gradient-to-r from-[#D99B4E] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-md hover:opacity-90 transition-all shrink-0 flex items-center space-x-1.5 cursor-pointer">
                             <span>➕ 據點/引導師上架新課程</span>
+                        </button>
+                    </div>
+
+                    <!-- 🌐 官網 × CRM 雙站同步狀態條 -->
+                    <div class="px-4 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 text-[#3D3531] font-bold">
+                            <span class="w-2 h-2 rounded-full bg-[#2E7D32] shrink-0"></span>
+                            <span id="webSyncStatusBar">🌐 官網 (www.source31.com) 雙向同步就緒：已同步 0 門課程 / 0 筆零敏資訂單</span>
+                        </div>
+                        <button type="button" onclick="crmCloudBootstrap().then(() => showToast('已從雲端重整官網與跨店最新資料！', 'success'))"
+                            class="px-3 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#3D3531] font-bold text-[11px] rounded-xl shrink-0 cursor-pointer">
+                            🔄 立即從雲端重整
                         </button>
                     </div>
 
@@ -3167,11 +3181,11 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261209b"></script>
-    <script src="crm-local-vault.js?v=20261209b"></script>
-    <script src="wellness-diagnosis-db.js?v=20261209b"></script>
-    <script src="crm-cloud-sync.js?v=20261209b"></script>
-    <script src="app_v2.js?v=20261209b"></script>
+    <script src="crm-algorithms.js?v=20261210a"></script>
+    <script src="crm-local-vault.js?v=20261210a"></script>
+    <script src="wellness-diagnosis-db.js?v=20261210a"></script>
+    <script src="crm-cloud-sync.js?v=20261210a"></script>
+    <script src="app_v2.js?v=20261210a"></script>
 </body>
 
 </html>

@@ -644,8 +644,8 @@
             const targetName = nameMap[targetSection] || '多元課程 DM (academy.html)';
 
             const banner = document.getElementById('inst-success-banner');
-            document.getElementById('inst-success-title').textContent = `✅ 「${title}」（📍${region}）已成功公開上架！`;
-            document.getElementById('inst-success-sub').textContent = `共上傳 ${pageCount} 頁 DM，已同步發布至「${targetName}」，學員現在就能線上翻頁查看與預約。`;
+            document.getElementById('inst-success-title').textContent = `✅ 「${title}」（📍${region}）已成功公開上架並同步至 CRM！`;
+            document.getElementById('inst-success-sub').textContent = `共上傳 ${pageCount} 頁 DM，已同步發布至「${targetName}」，並自動進入 Source 31 跨據點 AI CRM 課程池參與媒合！`;
             document.getElementById('inst-success-preview-link').href = targetUrl;
             banner.style.display = 'flex';
 

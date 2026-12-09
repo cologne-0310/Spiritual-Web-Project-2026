@@ -760,6 +760,7 @@
         const selectEl = document.getElementById('currentTenantSelect');
         if (selectEl) selectEl.disabled = false;
         window.updateCloudAndAuthBadges();
+        if (typeof window.crmCloudEnforceRbacUI === 'function') window.crmCloudEnforceRbacUI();
         syncLoginModalUI();
         if (typeof window.renderTenantMembersSection === 'function') {
             window.renderTenantMembersSection();
@@ -844,6 +845,7 @@
                 const selectEl = document.getElementById('currentTenantSelect');
                 if (selectEl) selectEl.disabled = false;
                 window.updateCloudAndAuthBadges();
+                if (typeof window.crmCloudEnforceRbacUI === 'function') window.crmCloudEnforceRbacUI();
                 syncLoginModalUI();
                 return;
             }
@@ -901,6 +903,7 @@
             }
 
             window.updateCloudAndAuthBadges();
+            if (typeof window.crmCloudEnforceRbacUI === 'function') window.crmCloudEnforceRbacUI();
             syncLoginModalUI();
         } catch (err) {
             console.warn('成員身分檢查略過:', err);
@@ -929,7 +932,8 @@
                 rulesRes,
                 coursesRes,
                 ordersRes,
-                medRes
+                medRes,
+                broadcastsRes
             ] = await Promise.all([
                 crmSupabase.from('crm_tenants').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_hub_profiles').select('*').order('client_code', { ascending: true }),
@@ -937,7 +941,8 @@
                 crmSupabase.from('crm_expert_rules').select('*').order('rule_code', { ascending: true }),
                 crmSupabase.from('crm_courses').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_referral_orders').select('*').order('created_at', { ascending: false }),
-                crmSupabase.from('crm_medical_referrals').select('*').order('created_at', { ascending: false })
+                crmSupabase.from('crm_medical_referrals').select('*').order('created_at', { ascending: false }),
+                crmSupabase.from('crm_mesh_broadcasts').select('*').order('created_at', { ascending: false }).limit(50)
             ]);
             await window.crmLoadTenantMembers();
 
@@ -1060,7 +1065,19 @@
                 window.MEDICAL_REFERRALS = medRes.data;
             }
 
+            if (Array.isArray(broadcastsRes?.data) && broadcastsRes.data.length > 0) {
+                window.MESH_BROADCASTS = broadcastsRes.data.map(b => ({
+                    id: b.id,
+                    target: b.target,
+                    targetLabel: b.target_label,
+                    message: b.message,
+                    sender: b.sender,
+                    time: b.display_time || ''
+                }));
+            }
+
             window.updateCloudAndAuthBadges();
+            if (typeof window.crmCloudEnforceRbacUI === 'function') window.crmCloudEnforceRbacUI();
             if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
             if (typeof window.syncTenantSelects === 'function') window.syncTenantSelects();
             if (typeof window.syncAllClientSelects === 'function') window.syncAllClientSelects();
@@ -1070,9 +1087,11 @@
             if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
             if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
             if (typeof window.renderTenantsList === 'function') window.renderTenantsList();
+            if (typeof window.renderMeshBroadcasts === 'function') window.renderMeshBroadcasts();
             if (typeof window.renderAnalyticsView === 'function') window.renderAnalyticsView();
             if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
             if (typeof window.renderExpertRulesList === 'function') window.renderExpertRulesList();
+            if (typeof window.updateWebSyncStatusBar === 'function') window.updateWebSyncStatusBar();
 
             return true;
         } catch (err) {
@@ -1171,6 +1190,198 @@
             }
         } catch (_) {}
         return false;
+    };
+
+    // ===== P0 嚴格 RBAC 權限鎖定 =====
+    window.crmCloudEnforceRbacUI = function() {
+        const st = window.crmAuthState || {};
+        const selectEl = document.getElementById('currentTenantSelect');
+        const btnPlatform = document.getElementById('modeBtnPlatform');
+        const tabTenants = document.getElementById('tab-tenants');
+        const tabSitiLab = document.getElementById('tab-siti-lab');
+        const lockBadge = document.getElementById('rbacLockBadge');
+
+        const isActiveMember = Boolean(st.isAuthenticated && st.status === 'active');
+        const role = isActiveMember ? (st.role || 'teacher') : 'demo_viewer';
+        const tenantId = st.tenantId || 'HQ';
+
+        if (!isActiveMember) {
+            if (selectEl) selectEl.disabled = false;
+            if (btnPlatform) btnPlatform.classList.remove('hidden');
+            if (tabTenants) tabTenants.classList.remove('hidden');
+            if (tabSitiLab) tabSitiLab.classList.remove('hidden');
+            if (lockBadge) {
+                lockBadge.innerText = '🔓 展示預覽';
+                lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[#7C726A] border border-[#EAE4DC] whitespace-nowrap';
+            }
+            return;
+        }
+
+        if (role === 'hq_admin') {
+            if (selectEl) selectEl.disabled = false;
+            if (btnPlatform) btnPlatform.classList.remove('hidden');
+            if (tabTenants) tabTenants.classList.remove('hidden');
+            if (tabSitiLab) tabSitiLab.classList.remove('hidden');
+            if (lockBadge) {
+                lockBadge.innerText = '👑 總部全權限';
+                lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9] whitespace-nowrap';
+            }
+            return;
+        }
+
+        if (selectEl) {
+            if (selectEl.value !== tenantId && Array.from(selectEl.options).some(o => o.value === tenantId)) {
+                selectEl.value = tenantId;
+            }
+            selectEl.disabled = true;
+        }
+
+        if (role === 'store_owner') {
+            if (btnPlatform) btnPlatform.classList.remove('hidden');
+            if (tabTenants) tabTenants.classList.add('hidden');
+            if (tabSitiLab) tabSitiLab.classList.add('hidden');
+            if (lockBadge) {
+                lockBadge.innerText = `🔒 據點店家權限 (${tenantId})`;
+                lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF8E1] text-[#E65100] border border-[#FFE082] whitespace-nowrap';
+            }
+        } else {
+            if (typeof window.switchSystemMode === 'function') {
+                const platMenu = document.getElementById('menuPlatform');
+                if (platMenu && !platMenu.classList.contains('hidden')) {
+                    window.switchSystemMode('saas');
+                }
+            }
+            if (btnPlatform) btnPlatform.classList.add('hidden');
+            if (tabTenants) tabTenants.classList.add('hidden');
+            if (tabSitiLab) tabSitiLab.classList.add('hidden');
+            if (lockBadge) {
+                lockBadge.innerText = `🔒 老師權限鎖定 (${tenantId})`;
+                lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2] whitespace-nowrap';
+            }
+        }
+    };
+
+    function checkCloudWriteAuth(needHqAdmin) {
+        if (!crmSupabase || !window.crmAuthState?.isAuthenticated) {
+            return { ok: false, reason: 'offline_or_unauth' };
+        }
+        if (window.crmAuthState.provider !== 'google') {
+            return { ok: false, reason: 'need_google_bind' };
+        }
+        if (needHqAdmin && window.crmAuthState.role !== 'hq_admin') {
+            return { ok: false, reason: 'hq_only' };
+        }
+        return { ok: true };
+    }
+
+    // ===== P0 全表 Supabase 雲端寫入 =====
+    window.crmCloudSaveTenant = async function(tenant) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !tenant || !tenant.id) return chk;
+        try {
+            const { error } = await crmSupabase.from('crm_tenants').upsert({
+                id: tenant.id,
+                name: tenant.name || tenant.id,
+                leader: tenant.leader || '駐點引導師',
+                region: tenant.region || '全台',
+                specialty: tenant.specialty || '身心靈靜心',
+                description: tenant.desc || '',
+                status: tenant.status || '🟢 正常營運',
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_tenant', tenant.id, { name: tenant.name });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveCourse = async function(course) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !course || !course.id) return chk;
+        const providerStr = String(course.provider || '');
+        const matchTenant = providerStr.match(/^([A-Za-z0-9_-]+)/);
+        const tenantId = course.tenantId || (matchTenant ? matchTenant[1] : (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1'));
+        try {
+            const { error } = await crmSupabase.from('crm_courses').upsert({
+                id: course.id,
+                tenant_id: tenantId || 'B1',
+                title: course.title || '未命名課程',
+                provider: course.provider || 'B1 源點身心靈',
+                price: Math.max(0, Math.round(Number(course.price || 0))),
+                referral_rate: Math.round(Number(course.referralRate ?? 10)),
+                support_rate: Math.round(Number(course.supportRate ?? 5)),
+                platform_rate: Math.round(Number(course.platformRate ?? 5)),
+                host_rate: Math.round(Number(course.hostRate ?? 80)),
+                tags: Array.isArray(course.tags) ? course.tags : [],
+                description: course.desc || '',
+                url: course.url || '',
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_course', course.id, { title: course.title });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveReferralOrder = async function(order) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !order || !order.id) return chk;
+        const fromStr = String(order.fromTenant || '');
+        const matchFrom = fromStr.match(/^([A-Za-z0-9_-]+)/);
+        const tenantId = order.tenantId || (matchFrom ? matchFrom[1] : (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1'));
+        try {
+            const { error } = await crmSupabase.from('crm_referral_orders').upsert({
+                id: order.id,
+                token_id: order.tokenId || (order.clientId ? `Token_${order.clientId}` : null),
+                client_code: order.clientId || '',
+                client_label: order.clientName || '',
+                from_tenant: order.fromTenant || '',
+                to_tenant: order.toTenant || '',
+                tenant_id: tenantId || 'B1',
+                course_id: order.courseId || '',
+                course_title: order.courseTitle || '',
+                price: Math.max(0, Math.round(Number(order.price || 0))),
+                referral_commission: Math.round(Number(order.referralCommission || 0)),
+                support_commission: Math.round(Number(order.supportCommission || 0)),
+                platform_fee: Math.round(Number(order.platformFee || 0)),
+                host_revenue: Math.round(Number(order.hostRevenue || 0)),
+                status: order.status || '🟡 待承接',
+                order_date: order.date || '',
+                fit_score: Math.round(Number(order.fitScore ?? 95)),
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_referral_order', order.id, { status: order.status });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudPublishBroadcast = async function(entry) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !entry || !entry.id) return chk;
+        const tenantId = window.crmAuthState.role === 'hq_admin' ? 'HQ' : (window.crmAuthState.tenantId || 'B1');
+        try {
+            const { error } = await crmSupabase.from('crm_mesh_broadcasts').insert({
+                id: entry.id,
+                tenant_id: tenantId,
+                target: entry.target || 'ALL',
+                target_label: entry.targetLabel || '🌐 全台所有加盟據點',
+                message: entry.message || '',
+                sender: entry.sender || window.crmAuthState.displayName || '合作夥伴',
+                display_time: entry.time || ''
+            });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('publish_broadcast', entry.id, { target: entry.target });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
     };
 
     window.crmCloudLoadPrivateIdentity = async function(tokenId) {
