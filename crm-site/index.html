@@ -18,7 +18,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261210a">
+    <link rel="stylesheet" href="crm-style.css?v=20261223a">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -429,6 +429,42 @@
                             <div id="myPendingCommissionText" class="text-xl font-black text-[#8C76A6]">NT$ 600</div>
                             <span class="text-[10px] text-[#8C76A6] block">個案已排課參與中</span>
                         </div>
+                    </div>
+
+                    <!-- 🔗 專屬課程推廣連結產生器（自動對接官網 ?ref= 推薦碼追蹤） -->
+                    <div id="practitionerRefLinkBox"
+                        class="p-4 rounded-2xl bg-gradient-to-br from-[#FAF8F5] to-[#FFF5F6] border border-[#EAE4DC] space-y-3 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-extrabold text-[#3D3531]">🔗 我的專屬課程推廣連結產生器</span>
+                                <span id="refLinkCodeDisplay"
+                                    class="text-[11px] font-mono font-black px-2 py-0.5 rounded-full bg-[#8C76A6]/10 text-[#8C76A6] border border-[#8C76A6]/20">?ref=B1</span>
+                            </div>
+                            <span id="refLinkExpectedCommission"
+                                class="text-[11px] font-bold text-[#D86979]">預估分潤：依訂單實際金額自動計算</span>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+                            <select id="refLinkTargetSelect" onchange="updatePractitionerReferralLinkPreview()"
+                                class="lg:col-span-5 bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531] focus:outline-none focus:ring-2 focus:ring-[#8C76A6]/40 min-w-0">
+                                <option value="HOME">🏠 一點路官網首頁（通用推薦碼）</option>
+                            </select>
+                            <input id="refLinkGeneratedUrl" type="text" readonly
+                                value="https://www.source31.com/?ref=B1"
+                                class="lg:col-span-4 bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-[11px] font-mono font-semibold text-[#5A4634] focus:outline-none min-w-0">
+                            <div class="lg:col-span-3 flex items-center gap-2">
+                                <button type="button" onclick="copyPractitionerReferralLink()"
+                                    class="flex-1 px-3 py-2 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">
+                                    📋 複製推廣連結
+                                </button>
+                                <button type="button" onclick="copyPractitionerLinePitch()"
+                                    class="flex-1 px-3 py-2 bg-[#06C755] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">
+                                    💬 複製 LINE 文案
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-[#7C726A] font-medium">
+                            💡 學員點擊此連結前往官網預約結帳時，系統會自動帶入您的專屬推薦碼並同步回 CRM，無推薦碼之官網直客不虛扣轉介費（轉介 0%）。
+                        </p>
                     </div>
 
                     <!-- 引導師所介紹對象之上課明細表 -->
@@ -1248,6 +1284,44 @@
                         </div>
                     </div>
 
+                    <!-- 唯讀鎖定提示（非 hq_admin 登入時顯示） -->
+                    <div id="incentiveReadOnlyBanner"
+                        class="hidden p-4 rounded-2xl bg-[#FFF8E1] border border-[#FFE082] text-[#8D4E00] flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                        <span>🔒 唯讀檢視模式：分潤比例調整與撥款清算僅限總部管理者 (hq_admin) 執行，您仍可檢視對帳明細與匯出對帳單。</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-[#FFE082] text-[10px] font-black">DB Trigger 同步防護中</span>
+                    </div>
+
+                    <!-- 🛡️ 分潤規則與帳務完整性即時稽核面板 -->
+                    <div id="commissionAuditPanel"
+                        class="p-5 rounded-3xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-4 w-full">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="text-sm font-extrabold text-[#3D3531]">🛡️ 分潤規則與帳務完整性即時稽核面板</h4>
+                                    <span id="commissionAuditOverallBadge"
+                                        class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]">檢測中...</span>
+                                </div>
+                                <p class="text-[11px] text-[#7C726A] font-medium">
+                                    自動驗證比例總和 100%、金額守恆、直客零虛扣、紅燈個案隔離、零敏資合規與 RBAC 權限防護（含 Supabase DB Trigger 雙重保護）
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <button type="button" onclick="runCommissionAuditCheck(true)"
+                                    class="px-3.5 py-2 bg-white hover:bg-[#F0EBE1]/60 border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl shadow-2xs cursor-pointer whitespace-nowrap">
+                                    🔍 立即重新稽核
+                                </button>
+                                <button type="button" onclick="exportCommissionAuditJson()"
+                                    class="px-3.5 py-2 bg-gradient-to-r from-[#8C76A6] to-[#2E7D32] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">
+                                    📥 匯出稽核報告 (.json)
+                                </button>
+                            </div>
+                        </div>
+                        <div id="commissionAuditChecklistGrid"
+                            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
+                            <!-- 由 app_v2.js 動態渲染 6 項稽核結果 -->
+                        </div>
+                    </div>
+
                     <!-- 核心五：P-Value 顯著性檢定與 RO / TI / TS 協作貢獻審計看板 -->
                     <div class="p-5 rounded-3xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-4 w-full">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1340,10 +1414,26 @@
                     <div class="space-y-3 w-full pt-4 border-t border-[#F0EBE1]">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-extrabold text-[#3D3531]">💳 轉介媒合成效清算對帳單 (Settlement Ledger)：</h4>
-                            <button onclick="settleAllPendingCommissions()"
-                                class="px-3.5 py-1.5 bg-gradient-to-r from-[#2E7D32] to-[#D99B4E] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all cursor-pointer">
-                                💰 一鍵清算全台待結算款項
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="settlementExportStatusFilter"
+                                    class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531] focus:outline-none">
+                                    <option value="all">全部工單</option>
+                                    <option value="settled">僅已結算</option>
+                                    <option value="pending">僅待結算</option>
+                                </select>
+                                <button type="button" onclick="exportTenantSettlementSummaryCsv()"
+                                    class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FAF8F5] text-[#3D3531] font-bold text-xs rounded-xl shadow-2xs cursor-pointer whitespace-nowrap">
+                                    📊 匯出據點對帳彙總 (.csv)
+                                </button>
+                                <button type="button" onclick="exportReferralLedgerCsv()"
+                                    class="px-3 py-1.5 bg-white border border-[#EAE4DC] hover:bg-[#FAF8F5] text-[#3D3531] font-bold text-xs rounded-xl shadow-2xs cursor-pointer whitespace-nowrap">
+                                    📄 匯出工單明細 (.csv)
+                                </button>
+                                <button id="btnSettleAllPending" onclick="settleAllPendingCommissions()"
+                                    class="px-3.5 py-1.5 bg-gradient-to-r from-[#2E7D32] to-[#D99B4E] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all cursor-pointer whitespace-nowrap">
+                                    💰 一鍵清算全台待結算款項
+                                </button>
+                            </div>
                         </div>
 
                         <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC]">
@@ -3181,11 +3271,11 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261210a"></script>
-    <script src="crm-local-vault.js?v=20261210a"></script>
-    <script src="wellness-diagnosis-db.js?v=20261210a"></script>
-    <script src="crm-cloud-sync.js?v=20261210a"></script>
-    <script src="app_v2.js?v=20261210a"></script>
+    <script src="crm-algorithms.js?v=20261223a"></script>
+    <script src="crm-local-vault.js?v=20261223a"></script>
+    <script src="wellness-diagnosis-db.js?v=20261223a"></script>
+    <script src="crm-cloud-sync.js?v=20261223a"></script>
+    <script src="app_v2.js?v=20261223a"></script>
 </body>
 
 </html>

@@ -1048,6 +1048,7 @@
                     clientName: o.client_label,
                     fromTenant: o.from_tenant,
                     toTenant: o.to_tenant,
+                    tenantId: o.tenant_id,
                     courseId: o.course_id,
                     courseTitle: o.course_title,
                     price: o.price,
@@ -1193,6 +1194,13 @@
     };
 
     // ===== P0 嚴格 RBAC 權限鎖定 =====
+    window.crmCanManageCommissionRules = function() {
+        const st = window.crmAuthState || {};
+        const isActiveMember = Boolean(st.isAuthenticated && st.status === 'active');
+        if (!isActiveMember) return true; // 展示預覽模式允許操作本機沙盒
+        return st.role === 'hq_admin';
+    };
+
     window.crmCloudEnforceRbacUI = function() {
         const st = window.crmAuthState || {};
         const selectEl = document.getElementById('currentTenantSelect');
@@ -1205,6 +1213,12 @@
         const role = isActiveMember ? (st.role || 'teacher') : 'demo_viewer';
         const tenantId = st.tenantId || 'HQ';
 
+        const refreshRbacSensitiveViews = () => {
+            if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
+            if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
+            if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
+        };
+
         if (!isActiveMember) {
             if (selectEl) selectEl.disabled = false;
             if (btnPlatform) btnPlatform.classList.remove('hidden');
@@ -1214,6 +1228,7 @@
                 lockBadge.innerText = '🔓 展示預覽';
                 lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[#7C726A] border border-[#EAE4DC] whitespace-nowrap';
             }
+            refreshRbacSensitiveViews();
             return;
         }
 
@@ -1226,6 +1241,7 @@
                 lockBadge.innerText = '👑 總部全權限';
                 lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9] whitespace-nowrap';
             }
+            refreshRbacSensitiveViews();
             return;
         }
 
@@ -1259,6 +1275,7 @@
                 lockBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2] whitespace-nowrap';
             }
         }
+        refreshRbacSensitiveViews();
     };
 
     function checkCloudWriteAuth(needHqAdmin) {
@@ -1297,8 +1314,8 @@
         }
     };
 
-    window.crmCloudSaveCourse = async function(course) {
-        const chk = checkCloudWriteAuth(false);
+    window.crmCloudSaveCourse = async function(course, requireHqAdmin = false) {
+        const chk = checkCloudWriteAuth(Boolean(requireHqAdmin));
         if (!chk.ok || !course || !course.id) return chk;
         const providerStr = String(course.provider || '');
         const matchTenant = providerStr.match(/^([A-Za-z0-9_-]+)/);
@@ -1327,8 +1344,9 @@
         }
     };
 
-    window.crmCloudSaveReferralOrder = async function(order) {
-        const chk = checkCloudWriteAuth(false);
+    window.crmCloudSaveReferralOrder = async function(order, requireHqAdmin = false) {
+        const needHq = Boolean(requireHqAdmin) || (order && order.status === '💰 已結算');
+        const chk = checkCloudWriteAuth(needHq);
         if (!chk.ok || !order || !order.id) return chk;
         const fromStr = String(order.fromTenant || '');
         const matchFrom = fromStr.match(/^([A-Za-z0-9_-]+)/);

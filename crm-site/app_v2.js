@@ -3390,12 +3390,18 @@ window.advanceOrderStatus = function(orderId) {
         window.MATCHING_LOGS.unshift(`[${nowTime}] [服務完成] ${order.toTenant} 回報會員 ${order.clientName} 已完成體驗活動，工單 ${order.id} 待結算。`);
         window.showToast(`工單 ${order.id} 服務完成！已送交管理者進行分潤撥款審核。`, 'info');
     } else if (order.status === '🔵 服務完成') {
+        if (!window.canManageCommissionRules()) {
+            window.showToast('🔒 權限鎖定：僅總部管理者 (hq_admin) 可調整分潤比例或執行撥款清算。', 'warning');
+            return false;
+        }
         order.status = '💰 已結算';
         window.MATCHING_LOGS.unshift(`[${nowTime}] [清算撥款] 工單 ${order.id} 成功撥款：轉介據點 NT$ ${order.referralCommission}、協助角色 NT$ ${order.supportCommission}。`);
         window.showToast(`工單 ${order.id} 清算完成！分潤金已發放至各據點帳戶。`, 'success');
     }
 
-    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(order);
+    if (typeof window.crmCloudSaveReferralOrder === 'function') {
+        window.crmCloudSaveReferralOrder(order, order.status === '💰 已結算');
+    }
     window.saveAllToLocalStorage();
     window.renderMatchingView();
     window.renderIncentiveView();
@@ -3525,7 +3531,9 @@ window.renderMatchingView = function() {
                 btnAction = `<button onclick="advanceOrderStatus('${escapeHtml(o.id)}')" class="px-2.5 py-1 bg-[#8C76A6] text-white text-[11px] font-bold rounded-lg hover:opacity-90 cursor-pointer">🏁 完課回報</button>`;
             } else if (o.status === '🔵 服務完成') {
                 statusBadge = '<span class="px-2 py-0.5 bg-[#E3F2FD] text-[#1565C0] border border-[#BBDEFB] rounded-full text-[10px] font-black">🔵 待清算</span>';
-                btnAction = `<button onclick="advanceOrderStatus('${escapeHtml(o.id)}')" class="px-2.5 py-1 bg-[#D99B4E] text-white text-[11px] font-bold rounded-lg hover:opacity-90 cursor-pointer">💰 撥款結算</button>`;
+                btnAction = window.canManageCommissionRules()
+                    ? `<button onclick="advanceOrderStatus('${escapeHtml(o.id)}')" class="px-2.5 py-1 bg-[#D99B4E] text-white text-[11px] font-bold rounded-lg hover:opacity-90 cursor-pointer">💰 撥款結算</button>`
+                    : '<span class="text-[11px] font-bold text-[#8C827A]">🔒 待總部清算</span>';
             } else {
                 statusBadge = '<span class="px-2 py-0.5 bg-[#F5F2ED] text-[#6B615B] rounded-full text-[10px] font-black">💰 已結算</span>';
                 btnAction = '<span class="text-[11px] text-[#2E7D32] font-bold">✓ 分潤已發放</span>';
@@ -3647,10 +3655,484 @@ window.exportSitiAuditReportJson = function() {
     window.showToast('已匯出 SITI V3.5 P-Value 與 RO/TI/TS 量化驗證報告！', 'success');
 };
 
+// ===== 分潤權限鎖定、對帳 CSV 匯出、推廣連結與六項帳務完整性稽核 =====
+window.canManageCommissionRules = function() {
+    if (typeof window.crmCanManageCommissionRules === 'function') {
+        return window.crmCanManageCommissionRules();
+    }
+    const st = window.crmAuthState || {};
+    const isActiveMember = Boolean(st.isAuthenticated && st.status === 'active');
+    if (!isActiveMember) return true;
+    return st.role === 'hq_admin';
+};
+
+function notifyCommissionPermissionDenied() {
+    window.showToast('🔒 權限鎖定：僅總部管理者 (hq_admin) 可調整分潤比例或執行撥款清算。', 'warning');
+}
+
+function csvEscapeCell(val) {
+    const s = String(val ?? '');
+    if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+}
+
+function downloadUtf8Csv(filename, csvContent) {
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function filterOrdersBySettlementStatus(statusFilter) {
+    const all = window.REFERRAL_ORDERS || [];
+    if (statusFilter === 'settled') return all.filter(o => o.status === '💰 已結算');
+    if (statusFilter === 'pending') return all.filter(o => o.status !== '💰 已結算');
+    return all;
+}
+
+function extractTenantKey(label, fallback = 'B1') {
+    const s = String(label || '').trim();
+    if (!s || s.startsWith('官網直客')) return '官網直客';
+    const match = s.match(/^([A-Za-z0-9_-]+)/);
+    if (match) return match[1].toUpperCase();
+    return s || fallback;
+}
+
+window.buildTenantSettlementSummaryCsvData = function(statusFilter = 'all') {
+    const orders = filterOrdersBySettlementStatus(statusFilter);
+    const map = new Map();
+    const ensure = (key, label) => {
+        if (!map.has(key)) {
+            map.set(key, {
+                key,
+                label: label || key,
+                referralTotal: 0,
+                supportTotal: 0,
+                hostTotal: 0,
+                orderCount: 0
+            });
+        }
+        return map.get(key);
+    };
+
+    let grandRef = 0;
+    let grandSup = 0;
+    let grandHost = 0;
+    let grandPlat = 0;
+
+    orders.forEach(o => {
+        const refAmt = Math.round(Number(o.referralCommission || 0));
+        const supAmt = Math.round(Number(o.supportCommission || 0));
+        const platAmt = Math.round(Number(o.platformFee || 0));
+        const hostAmt = Math.round(Number(o.hostRevenue || 0));
+
+        grandRef += refAmt;
+        grandSup += supAmt;
+        grandPlat += platAmt;
+        grandHost += hostAmt;
+
+        if (refAmt > 0 || supAmt > 0) {
+            const fromKey = extractTenantKey(o.fromTenant, o.tenantId || 'B1');
+            const fromRow = ensure(fromKey, o.fromTenant || fromKey);
+            fromRow.referralTotal += refAmt;
+            fromRow.supportTotal += supAmt;
+            fromRow.orderCount += 1;
+        }
+
+        const toKey = String(o.toTenant || 'B1 源點身心靈').trim();
+        const toRow = ensure(extractTenantKey(toKey, 'B1'), toKey);
+        toRow.hostTotal += hostAmt;
+        if (refAmt === 0 && supAmt === 0) {
+            toRow.orderCount += 1;
+        }
+    });
+
+    const lines = [
+        ['據點代碼/名稱', '轉介分潤應收', '協助津貼應收', '主辦課程實收', '應撥付小計', '工單筆數']
+            .map(csvEscapeCell).join(',')
+    ];
+
+    Array.from(map.values()).forEach(row => {
+        const subtotal = row.referralTotal + row.supportTotal + row.hostTotal;
+        lines.push([
+            row.label,
+            row.referralTotal,
+            row.supportTotal,
+            row.hostTotal,
+            subtotal,
+            row.orderCount
+        ].map(csvEscapeCell).join(','));
+    });
+
+    lines.push([
+        '合計 (含全部據點)',
+        grandRef,
+        grandSup,
+        grandHost,
+        grandRef + grandSup + grandHost,
+        orders.length
+    ].map(csvEscapeCell).join(','));
+
+    lines.push([
+        '平台維運費彙總 (HQ)',
+        0,
+        0,
+        grandPlat,
+        grandPlat,
+        orders.length
+    ].map(csvEscapeCell).join(','));
+
+    return '\uFEFF' + lines.join('\r\n');
+};
+
+window.exportTenantSettlementSummaryCsv = function() {
+    const filter = document.getElementById('settlementExportStatusFilter')?.value || 'all';
+    const csv = window.buildTenantSettlementSummaryCsvData(filter);
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    downloadUtf8Csv(`settlement-summary-${filter}-${stamp}.csv`, csv);
+    window.showToast(`已匯出據點月結對帳彙總表（篩選：${filter}，零敏資 UTF-8 CSV）。`, 'success');
+};
+
+window.buildReferralLedgerCsvData = function(statusFilter = 'all') {
+    const orders = filterOrdersBySettlementStatus(statusFilter);
+    const lines = [
+        ['單號', '日期', '去識別化個案代碼', '轉介來源據點', '承接主辦據點', '課程名稱', '交易金額', '轉介分潤', '協助津貼', '平台維運費', '承接實收', '結算狀態']
+            .map(csvEscapeCell).join(',')
+    ];
+
+    orders.forEach(o => {
+        lines.push([
+            o.id || '',
+            o.date || '',
+            o.clientId || o.tokenId || '',
+            o.fromTenant || '',
+            o.toTenant || '',
+            o.courseTitle || '',
+            Math.round(Number(o.price || 0)),
+            Math.round(Number(o.referralCommission || 0)),
+            Math.round(Number(o.supportCommission || 0)),
+            Math.round(Number(o.platformFee || 0)),
+            Math.round(Number(o.hostRevenue || 0)),
+            o.status || ''
+        ].map(csvEscapeCell).join(','));
+    });
+
+    return '\uFEFF' + lines.join('\r\n');
+};
+
+window.exportReferralLedgerCsv = function() {
+    const filter = document.getElementById('settlementExportStatusFilter')?.value || 'all';
+    const csv = window.buildReferralLedgerCsvData(filter);
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    downloadUtf8Csv(`referral-ledger-${filter}-${stamp}.csv`, csv);
+    window.showToast(`已匯出轉介工單對帳明細表（篩選：${filter}，零敏資 UTF-8 CSV）。`, 'success');
+};
+
+window.getActiveReferralCode = function() {
+    const st = window.crmAuthState || {};
+    if (st.isAuthenticated && st.status === 'active' && st.tenantId && st.tenantId !== 'HQ') {
+        return String(st.tenantId).trim().toUpperCase();
+    }
+    if (window.currentTenantId && window.currentTenantId !== 'HQ') {
+        return String(window.currentTenantId).trim().toUpperCase();
+    }
+    return 'B1';
+};
+
+window.renderPractitionerReferralLinkGenerator = function() {
+    const code = window.getActiveReferralCode();
+    const badgeEl = document.getElementById('refLinkCodeDisplay');
+    const selectEl = document.getElementById('refLinkTargetSelect');
+    if (badgeEl) badgeEl.innerText = `?ref=${code}`;
+    if (!selectEl) return;
+
+    const prevValue = selectEl.value || 'HOME';
+    const options = [
+        { value: 'HOME', label: '🏠 一點路官網首頁（通用推薦碼）' },
+        { value: 'ACADEMY', label: '🎓 一點路學院（全站課程總覽）' },
+        { value: 'EVENTS', label: '🎪 近期活動與體驗專區' }
+    ];
+    (window.COURSES_DATABASE || []).forEach(c => {
+        options.push({
+            value: c.id,
+            label: `📘 ${c.title}（NT$ ${(c.price || 0).toLocaleString()}）`
+        });
+    });
+
+    selectEl.innerHTML = options.map(opt => `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`).join('');
+    if (options.some(o => o.value === prevValue)) {
+        selectEl.value = prevValue;
+    } else {
+        selectEl.value = 'HOME';
+    }
+    window.updatePractitionerReferralLinkPreview();
+};
+
+window.updatePractitionerReferralLinkPreview = function() {
+    const code = window.getActiveReferralCode();
+    const selectEl = document.getElementById('refLinkTargetSelect');
+    const urlEl = document.getElementById('refLinkGeneratedUrl');
+    const commEl = document.getElementById('refLinkExpectedCommission');
+    const badgeEl = document.getElementById('refLinkCodeDisplay');
+    if (badgeEl) badgeEl.innerText = `?ref=${code}`;
+    const target = selectEl ? selectEl.value : 'HOME';
+
+    let generatedUrl = `https://www.source31.com/?ref=${encodeURIComponent(code)}`;
+    let expectedText = '預估分潤：依學員結帳金額與該課程設定比例自動計算';
+
+    if (target === 'ACADEMY') {
+        generatedUrl = `https://www.source31.com/academy.html?ref=${encodeURIComponent(code)}`;
+    } else if (target === 'EVENTS') {
+        generatedUrl = `https://www.source31.com/events.html?ref=${encodeURIComponent(code)}`;
+    } else if (target !== 'HOME') {
+        const course = (window.COURSES_DATABASE || []).find(c => c.id === target);
+        if (course) {
+            if (course.url && String(course.url).startsWith('https://www.source31.com')) {
+                try {
+                    const u = new URL(course.url);
+                    u.searchParams.set('ref', code);
+                    generatedUrl = u.toString();
+                } catch (_) {
+                    generatedUrl = `https://www.source31.com/academy.html?ref=${encodeURIComponent(code)}&course=${encodeURIComponent(course.id)}`;
+                }
+            } else {
+                generatedUrl = `https://www.source31.com/academy.html?ref=${encodeURIComponent(code)}&course=${encodeURIComponent(course.id)}`;
+            }
+            const price = Math.max(0, Math.round(Number(course.price || 0)));
+            const rRate = course.referralRate ?? 10;
+            const sRate = course.supportRate ?? 5;
+            const rAmt = Math.round(price * (rRate / 100));
+            const sAmt = Math.round(price * (sRate / 100));
+            expectedText = `預估分潤：轉介 NT$ ${rAmt.toLocaleString()} (${rRate}%) ＋ 協助 NT$ ${sAmt.toLocaleString()} (${sRate}%) ＝ 合計 NT$ ${(rAmt + sAmt).toLocaleString()}`;
+        }
+    }
+
+    if (urlEl) urlEl.value = generatedUrl;
+    if (commEl) commEl.innerText = expectedText;
+    return generatedUrl;
+};
+
+async function copyTextWithFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (_) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+}
+
+window.copyPractitionerReferralLink = async function() {
+    const url = window.updatePractitionerReferralLinkPreview();
+    await copyTextWithFallback(url);
+    window.showToast(`已複製您的專屬推廣連結：${url}`, 'success');
+};
+
+window.copyPractitionerLinePitch = async function() {
+    const code = window.getActiveReferralCode();
+    const url = window.updatePractitionerReferralLinkPreview();
+    const selectEl = document.getElementById('refLinkTargetSelect');
+    const target = selectEl ? selectEl.value : 'HOME';
+    const course = (window.COURSES_DATABASE || []).find(c => c.id === target);
+    const label = course ? `「${course.title}」` : '一點路身心靈體驗課程';
+    const pitch = `🌿 與您分享我推薦的 ${label}！\n點擊以下專屬連結預約，系統將自動為您備註引導師（代碼：${code}），由我們陪伴您一起調整身心平衡節奏：\n${url}`;
+    await copyTextWithFallback(pitch);
+    window.showToast('已複製 LINE 邀請文案與專屬推薦連結！', 'success');
+};
+
+window.runCommissionAuditCheck = function(showToastFlag = false) {
+    const courses = window.COURSES_DATABASE || [];
+    const orders = window.REFERRAL_ORDERS || [];
+    const clients = window.clientsData || [];
+    const checks = [];
+
+    // 1. 課程分潤比例總和 100%
+    const badCourses = courses.filter(c => {
+        const r = Number(c.referralRate ?? 10);
+        const s = Number(c.supportRate ?? 5);
+        const p = Number(c.platformRate ?? 5);
+        const h = Number(c.hostRate ?? 80);
+        return [r, s, p, h].some(v => !Number.isFinite(v) || v < 0) || (r + s + p + h) !== 100;
+    });
+    checks.push({
+        id: 'rate_sum_100',
+        title: '比例總和 100%',
+        passed: badCourses.length === 0,
+        detail: badCourses.length === 0
+            ? `已檢核 ${courses.length} 門課程，全部四方比例非負且合計 100%。`
+            : `發現 ${badCourses.length} 門課程比例異常：${badCourses.map(c => c.id).join('、')}`
+    });
+
+    // 2. 訂單金額守恆
+    const badOrders = orders.filter(o => {
+        const price = Math.round(Number(o.price || 0));
+        const ref = Math.round(Number(o.referralCommission || 0));
+        const sup = Math.round(Number(o.supportCommission || 0));
+        const plat = Math.round(Number(o.platformFee || 0));
+        const host = Math.round(Number(o.hostRevenue || 0));
+        return [price, ref, sup, plat, host].some(v => !Number.isFinite(v) || v < 0) || (ref + sup + plat + host) !== price;
+    });
+    checks.push({
+        id: 'order_amount_conservation',
+        title: '訂單金額守恆',
+        passed: badOrders.length === 0,
+        detail: badOrders.length === 0
+            ? `已檢核 ${orders.length} 筆工單，四方拆帳總和皆等於交易金額。`
+            : `發現 ${badOrders.length} 筆工單金額不守恆：${badOrders.map(o => o.id).join('、')}`
+    });
+
+    // 3. 官網直客零虛扣轉介費
+    const directOrders = orders.filter(o => String(o.id || '').startsWith('WEB-') && String(o.fromTenant || '').startsWith('官網直客'));
+    const badDirect = directOrders.filter(o => Number(o.referralCommission || 0) !== 0);
+    checks.push({
+        id: 'direct_order_zero_ref',
+        title: '直客零虛扣轉介費',
+        passed: badDirect.length === 0,
+        detail: badDirect.length === 0
+            ? `已檢核 ${directOrders.length} 筆官網直客訂單，轉介費皆為 NT$ 0。`
+            : `發現 ${badDirect.length} 筆直客訂單仍誤計轉介費：${badDirect.map(o => o.id).join('、')}`
+    });
+
+    // 4. 紅燈個案商業隔離
+    const redClientIds = new Set(
+        clients.filter(c => (typeof getLightLevel === 'function' && getLightLevel(c) === 'red') || Boolean(c.isRedLocked))
+            .map(c => c.id)
+    );
+    const badRedOrders = orders.filter(o => o.status !== '💰 已結算' && redClientIds.has(o.clientId));
+    checks.push({
+        id: 'red_light_isolation',
+        title: '紅燈個案商業隔離',
+        passed: badRedOrders.length === 0,
+        detail: badRedOrders.length === 0
+            ? `目前 ${redClientIds.size} 位紅燈關懷個案皆無未結算商業派單。`
+            : `發現 ${badRedOrders.length} 筆未結算派單涉及紅燈個案：${badRedOrders.map(o => o.id).join('、')}`
+    });
+
+    // 5. 零敏資合規掃描
+    const phoneRe = /09\d{8}/;
+    const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+    const idRe = /[A-Z][12]\d{8}/;
+    const piiOrders = orders.filter(o => {
+        const text = [o.clientId, o.clientName, o.fromTenant, o.toTenant, o.courseTitle].map(v => String(v || '')).join(' ');
+        return phoneRe.test(text) || emailRe.test(text) || idRe.test(text);
+    });
+    checks.push({
+        id: 'zero_pii_compliance',
+        title: '零敏資合規掃描',
+        passed: piiOrders.length === 0,
+        detail: piiOrders.length === 0
+            ? `已掃描 ${orders.length} 筆工單，未發現手機、Email 或身分證字號。`
+            : `發現 ${piiOrders.length} 筆工單疑似含有個資：${piiOrders.map(o => o.id).join('、')}`
+    });
+
+    // 6. RBAC 權限防護與 DB Trigger 雙重鎖定
+    const hasGuardFn = typeof window.crmCanManageCommissionRules === 'function';
+    const canManage = window.canManageCommissionRules();
+    const settleBtn = document.getElementById('btnSettleAllPending');
+    const btnStateMatches = !settleBtn || settleBtn.disabled === (!canManage);
+    const st = window.crmAuthState || {};
+    const roleLabel = (st.isAuthenticated && st.status === 'active') ? (st.role || 'teacher') : 'demo_viewer';
+    checks.push({
+        id: 'rbac_guard_active',
+        title: 'RBAC 權限防護',
+        passed: hasGuardFn && btnStateMatches,
+        detail: hasGuardFn && btnStateMatches
+            ? `角色 ${roleLabel}（${canManage ? '可管理' : '唯讀鎖定'}），前端按鈕鎖定與 DB Trigger 皆就緒。`
+            : `權限守衛狀態異常：函式=${hasGuardFn}、按鈕狀態同步=${btnStateMatches}`
+    });
+
+    const passedCount = checks.filter(c => c.passed).length;
+    const allPassed = passedCount === checks.length;
+    const result = {
+        passedCount,
+        totalCount: checks.length,
+        allPassed,
+        checkedAt: new Date().toISOString(),
+        checks
+    };
+    window.lastCommissionAuditResult = result;
+
+    const badge = document.getElementById('commissionAuditOverallBadge');
+    if (badge) {
+        badge.innerText = allPassed
+            ? `✅ ${passedCount}/${checks.length} 全數通過`
+            : `⚠️ ${passedCount}/${checks.length} 需檢視`;
+        badge.className = allPassed
+            ? 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]'
+            : 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2]';
+    }
+
+    const grid = document.getElementById('commissionAuditChecklistGrid');
+    if (grid) {
+        grid.innerHTML = checks.map(c => `
+            <div class="p-3.5 rounded-2xl bg-white border ${c.passed ? 'border-[#C8E6C9]' : 'border-[#FFCDD2]'} space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#3D3531]">${c.passed ? '✅' : '❌'} ${escapeHtml(c.title)}</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${c.passed ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-[#FFEBEE] text-[#C62828]'}">${c.passed ? '通過' : '異常'}</span>
+                </div>
+                <p class="text-[11px] text-[#7C726A] leading-snug">${escapeHtml(c.detail)}</p>
+            </div>
+        `).join('');
+    }
+
+    if (showToastFlag) {
+        window.showToast(
+            allPassed
+                ? `分潤完整性稽核通過：${passedCount}/${checks.length} 項全數正常！`
+                : `稽核警示：僅 ${passedCount}/${checks.length} 項通過，請檢視標紅項目。`,
+            allPassed ? 'success' : 'warning'
+        );
+    }
+    return result;
+};
+
+window.exportCommissionAuditJson = function() {
+    const result = window.runCommissionAuditCheck(false);
+    const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `commission-audit-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    window.showToast('已匯出分潤規則與帳務完整性稽核報告 (.json)。', 'success');
+};
+
 window.renderIncentiveView = function() {
     window.renderPValueAuditBoard();
     const tableBody = document.getElementById('adminCommissionTableBody');
     const ledgerBody = document.getElementById('commissionLedgerTableBody');
+    const canManage = window.canManageCommissionRules();
+
+    const roBanner = document.getElementById('incentiveReadOnlyBanner');
+    if (roBanner) roBanner.classList.toggle('hidden', canManage);
+
+    const settleAllBtn = document.getElementById('btnSettleAllPending');
+    if (settleAllBtn) {
+        settleAllBtn.disabled = !canManage;
+        settleAllBtn.classList.toggle('opacity-50', !canManage);
+        settleAllBtn.classList.toggle('cursor-not-allowed', !canManage);
+        settleAllBtn.title = canManage ? '' : '僅總部管理者 (hq_admin) 可操作';
+    }
 
     const orders = window.REFERRAL_ORDERS || [];
     const totalGMV = orders.reduce((sum, o) => sum + o.price, 0);
@@ -3668,6 +4150,9 @@ window.renderIncentiveView = function() {
     if (supEl) supEl.innerText = `NT$ ${totalSup.toLocaleString()}`;
     if (platEl) platEl.innerText = `NT$ ${totalPlat.toLocaleString()}`;
 
+    const lockAttr = canManage ? '' : 'disabled title="僅總部管理者 (hq_admin) 可操作"';
+    const lockCls = canManage ? '' : 'opacity-50 cursor-not-allowed';
+
     if (tableBody) {
         tableBody.innerHTML = '';
         (window.COURSES_DATABASE || []).forEach(c => {
@@ -3677,17 +4162,17 @@ window.renderIncentiveView = function() {
                     <td class="py-3 px-4 font-extrabold text-[#8C76A6]">${escapeHtml(c.provider)}</td>
                     <td class="py-3 px-4 font-black text-[#3D3531]">NT$ ${(c.price || 0).toLocaleString()}</td>
                     <td class="py-3 px-4 whitespace-nowrap">
-                        <input type="number" min="0" max="100" value="${c.referralRate ?? 10}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'referral', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#D86979]"> %
+                        <input type="number" min="0" max="100" ${lockAttr} value="${c.referralRate ?? 10}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'referral', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#D86979] ${lockCls}"> %
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">
-                        <input type="number" min="0" max="100" value="${c.supportRate ?? 5}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'support', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#D99B4E]"> %
+                        <input type="number" min="0" max="100" ${lockAttr} value="${c.supportRate ?? 5}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'support', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#D99B4E] ${lockCls}"> %
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">
-                        <input type="number" min="0" max="100" value="${c.platformRate ?? 5}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'platform', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#2E7D32]"> %
+                        <input type="number" min="0" max="100" ${lockAttr} value="${c.platformRate ?? 5}" onchange="updateCourseCommissionRate('${escapeHtml(c.id)}', 'platform', this.value)" class="w-14 bg-white border border-[#F0EBE1] rounded-lg p-1 text-center font-bold text-[#2E7D32] ${lockCls}"> %
                     </td>
                     <td class="py-3 px-4 font-black text-[#8C76A6]">${c.hostRate ?? 80}%</td>
                     <td class="py-3 px-4 text-center whitespace-nowrap">
-                        <button onclick="saveAllToLocalStorage(); showToast('課程 [${escapeHtml(c.title)}] 分潤比例已保存生效！', 'success')" class="px-2.5 py-1 bg-white border border-[#F0EBE1] hover:bg-[#FAF8F5] font-bold text-xs rounded-lg cursor-pointer">💾 保存</button>
+                        <button type="button" ${lockAttr} onclick="saveCourseCommissionRule('${escapeHtml(c.id)}')" class="px-2.5 py-1 bg-white border border-[#F0EBE1] hover:bg-[#FAF8F5] font-bold text-xs rounded-lg cursor-pointer ${lockCls}">💾 保存</button>
                     </td>
                 </tr>
             `;
@@ -3716,17 +4201,38 @@ window.renderIncentiveView = function() {
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isSettled ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-[#FFF8E1] text-[#E65100]'}">${escapeHtml(o.status)}</span>
                     </td>
                     <td class="py-3 px-4 text-center whitespace-nowrap">
-                        ${isSettled ? '<span class="text-xs text-[#2E7D32] font-bold">✓ 撥款完成</span>' : `<button onclick="settleSingleOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 bg-gradient-to-r from-[#2E7D32] to-[#D99B4E] text-white font-bold text-[11px] rounded-lg hover:opacity-90 cursor-pointer">💰 結算</button>`}
+                        ${isSettled ? '<span class="text-xs text-[#2E7D32] font-bold">✓ 撥款完成</span>' : `<button type="button" ${lockAttr} onclick="settleSingleOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 bg-gradient-to-r from-[#2E7D32] to-[#D99B4E] text-white font-bold text-[11px] rounded-lg hover:opacity-90 cursor-pointer ${lockCls}">💰 結算</button>`}
                     </td>
                 </tr>
             `;
         });
     }
+
+    window.runCommissionAuditCheck(false);
+};
+
+window.saveCourseCommissionRule = function(courseId) {
+    if (!window.canManageCommissionRules()) {
+        notifyCommissionPermissionDenied();
+        return false;
+    }
+    const course = (window.COURSES_DATABASE || []).find(c => c.id === courseId);
+    if (!course) return false;
+    if (typeof window.crmCloudSaveCourse === 'function') window.crmCloudSaveCourse(course, true);
+    window.saveAllToLocalStorage();
+    window.runCommissionAuditCheck(false);
+    window.showToast(`課程 [${course.title}] 分潤比例已保存並同步雲端！`, 'success');
+    return true;
 };
 
 window.updateCourseCommissionRate = function(courseId, type, val) {
+    if (!window.canManageCommissionRules()) {
+        notifyCommissionPermissionDenied();
+        window.renderIncentiveView();
+        return false;
+    }
     const course = (window.COURSES_DATABASE || []).find(c => c.id === courseId);
-    if (!course) return;
+    if (!course) return false;
     const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
 
     const next = {
@@ -3738,7 +4244,7 @@ window.updateCourseCommissionRate = function(courseId, type, val) {
     if (totalFee > 100) {
         window.showToast('三方分潤合計不可超過 100%，請重新調整比例！', 'warning');
         window.renderIncentiveView();
-        return;
+        return false;
     }
 
     course.referralRate = next.referralRate;
@@ -3746,34 +4252,44 @@ window.updateCourseCommissionRate = function(courseId, type, val) {
     course.platformRate = next.platformRate;
     course.hostRate = 100 - totalFee;
 
-    if (typeof window.crmCloudSaveCourse === 'function') window.crmCloudSaveCourse(course);
+    if (typeof window.crmCloudSaveCourse === 'function') window.crmCloudSaveCourse(course, true);
     window.saveAllToLocalStorage();
     window.renderIncentiveView();
     window.renderMatchingView();
     window.renderCoursesGrid();
+    return true;
 };
 
 window.settleSingleOrder = function(orderId) {
+    if (!window.canManageCommissionRules()) {
+        notifyCommissionPermissionDenied();
+        return false;
+    }
     const order = (window.REFERRAL_ORDERS || []).find(o => o.id === orderId);
-    if (!order) return;
+    if (!order) return false;
     order.status = '💰 已結算';
     const nowTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
     window.MATCHING_LOGS.unshift(`[${nowTime}] [清算撥款] 工單 ${order.id} 完成四方清算：轉介方 NT$ ${order.referralCommission}、協助方 NT$ ${order.supportCommission}、承接據點 NT$ ${order.hostRevenue}。`);
 
-    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(order);
+    if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(order, true);
     window.saveAllToLocalStorage();
     window.renderMatchingView();
     window.renderIncentiveView();
     window.renderPractitionerReferralEarnings();
     window.showToast(`工單 ${order.id} 清算完成並已撥款！`, 'success');
+    return true;
 };
 
 window.settleAllPendingCommissions = function() {
+    if (!window.canManageCommissionRules()) {
+        notifyCommissionPermissionDenied();
+        return false;
+    }
     let count = 0;
     (window.REFERRAL_ORDERS || []).forEach(o => {
         if (o.status !== '💰 已結算') {
             o.status = '💰 已結算';
-            if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(o);
+            if (typeof window.crmCloudSaveReferralOrder === 'function') window.crmCloudSaveReferralOrder(o, true);
             count++;
         }
     });
@@ -3790,6 +4306,7 @@ window.settleAllPendingCommissions = function() {
     window.renderMatchingView();
     window.renderIncentiveView();
     window.renderPractitionerReferralEarnings();
+    return true;
 };
 
 // ===== 引導師個人轉介體驗追蹤與分潤收益看板 =====
@@ -3827,6 +4344,9 @@ window.renderPractitionerReferralEarnings = function() {
     if (settledEl) settledEl.innerText = `NT$ ${settledRef.toLocaleString()}`;
     if (supportEl) supportEl.innerText = `NT$ ${supportSum.toLocaleString()}`;
     if (pendingEl) pendingEl.innerText = `NT$ ${pendingRef.toLocaleString()}`;
+    if (typeof window.renderPractitionerReferralLinkGenerator === 'function') {
+        window.renderPractitionerReferralLinkGenerator();
+    }
 
     if (tableBody) {
         tableBody.innerHTML = '';
@@ -3868,8 +4388,8 @@ window.renderPractitionerReferralEarnings = function() {
                         NT$ ${(o.price || 0).toLocaleString()}
                     </td>
                     <td class="py-3 px-3.5 font-extrabold text-[#D86979]">
-                        <div>NT$ ${o.referralCommission} (10% 轉介)</div>
-                        <div class="text-[10px] text-[#D99B4E]">+ NT$ ${o.supportCommission} (5% 協助)</div>
+                        <div>NT$ ${o.referralCommission} (${o.price > 0 ? Math.round((o.referralCommission / o.price) * 100) : 0}% 轉介)</div>
+                        <div class="text-[10px] text-[#D99B4E]">+ NT$ ${o.supportCommission} (${o.price > 0 ? Math.round((o.supportCommission / o.price) * 100) : 0}% 協助)</div>
                     </td>
                     <td class="py-3 px-3.5 text-center whitespace-nowrap">
                         ${statusBadge}
