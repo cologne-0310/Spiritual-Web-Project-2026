@@ -322,6 +322,16 @@ window.submitSurveyModal = function() {
     window.saveAllToLocalStorage();
     window.renderClientTable();
     window.renderAnalyticsView();
+    if (window.CrmBus) {
+        window.CrmBus.emit('survey:submitted', {
+            clientId,
+            surveyType: window.currentSurveyType,
+            surveyTitle: tpl.title,
+            totalScore,
+            reverseScore: Boolean(tpl.reverseScore),
+            extraTag
+        });
+    }
 
     const toastType = statusText.includes('🔴') ? 'warning' : 'success';
     window.showToast(`${clientId || ''} 問卷完成（總分 ${totalScore}/20）：${statusText}\n${suggestText}`, toastType, 5000);

@@ -18,8 +18,8 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-theme.css?v=20261225a">
-    <link rel="stylesheet" href="crm-style.css?v=20261225a">
+    <link rel="stylesheet" href="crm-theme.css?v=20261225b">
+    <link rel="stylesheet" href="crm-style.css?v=20261225b">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -176,6 +176,13 @@
                         <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>📋</span><span>雙軌問卷評估量表</span></div>
                         <span
                             class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#D86979] shrink-0 whitespace-nowrap">評估</span>
+                    </button>
+
+                    <button id="tab-assessments" onclick="switchTab('assessments')"
+                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl hover:bg-[#FAF8F5] transition-all text-xs font-bold text-[#7C726A] cursor-pointer">
+                        <div class="flex items-center space-x-2 min-w-0 whitespace-nowrap"><span>🔬</span><span>多儀器共通比對中心</span></div>
+                        <span
+                            class="text-[10px] bg-[#FAF8F5] border border-[#F0EBE1] px-2 py-0.5 rounded-full text-[#684E8A] shrink-0 whitespace-nowrap">UWMS</span>
                     </button>
 
                     <button id="tab-analytics" onclick="switchTab('analytics')"
@@ -957,6 +964,168 @@
                                 class="px-4 py-2 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-sm hover:opacity-90 transition-all w-full cursor-pointer">
                                 啟動休眠節奏自評 ➔
                             </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.5 多儀器共通標準與交叉比對中心 (view-assessments, UWMS v1.0) -->
+            <div id="view-assessments" class="w-full min-w-0 flex flex-col space-y-6 hidden">
+                <div class="bg-white p-6 rounded-3xl border border-[#F0EBE1] shadow-sm space-y-5 w-full crm-card-safe">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3.5">
+                            <div
+                                class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8C76A6] to-[#2E7D32] text-white flex items-center justify-center font-bold shadow-md shrink-0">
+                                <span>🔬</span>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold text-[#3D3531]">UWMS v1.0 多儀器共通標準與統一比對中心</h3>
+                                <p class="text-xs text-[#8C827A] mt-0.5 font-medium">
+                                    將 HRV 自律神經、十二經絡儀、3D MRA、穿戴裝置與客戶問卷轉譯為統一 D1～D6 (0～100) 平衡標準，進行跨儀器比對與交叉研究（非醫療生活平衡參考、Zero-PII）
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="exportUnifiedAssessmentsCsv()"
+                                class="px-3.5 py-2 bg-white hover:bg-[#FAF8F5] border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl shadow-2xs cursor-pointer whitespace-nowrap">
+                                📊 匯出研究長表 (.csv)
+                            </button>
+                            <button type="button" onclick="exportUnifiedAssessmentsJson()"
+                                class="px-3.5 py-2 bg-gradient-to-r from-[#8C76A6] to-[#2E7D32] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">
+                                📥 匯出分析 JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 交叉分析 4 大統計卡片 -->
+                    <div id="crossAnalysisSummaryBox" class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full"></div>
+
+                    <!-- 可擴充儀器註冊表 -->
+                    <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-[#3D3531]">🧩 已註冊檢測來源（可無限新增新儀器，免改程式碼）</span>
+                            <span class="text-[10px] font-bold text-[#684E8A]">統一映射至 D1 放鬆 / D2 經絡循環 / D3 活力 / D4 情緒 / D5 覺察 / D6 綜合</span>
+                        </div>
+                        <div id="instrumentCatalogChips" class="flex flex-wrap gap-2"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-[#EAE4DC]">
+                            <input id="newInstrumentCode" type="text" placeholder="代碼 (例: PULSE_DX)"
+                                class="sm:col-span-2 bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#3D3531] min-w-0">
+                            <input id="newInstrumentName" type="text" placeholder="新儀器名稱 (例: 數位脈象平衡儀)"
+                                class="sm:col-span-3 bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531] min-w-0">
+                            <select id="newInstrumentCategory"
+                                class="sm:col-span-2 bg-white border border-[#EAE4DC] rounded-xl px-2 py-1.5 text-xs font-bold text-[#3D3531] min-w-0">
+                                <option value="objective_instrument">客觀儀器</option>
+                                <option value="wearable">穿戴裝置</option>
+                                <option value="subjective_survey">主觀問卷</option>
+                            </select>
+                            <input id="newInstrumentHints" type="text" placeholder="關鍵指標 (逗號分隔，例: 脈率, 弦滑度)"
+                                class="sm:col-span-3 bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-medium text-[#3D3531] min-w-0">
+                            <button type="button" onclick="addCustomInstrumentType()"
+                                class="sm:col-span-2 px-3 py-1.5 bg-[#3D3531] hover:opacity-90 text-white font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">
+                                ＋ 註冊新儀器
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 共通上傳與標準化轉譯工作區 -->
+                    <div class="p-5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-sm font-extrabold text-[#3D3531]">📤 上傳報告圖／CSV 或貼上檢測指標 ➔ 自動轉譯為 UWMS 標準</h4>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="loadAssessmentPresetSample('HRV')"
+                                    class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F5F0FA] text-[#684E8A] text-[11px] font-bold rounded-lg cursor-pointer">帶入 HRV 範例</button>
+                                <button type="button" onclick="loadAssessmentPresetSample('MERIDIAN')"
+                                    class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F5F0FA] text-[#684E8A] text-[11px] font-bold rounded-lg cursor-pointer">帶入經絡範例</button>
+                                <button type="button" onclick="loadAssessmentPresetSample('MRA_3D')"
+                                    class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F5F0FA] text-[#684E8A] text-[11px] font-bold rounded-lg cursor-pointer">帶入 3D MRA 範例</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                            <select id="assessClientSelect"
+                                class="md:col-span-3 bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531] min-w-0"></select>
+                            <select id="assessInstrumentSelect"
+                                class="md:col-span-4 bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531] min-w-0"></select>
+                            <select id="assessPhaseSelect"
+                                class="md:col-span-2 bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 text-xs font-bold text-[#3D3531] min-w-0">
+                                <option value="baseline">初測 (Baseline)</option>
+                                <option value="followup">複測 (Follow-up)</option>
+                                <option value="single">單次檢測</option>
+                            </select>
+                            <label class="md:col-span-3 flex items-center justify-center gap-1.5 bg-white hover:bg-[#F5F0FA] border border-dashed border-[#8C76A6] rounded-xl px-3 py-2 text-xs font-bold text-[#684E8A] cursor-pointer whitespace-nowrap">
+                                <span>📎 上傳圖檔 / CSV</span>
+                                <input type="file" accept="image/*,.csv,.txt,.tsv" class="hidden" onchange="handleAssessmentFileUpload(this)">
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                            <textarea id="assessRawTextInput" rows="3"
+                                placeholder="貼上儀器原始數據（每行一項「指標名稱: 數值 單位」），例如：&#10;SDNN: 26 ms&#10;LF/HF 平衡比: 3.4&#10;壓力張力指數: 78 / 100"
+                                class="lg:col-span-9 w-full bg-white border border-[#EAE4DC] rounded-xl p-3 text-xs font-mono text-[#3D3531] focus:outline-none focus:ring-2 focus:ring-[#8C76A6]/30"></textarea>
+                            <div class="lg:col-span-3 flex flex-col gap-2">
+                                <button type="button" onclick="runAssessmentNormalization()"
+                                    class="w-full px-4 py-2.5 bg-gradient-to-r from-[#8C76A6] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer">
+                                    ⚡ 標準化轉譯預覽
+                                </button>
+                                <button type="button" onclick="saveNormalizedAssessment()"
+                                    class="w-full px-4 py-2.5 bg-[#2E7D32] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">
+                                    ✅ 納入統一比對清單
+                                </button>
+                            </div>
+                        </div>
+
+                        <img id="assessPreviewImg" alt="儀器報告預覽" class="hidden max-h-40 rounded-xl border border-[#EAE4DC]">
+                        <p id="assessUploadStatus" class="text-[11px] font-bold text-[#7C726A]">系統會自動遮蔽可能包含的手機／信箱／證號，並依 UWMS v1.0 統一轉為非醫療平衡分數。</p>
+                        <div id="assessNormalizedPreview" class="hidden p-4 rounded-2xl bg-[#F8F4FC] border border-[#D1C2E3] space-y-2"></div>
+                    </div>
+
+                    <!-- 統一跨儀器比對清單表格 -->
+                    <div class="space-y-3 w-full pt-2">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                            <h4 class="text-sm font-extrabold text-[#3D3531]">📋 統一跨儀器比對清單表格 (Unified Comparison Ledger)</h4>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="assessFilterClient" onchange="renderUnifiedAssessmentsTable()"
+                                    class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531]"></select>
+                                <select id="assessFilterInstrument" onchange="renderUnifiedAssessmentsTable()"
+                                    class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531]"></select>
+                                <select id="assessFilterPhase" onchange="renderUnifiedAssessmentsTable()"
+                                    class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531]">
+                                    <option value="ALL">全部階段</option>
+                                    <option value="baseline">初測</option>
+                                    <option value="followup">複測</option>
+                                    <option value="single">單次</option>
+                                </select>
+                                <select id="assessFilterLight" onchange="renderUnifiedAssessmentsTable()"
+                                    class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531]">
+                                    <option value="ALL">全部燈號</option>
+                                    <option value="red">🔴 紅燈留意</option>
+                                    <option value="yellow">🟡 黃燈觀察</option>
+                                    <option value="green">🟢 綠燈平衡</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-scroll-smooth rounded-2xl border border-[#EAE4DC] bg-white">
+                            <table class="crm-table w-full text-left border-collapse min-w-[1040px]">
+                                <thead>
+                                    <tr class="bg-[#FAF8F5] text-[#7C726A] font-extrabold text-[11px] border-b border-[#EAE4DC]">
+                                        <th class="py-3 px-3 whitespace-nowrap">日期 / 階段</th>
+                                        <th class="py-3 px-3 whitespace-nowrap">個案 / Token</th>
+                                        <th class="py-3 px-3 whitespace-nowrap">來源儀器 / 工具</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D1 放鬆力</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D2 經絡循環</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D3 活力續航</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D4 情緒穩定</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D5 專注覺察</th>
+                                        <th class="py-3 px-2.5 text-center whitespace-nowrap">D6 綜合 / 方向</th>
+                                        <th class="py-3 px-3 whitespace-nowrap">交叉分析標記</th>
+                                        <th class="py-3 px-3 text-center whitespace-nowrap">原始明細</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="unifiedAssessmentTableBody" class="divide-y divide-[#F0EBE1] text-xs font-semibold text-[#3D3531]">
+                                    <!-- 由 modules/crm-assessments.js 動態渲染 -->
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -3267,23 +3436,38 @@
         </div>
     </div>
 
+    <!-- 原始儀器指標明細 Modal -->
+    <div id="assessmentRawModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#F0EBE1]">
+                <h3 class="text-base font-extrabold text-[#3D3531]">🔍 原始檢測指標與 UWMS 轉譯明細</h3>
+                <button type="button" onclick="closeAssessmentRawModal()" class="w-8 h-8 rounded-full bg-[#FAF8F5] hover:bg-[#F0EBE1] text-[#3D3531] font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="assessmentRawModalBody"></div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeAssessmentRawModal()" class="px-4 py-2 rounded-xl bg-[#3D3531] text-white text-xs font-bold cursor-pointer">關閉</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 非阻塞 Toast 通知容器 -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
     <!-- JS 腳本引用（依賴順序：基礎引擎 ➔ 核心與事件中心 ➔ 雲端同步 ➔ 獨立功能模組 ➔ 啟動入口） -->
-    <script src="crm-algorithms.js?v=20261225a"></script>
-    <script src="crm-local-vault.js?v=20261225a"></script>
-    <script src="wellness-diagnosis-db.js?v=20261225a"></script>
-    <script src="modules/crm-core.js?v=20261225a"></script>
-    <script src="crm-cloud-sync.js?v=20261225a"></script>
-    <script src="modules/crm-clients.js?v=20261225a"></script>
-    <script src="modules/crm-ai-wellness.js?v=20261225a"></script>
-    <script src="modules/crm-commissions.js?v=20261225a"></script>
-    <script src="modules/crm-ecosystem.js?v=20261225a"></script>
-    <script src="modules/crm-ops-vault.js?v=20261225a"></script>
-    <script src="modules/crm-siti-lab.js?v=20261225a"></script>
-    <script src="app_v2.js?v=20261225a"></script>
+    <script src="crm-algorithms.js?v=20261225b"></script>
+    <script src="crm-local-vault.js?v=20261225b"></script>
+    <script src="wellness-diagnosis-db.js?v=20261225b"></script>
+    <script src="modules/crm-core.js?v=20261225b"></script>
+    <script src="crm-cloud-sync.js?v=20261225b"></script>
+    <script src="modules/crm-clients.js?v=20261225b"></script>
+    <script src="modules/crm-ai-wellness.js?v=20261225b"></script>
+    <script src="modules/crm-assessments.js?v=20261225b"></script>
+    <script src="modules/crm-commissions.js?v=20261225b"></script>
+    <script src="modules/crm-ecosystem.js?v=20261225b"></script>
+    <script src="modules/crm-ops-vault.js?v=20261225b"></script>
+    <script src="modules/crm-siti-lab.js?v=20261225b"></script>
+    <script src="app_v2.js?v=20261225b"></script>
 </body>
 
 </html>

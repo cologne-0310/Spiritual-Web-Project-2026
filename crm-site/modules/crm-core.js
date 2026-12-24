@@ -762,7 +762,7 @@ window.switchTab = function(tabId) {
     if (tabId === 'bi') targetId = 'analytics';
 
     const allViews = [
-        'view-crm', 'view-nlp', 'view-survey', 'view-analytics',
+        'view-crm', 'view-nlp', 'view-survey', 'view-assessments', 'view-analytics',
         'view-directory', 'view-matching', 'view-incentive',
         'view-powerteam', 'view-tenants', 'view-mesh', 'view-siti-lab'
     ];
@@ -782,7 +782,7 @@ window.switchTab = function(tabId) {
     }
 
     const allTabBtns = [
-        'tab-crm', 'tab-nlp', 'tab-survey', 'tab-analytics', 'tab-directory',
+        'tab-crm', 'tab-nlp', 'tab-survey', 'tab-assessments', 'tab-analytics', 'tab-directory',
         'tab-matching', 'tab-incentive', 'tab-powerteam', 'tab-tenants', 'tab-mesh', 'tab-siti-lab'
     ];
 
@@ -867,6 +867,12 @@ window.saveAllToLocalStorage = function() {
         localStorage.setItem('AI_CRM_MEDICAL_REFERRALS', JSON.stringify(window.MEDICAL_REFERRALS || []));
         localStorage.setItem('AI_CRM_ANALYTICS_STATS', JSON.stringify(window.analyticsStats || { multimodalCount: 42, ocrCount: 15 }));
         localStorage.setItem('AI_CRM_OPERATING_MODE', window.operatingMode || 'demo');
+        if (Array.isArray(window.INSTRUMENT_CATALOG)) {
+            localStorage.setItem('AI_CRM_INSTRUMENT_CATALOG', JSON.stringify(window.INSTRUMENT_CATALOG));
+        }
+        if (Array.isArray(window.UNIFIED_ASSESSMENTS)) {
+            localStorage.setItem('AI_CRM_UNIFIED_ASSESSMENTS', JSON.stringify(window.UNIFIED_ASSESSMENTS));
+        }
     } catch (e) {
         console.warn('LocalStorage 保存警告:', e);
     }
@@ -925,6 +931,12 @@ window.loadAllFromLocalStorage = function() {
 
         const savedMode = localStorage.getItem('AI_CRM_OPERATING_MODE');
         if (savedMode === 'live' || savedMode === 'demo') window.operatingMode = savedMode;
+
+        const savedCatalog = localStorage.getItem('AI_CRM_INSTRUMENT_CATALOG');
+        if (savedCatalog) window.INSTRUMENT_CATALOG = JSON.parse(savedCatalog);
+
+        const savedAssessments = localStorage.getItem('AI_CRM_UNIFIED_ASSESSMENTS');
+        if (savedAssessments) window.UNIFIED_ASSESSMENTS = JSON.parse(savedAssessments);
     } catch (e) {
         console.warn('LocalStorage 讀取警告:', e);
     }

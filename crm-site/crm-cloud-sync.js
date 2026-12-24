@@ -933,7 +933,9 @@
                 coursesRes,
                 ordersRes,
                 medRes,
-                broadcastsRes
+                broadcastsRes,
+                instCatalogRes,
+                stdAssessRes
             ] = await Promise.all([
                 crmSupabase.from('crm_tenants').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_hub_profiles').select('*').order('client_code', { ascending: true }),
@@ -942,7 +944,9 @@
                 crmSupabase.from('crm_courses').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_referral_orders').select('*').order('created_at', { ascending: false }),
                 crmSupabase.from('crm_medical_referrals').select('*').order('created_at', { ascending: false }),
-                crmSupabase.from('crm_mesh_broadcasts').select('*').order('created_at', { ascending: false }).limit(50)
+                crmSupabase.from('crm_mesh_broadcasts').select('*').order('created_at', { ascending: false }).limit(50),
+                crmSupabase.from('crm_instrument_catalog').select('*').order('code', { ascending: true }),
+                crmSupabase.from('crm_standardized_assessments').select('*').order('measured_at', { ascending: false }).limit(200)
             ]);
             await window.crmLoadTenantMembers();
 
@@ -1074,6 +1078,44 @@
                     message: b.message,
                     sender: b.sender,
                     time: b.display_time || ''
+                }));
+            }
+
+            if (Array.isArray(instCatalogRes?.data) && instCatalogRes.data.length > 0) {
+                window.INSTRUMENT_CATALOG = instCatalogRes.data.map(i => ({
+                    code: i.code,
+                    name: i.name,
+                    category: i.category || 'objective_instrument',
+                    defaultDomains: Array.isArray(i.default_domains) ? i.default_domains : ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'],
+                    metricHints: Array.isArray(i.metric_hints) ? i.metric_hints : [],
+                    description: i.description || ''
+                }));
+            }
+
+            if (Array.isArray(stdAssessRes?.data) && stdAssessRes.data.length > 0) {
+                window.UNIFIED_ASSESSMENTS = stdAssessRes.data.map(a => ({
+                    id: a.id,
+                    tokenId: a.token_id,
+                    clientCode: a.client_code,
+                    tenantId: a.tenant_id,
+                    instrumentCode: a.instrument_code,
+                    instrumentName: a.instrument_name,
+                    measuredAt: a.measured_at,
+                    phase: a.phase || 'baseline',
+                    sourceType: a.source_type || 'manual',
+                    d1: a.d1_relaxation,
+                    d2: a.d2_meridian_flow,
+                    d3: a.d3_vitality,
+                    d4: a.d4_emotion_stability,
+                    d5: a.d5_mindfulness,
+                    d6: a.d6_overall_score,
+                    overallLight: a.overall_light || 'yellow',
+                    directionFlag: a.direction_flag || 'balanced',
+                    rawMetrics: Array.isArray(a.raw_metrics) ? a.raw_metrics : [],
+                    tags: Array.isArray(a.tags) ? a.tags : [],
+                    aiSummary: a.ai_summary || '',
+                    recommendation: a.recommendation || '',
+                    engineMode: a.engine_mode || 'cloud_uwms'
                 }));
             }
 
@@ -1404,6 +1446,66 @@
             });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('publish_broadcast', entry.id, { target: entry.target });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveInstrumentType = async function(inst) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !inst || !inst.code) return chk;
+        try {
+            const { error } = await crmSupabase.from('crm_instrument_catalog').upsert({
+                code: inst.code,
+                name: inst.name || inst.code,
+                category: inst.category || 'objective_instrument',
+                default_domains: Array.isArray(inst.defaultDomains) ? inst.defaultDomains : ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'],
+                metric_hints: Array.isArray(inst.metricHints) ? inst.metricHints : [],
+                description: inst.description || '',
+                is_active: true,
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'code' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_instrument_type', inst.code, { name: inst.name });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveAssessment = async function(rec) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !rec || !rec.id) return chk;
+        const tenantId = rec.tenantId || (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1');
+        try {
+            const { error } = await crmSupabase.from('crm_standardized_assessments').upsert({
+                id: rec.id,
+                token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
+                client_code: rec.clientCode || '',
+                tenant_id: tenantId || 'B1',
+                instrument_code: rec.instrumentCode || 'HRV',
+                instrument_name: rec.instrumentName || rec.instrumentCode || '',
+                measured_at: rec.measuredAt || new Date().toISOString(),
+                phase: rec.phase || 'baseline',
+                source_type: rec.sourceType || 'manual',
+                d1_relaxation: rec.d1 ?? null,
+                d2_meridian_flow: rec.d2 ?? null,
+                d3_vitality: rec.d3 ?? null,
+                d4_emotion_stability: rec.d4 ?? null,
+                d5_mindfulness: rec.d5 ?? null,
+                d6_overall_score: Math.max(0, Math.min(100, Math.round(Number(rec.d6 ?? 55)))),
+                overall_light: rec.overallLight || 'yellow',
+                direction_flag: rec.directionFlag || 'balanced',
+                raw_metrics: Array.isArray(rec.rawMetrics) ? rec.rawMetrics : [],
+                tags: Array.isArray(rec.tags) ? rec.tags : [],
+                ai_summary: rec.aiSummary || '',
+                recommendation: rec.recommendation || '',
+                engine_mode: rec.engineMode || 'local_uwms',
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_uwms_assessment', rec.tokenId, { id: rec.id, instrument: rec.instrumentCode });
             return { ok: true };
         } catch (err) {
             return { ok: false, reason: err.message };
