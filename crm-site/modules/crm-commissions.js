@@ -294,7 +294,8 @@ window.advanceOrderStatus = function(orderId) {
     } else if (order.status === '🟢 進行中') {
         order.status = '🔵 服務完成';
         window.MATCHING_LOGS.unshift(`[${nowTime}] [服務完成] ${order.toTenant} 回報會員 ${order.clientName} 已完成體驗活動，工單 ${order.id} 待結算。`);
-        window.showToast(`工單 ${order.id} 服務完成！已送交管理者進行分潤撥款審核。`, 'info');
+        if (window.CrmBus) window.CrmBus.emit('service:completed', { order });
+        window.showToast(`工單 ${order.id} 服務完成！已同步加入客戶服務履歷，並送交總部進行分潤審核。`, 'info');
     } else if (order.status === '🔵 服務完成') {
         if (!window.canManageCommissionRules()) {
             window.showToast('🔒 權限鎖定：僅總部管理者 (hq_admin) 可調整分潤比例或執行撥款清算。', 'warning');

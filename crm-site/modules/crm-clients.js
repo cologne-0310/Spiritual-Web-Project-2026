@@ -435,6 +435,7 @@ window.renderClientTable = function() {
 
         const svgRadar = window.buildPreciseSvgRadar(c.radar);
         const simpleMeta = `${escapeHtml(c.gender)} · ${escapeHtml(c.ageGroup)} · ${escapeHtml(c.region)}`;
+        const servicePill = typeof window.getClientServiceBadgeHtml === 'function' ? window.getClientServiceBadgeHtml(c.id) : '';
         const localIdentity = window.CrmLocalVault?.getIdentity?.(c.tokenId, c.id);
         const localNamePill = localIdentity?.realName
             ? `<span class="px-1.5 py-0.5 bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] rounded text-[10px] font-extrabold whitespace-nowrap" title="僅存本機記憶體，未上傳中央">🔓 ${escapeHtml(localIdentity.realName)}</span>`
@@ -455,6 +456,7 @@ window.renderClientTable = function() {
                     <div class="text-[11px] text-[#7C726A] font-semibold mt-1 whitespace-nowrap">
                         ${simpleMeta}
                     </div>
+                    ${servicePill}
                 </td>
                 <td class="py-3 px-4 font-bold text-xs">
                     <div class="space-y-1.5 min-w-[140px]">
@@ -795,6 +797,7 @@ window.openClientDetailModal = function(clientId) {
     if (modal) {
         modal.classList.remove('hidden');
         modal.setAttribute('style', 'display: flex !important;');
+        if (window.CrmBus) window.CrmBus.emit('client:detail-opened', { clientId: client.id });
         setTimeout(() => window.renderClientTrendChart(client), 30);
     }
 };
@@ -1125,6 +1128,9 @@ if (window.CrmBus) {
     });
     window.CrmBus.on('clients:changed', () => {
         if (typeof window.syncAllClientSelects === 'function') window.syncAllClientSelects();
+        if (typeof window.renderClientTable === 'function') window.renderClientTable();
+    });
+    window.CrmBus.on('services:changed', () => {
         if (typeof window.renderClientTable === 'function') window.renderClientTable();
     });
 }

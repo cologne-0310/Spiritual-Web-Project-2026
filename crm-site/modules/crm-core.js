@@ -873,6 +873,9 @@ window.saveAllToLocalStorage = function() {
         if (Array.isArray(window.UNIFIED_ASSESSMENTS)) {
             localStorage.setItem('AI_CRM_UNIFIED_ASSESSMENTS', JSON.stringify(window.UNIFIED_ASSESSMENTS));
         }
+        if (Array.isArray(window.SERVICE_RECORDS)) {
+            localStorage.setItem('AI_CRM_SERVICE_RECORDS', JSON.stringify(window.SERVICE_RECORDS));
+        }
     } catch (e) {
         console.warn('LocalStorage 保存警告:', e);
     }
@@ -937,6 +940,9 @@ window.loadAllFromLocalStorage = function() {
 
         const savedAssessments = localStorage.getItem('AI_CRM_UNIFIED_ASSESSMENTS');
         if (savedAssessments) window.UNIFIED_ASSESSMENTS = JSON.parse(savedAssessments);
+
+        const savedServices = localStorage.getItem('AI_CRM_SERVICE_RECORDS');
+        if (savedServices) window.SERVICE_RECORDS = JSON.parse(savedServices);
     } catch (e) {
         console.warn('LocalStorage 讀取警告:', e);
     }

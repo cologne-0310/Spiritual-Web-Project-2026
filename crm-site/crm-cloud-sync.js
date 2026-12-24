@@ -935,7 +935,8 @@
                 medRes,
                 broadcastsRes,
                 instCatalogRes,
-                stdAssessRes
+                stdAssessRes,
+                serviceRecsRes
             ] = await Promise.all([
                 crmSupabase.from('crm_tenants').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_hub_profiles').select('*').order('client_code', { ascending: true }),
@@ -946,7 +947,8 @@
                 crmSupabase.from('crm_medical_referrals').select('*').order('created_at', { ascending: false }),
                 crmSupabase.from('crm_mesh_broadcasts').select('*').order('created_at', { ascending: false }).limit(50),
                 crmSupabase.from('crm_instrument_catalog').select('*').order('code', { ascending: true }),
-                crmSupabase.from('crm_standardized_assessments').select('*').order('measured_at', { ascending: false }).limit(200)
+                crmSupabase.from('crm_standardized_assessments').select('*').order('measured_at', { ascending: false }).limit(200),
+                crmSupabase.from('crm_service_records').select('*').order('created_at', { ascending: false }).limit(300)
             ]);
             await window.crmLoadTenantMembers();
 
@@ -1116,6 +1118,27 @@
                     aiSummary: a.ai_summary || '',
                     recommendation: a.recommendation || '',
                     engineMode: a.engine_mode || 'cloud_uwms'
+                }));
+            }
+
+            if (Array.isArray(serviceRecsRes?.data) && serviceRecsRes.data.length > 0) {
+                window.SERVICE_RECORDS = serviceRecsRes.data.map(s => ({
+                    id: s.id,
+                    tokenId: s.token_id,
+                    clientCode: s.client_code,
+                    tenantId: s.tenant_id,
+                    tenantName: s.tenant_name,
+                    practitionerName: s.practitioner_name,
+                    serviceType: s.service_type || 'course',
+                    courseId: s.course_id || '',
+                    serviceTitle: s.service_title,
+                    serviceDate: s.service_date,
+                    afterFeeling: s.after_feeling || 'green',
+                    clientPreferences: s.client_preferences || '',
+                    postObservation: s.post_observation || '',
+                    nextGuidance: s.next_guidance || '',
+                    orderId: s.order_id || '',
+                    tags: Array.isArray(s.tags) ? s.tags : []
                 }));
             }
 
@@ -1506,6 +1529,38 @@
             }, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_uwms_assessment', rec.tokenId, { id: rec.id, instrument: rec.instrumentCode });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveServiceRecord = async function(rec) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !rec || !rec.id) return chk;
+        const tenantId = rec.tenantId || (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1');
+        try {
+            const { error } = await crmSupabase.from('crm_service_records').upsert({
+                id: rec.id,
+                token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
+                client_code: rec.clientCode || '',
+                tenant_id: tenantId || 'B1',
+                tenant_name: rec.tenantName || `${tenantId} 據點`,
+                practitioner_name: rec.practitionerName || '合夥引導師',
+                service_type: rec.serviceType || 'course',
+                course_id: rec.courseId || '',
+                service_title: rec.serviceTitle || '身心靈體驗服務',
+                service_date: rec.serviceDate || new Date().toISOString().slice(0, 10),
+                after_feeling: rec.afterFeeling || 'green',
+                client_preferences: rec.clientPreferences || '',
+                post_observation: rec.postObservation || '',
+                next_guidance: rec.nextGuidance || '',
+                order_id: rec.orderId || '',
+                tags: Array.isArray(rec.tags) ? rec.tags : [],
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_service_record', rec.tokenId, { id: rec.id, serviceTitle: rec.serviceTitle });
             return { ok: true };
         } catch (err) {
             return { ok: false, reason: err.message };
