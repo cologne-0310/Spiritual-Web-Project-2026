@@ -18,8 +18,8 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-theme.css?v=20261225d">
-    <link rel="stylesheet" href="crm-style.css?v=20261225d">
+    <link rel="stylesheet" href="crm-theme.css?v=20261225e">
+    <link rel="stylesheet" href="crm-style.css?v=20261225e">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -781,6 +781,13 @@
                                 </label>
                                 <img id="ocrPreviewImg" alt="生活圖卡預覽"
                                     class="hidden w-full max-h-44 object-contain rounded-xl border border-[#F0EBE1] bg-white p-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#EAE4DC] text-[11px]">
+                                    <span class="font-bold text-[#3D3531]">🛡️ 上傳前頂部個資遮罩（自動塗黑報告上方姓名區）：</span>
+                                    <div class="flex items-center gap-2">
+                                        <input id="ocrMaskTopPct" type="range" min="0" max="30" value="14" oninput="document.getElementById('ocrMaskTopPctLabel').innerText=this.value+'%'" class="w-24 accent-[#8C76A6]">
+                                        <span id="ocrMaskTopPctLabel" class="font-mono font-black text-[#684E8A] w-8 text-right">14%</span>
+                                    </div>
+                                </div>
                                 <div class="flex flex-wrap gap-2">
                                     <button onclick="simulateOcrSample('stress')"
                                         class="px-3 py-1.5 bg-white hover:bg-[#F0EBE1]/60 border border-[#F0EBE1] rounded-xl text-[11px] font-bold text-[#3D3531] cursor-pointer">🧪
@@ -1074,6 +1081,14 @@
                             </div>
                         </div>
 
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#EAE4DC] text-[11px]">
+                            <span class="font-bold text-[#3D3531]">🛡️ 報告圖頂部個資遮罩（送往 AI 辨識前於本機塗黑姓名欄）：</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="assessMaskTopPct" type="range" min="0" max="30" value="14" oninput="updateAssessMaskPct(this.value)" class="w-28 accent-[#8C76A6]">
+                                <span id="assessMaskTopPctLabel" class="font-mono font-black text-[#684E8A] w-8 text-right">14%</span>
+                                <button type="button" onclick="reapplyAssessImageMask()" class="px-2.5 py-1 bg-[#FAF8F5] hover:bg-[#F5F0FA] border border-[#EAE4DC] text-[#684E8A] font-bold rounded-lg cursor-pointer whitespace-nowrap">🔄 套用遮罩重辨識</button>
+                            </div>
+                        </div>
                         <img id="assessPreviewImg" alt="儀器報告預覽" class="hidden max-h-40 rounded-xl border border-[#EAE4DC]">
                         <p id="assessUploadStatus" class="text-[11px] font-bold text-[#7C726A]">系統會自動遮蔽可能包含的手機／信箱／證號，並依 UWMS v1.0 統一轉為非醫療平衡分數。</p>
                         <div id="assessNormalizedPreview" class="hidden p-4 rounded-2xl bg-[#F8F4FC] border border-[#D1C2E3] space-y-2"></div>
@@ -3463,21 +3478,21 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：基礎引擎 ➔ 核心與事件中心 ➔ 雲端同步 ➔ 獨立功能模組 ➔ 啟動入口） -->
-    <script src="crm-algorithms.js?v=20261225d"></script>
-    <script src="crm-local-vault.js?v=20261225d"></script>
-    <script src="wellness-diagnosis-db.js?v=20261225d"></script>
-    <script src="modules/crm-core.js?v=20261225d"></script>
-    <script src="crm-cloud-sync.js?v=20261225d"></script>
-    <script src="modules/crm-clients.js?v=20261225d"></script>
-    <script src="modules/crm-ai-wellness.js?v=20261225d"></script>
-    <script src="modules/crm-assessments.js?v=20261225d"></script>
-    <script src="modules/crm-service-passport.js?v=20261225d"></script>
-    <script src="modules/crm-outcome-learning.js?v=20261225d"></script>
-    <script src="modules/crm-commissions.js?v=20261225d"></script>
-    <script src="modules/crm-ecosystem.js?v=20261225d"></script>
-    <script src="modules/crm-ops-vault.js?v=20261225d"></script>
-    <script src="modules/crm-siti-lab.js?v=20261225d"></script>
-    <script src="app_v2.js?v=20261225d"></script>
+    <script src="crm-algorithms.js?v=20261225e"></script>
+    <script src="crm-local-vault.js?v=20261225e"></script>
+    <script src="wellness-diagnosis-db.js?v=20261225e"></script>
+    <script src="modules/crm-core.js?v=20261225e"></script>
+    <script src="crm-cloud-sync.js?v=20261225e"></script>
+    <script src="modules/crm-clients.js?v=20261225e"></script>
+    <script src="modules/crm-ai-wellness.js?v=20261225e"></script>
+    <script src="modules/crm-assessments.js?v=20261225e"></script>
+    <script src="modules/crm-service-passport.js?v=20261225e"></script>
+    <script src="modules/crm-outcome-learning.js?v=20261225e"></script>
+    <script src="modules/crm-commissions.js?v=20261225e"></script>
+    <script src="modules/crm-ecosystem.js?v=20261225e"></script>
+    <script src="modules/crm-ops-vault.js?v=20261225e"></script>
+    <script src="modules/crm-siti-lab.js?v=20261225e"></script>
+    <script src="app_v2.js?v=20261225e"></script>
 </body>
 
 </html>

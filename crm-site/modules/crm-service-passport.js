@@ -212,6 +212,7 @@ window.prefillServiceFromOrder = function(orderId) {
 
 window.saveClientServiceRecord = function(clientId) {
     spEnsureDefaults();
+    const editId = (document.getElementById('spEditRecordIdInput')?.value || '').trim();
     const sel = document.getElementById('spCourseSelect');
     const courseVal = sel?.value || 'CUSTOM';
     const customTitle = (document.getElementById('spCustomTitleInput')?.value || '').trim();
@@ -241,42 +242,61 @@ window.saveClientServiceRecord = function(clientId) {
     }
 
     const client = (window.clientsData || []).find(c => c.id === clientId);
-    const rec = {
-        id: `SRV-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 90 + 10)}`,
-        tokenId: client?.tokenId || `Token_${clientId}`,
-        clientCode: clientId,
-        tenantId: pracDef.tenantId,
-        tenantName: pracDef.tenantName,
-        practitionerName,
-        serviceType,
-        courseId,
-        serviceTitle,
-        serviceDate,
-        afterFeeling,
-        clientPreferences,
-        postObservation,
-        nextGuidance,
-        orderId,
-        tags: [`#${spTypeLabel(serviceType)}`, afterFeeling === 'green' ? '#課後放鬆' : (afterFeeling === 'yellow' ? '#穩定觀察' : '#需溫和關注')]
-    };
+    let rec = null;
+    if (editId) {
+        rec = window.SERVICE_RECORDS.find(r => r.id === editId);
+        if (rec) {
+            rec.serviceType = serviceType;
+            rec.courseId = courseId;
+            rec.serviceTitle = serviceTitle;
+            rec.serviceDate = serviceDate;
+            rec.afterFeeling = afterFeeling;
+            rec.practitionerName = practitionerName;
+            rec.clientPreferences = clientPreferences;
+            rec.postObservation = postObservation;
+            rec.nextGuidance = nextGuidance;
+            rec.orderId = orderId;
+            rec.tags = [`#${spTypeLabel(serviceType)}`, afterFeeling === 'green' ? '#課後放鬆' : (afterFeeling === 'yellow' ? '#穩定觀察' : '#需溫和關注')];
+        }
+    }
+    if (!rec) {
+        rec = {
+            id: `SRV-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 90 + 10)}`,
+            tokenId: client?.tokenId || `Token_${clientId}`,
+            clientCode: clientId,
+            tenantId: pracDef.tenantId,
+            tenantName: pracDef.tenantName,
+            practitionerName,
+            serviceType,
+            courseId,
+            serviceTitle,
+            serviceDate,
+            afterFeeling,
+            clientPreferences,
+            postObservation,
+            nextGuidance,
+            orderId,
+            tags: [`#${spTypeLabel(serviceType)}`, afterFeeling === 'green' ? '#課後放鬆' : (afterFeeling === 'yellow' ? '#穩定觀察' : '#需溫和關注')]
+        };
+        window.SERVICE_RECORDS.unshift(rec);
+        if (client && Array.isArray(client.timeline)) {
+            const risk = afterFeeling === 'green' ? 30 : (afterFeeling === 'yellow' ? 52 : 75);
+            client.timeline.push({
+                date: serviceDate.slice(5, 10).replace('-', '/'),
+                source: `課後紀錄 (${pracDef.tenantId})`,
+                riskIndex: risk,
+                note: `${serviceTitle}｜${postObservation || '已完成體驗與交接'}`
+            });
+        }
+    }
 
-    window.SERVICE_RECORDS.unshift(rec);
     if (typeof window.crmCloudSaveServiceRecord === 'function') {
         window.crmCloudSaveServiceRecord(rec);
     }
 
-    // 同步寫入個案時序歷程（零個資）
-    if (client && Array.isArray(client.timeline)) {
-        const risk = afterFeeling === 'green' ? 30 : (afterFeeling === 'yellow' ? 52 : 75);
-        client.timeline.push({
-            date: serviceDate.slice(5, 10).replace('-', '/'),
-            source: `課後紀錄 (${pracDef.tenantId})`,
-            riskIndex: risk,
-            note: `${serviceTitle}｜${postObservation || '已完成體驗與交接'}`
-        });
-    }
-
     window.spFormExpanded = false;
+    const editEl = document.getElementById('spEditRecordIdInput');
+    if (editEl) editEl.value = '';
     if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
     if (window.CrmBus) {
         window.CrmBus.emit('services:changed', { id: rec.id, clientCode: clientId });
@@ -284,7 +304,58 @@ window.saveClientServiceRecord = function(clientId) {
     } else {
         window.renderClientServicePassport(clientId);
     }
-    window.showToast(`已新增【${serviceTitle}】課後履歷，所有合夥老師皆可即時檢視引導！`, 'success');
+    window.showToast(editId ? `已更新【${serviceTitle}】課後交接紀錄！` : `已新增【${serviceTitle}】課後履歷，所有合夥老師皆可即時檢視引導！`, 'success');
+    return true;
+};
+
+window.editClientServiceRecord = function(recordId) {
+    spEnsureDefaults();
+    const rec = window.SERVICE_RECORDS.find(r => r.id === recordId);
+    if (!rec) return false;
+    window.spFormExpanded = true;
+    const form = document.getElementById('spQuickAddForm');
+    if (form) form.classList.remove('hidden');
+
+    const editEl = document.getElementById('spEditRecordIdInput');
+    if (editEl) editEl.value = rec.id;
+    const orderHidden = document.getElementById('spOrderIdInput');
+    if (orderHidden) orderHidden.value = rec.orderId || '';
+    const sel = document.getElementById('spCourseSelect');
+    const customWrap = document.getElementById('spCustomTitleWrap');
+    const customInput = document.getElementById('spCustomTitleInput');
+    if (sel && rec.courseId && Array.from(sel.options).some(o => o.value === rec.courseId)) {
+        sel.value = rec.courseId;
+        if (customWrap) customWrap.classList.add('hidden');
+    } else if (sel) {
+        sel.value = 'CUSTOM';
+        if (customWrap) customWrap.classList.remove('hidden');
+        if (customInput) customInput.value = rec.serviceTitle || '';
+    }
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setVal('spServiceType', rec.serviceType || 'course');
+    setVal('spServiceDate', rec.serviceDate || new Date().toISOString().slice(0, 10));
+    setVal('spPractitionerInput', rec.practitionerName || '');
+    setVal('spAfterFeeling', rec.afterFeeling || 'green');
+    setVal('spPreferencesInput', rec.clientPreferences || '');
+    setVal('spObservationInput', rec.postObservation || '');
+    setVal('spNextGuidanceInput', rec.nextGuidance || '');
+    window.showToast(`正在編輯課後紀錄【${rec.serviceTitle}】，修改後按儲存即可更新。`, 'info');
+    return true;
+};
+
+window.deleteClientServiceRecord = function(recordId) {
+    spEnsureDefaults();
+    const target = window.SERVICE_RECORDS.find(r => r.id === recordId);
+    if (!target) return false;
+    window.SERVICE_RECORDS = window.SERVICE_RECORDS.filter(r => r.id !== recordId);
+    if (typeof window.crmCloudDeleteServiceRecord === 'function') window.crmCloudDeleteServiceRecord(recordId);
+    if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
+    if (window.CrmBus) {
+        window.CrmBus.emit('services:changed', { id: recordId, clientCode: target.clientCode, deleted: true });
+    } else {
+        window.renderClientServicePassport(target.clientCode);
+    }
+    window.showToast(`已刪除課後紀錄【${target.serviceTitle}】。`, 'info');
     return true;
 };
 
@@ -318,7 +389,11 @@ window.renderClientServicePassport = function(clientId) {
                         <span class="px-2 py-0.5 rounded-md bg-[#F5F0FA] text-[#684E8A] text-[10px] font-black">${escapeHtml(spTypeLabel(r.serviceType))}</span>
                         <span class="font-extrabold text-xs text-[#3D3531]">${escapeHtml(r.serviceTitle)}</span>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${feel.cls}">${feel.label}</span>
+                    <div class="flex items-center gap-1">
+                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${feel.cls}">${feel.label}</span>
+                        <button type="button" onclick="editClientServiceRecord('${escapeHtml(r.id)}')" class="px-1.5 py-0.5 bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F5F0FA] text-[#684E8A] text-[10px] font-bold rounded-md cursor-pointer" title="修改紀錄">✏️</button>
+                        <button type="button" onclick="deleteClientServiceRecord('${escapeHtml(r.id)}')" class="px-1.5 py-0.5 bg-white border border-[#FFCDD2] hover:bg-[#FFEBEE] text-[#C62828] text-[10px] font-bold rounded-md cursor-pointer" title="刪除誤填">🗑️</button>
+                    </div>
                 </div>
                 <div class="text-[11px] text-[#7C726A] flex flex-wrap gap-x-3 gap-y-0.5">
                     <span>📅 ${escapeHtml(r.serviceDate)}</span>
@@ -361,6 +436,7 @@ window.renderClientServicePassport = function(clientId) {
         ${prefList.length > 0 ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-extrabold text-[#7C726A]">⭐ 累積偏好：</span>${prefList.map(p => `<span class="px-2 py-0.5 rounded-full bg-white border border-[#EAE4DC] text-[10px] font-bold text-[#5A4F48]">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
 
         <div id="spQuickAddForm" class="${window.spFormExpanded ? '' : 'hidden'} p-3.5 rounded-2xl bg-white border border-[#DDD2EB] space-y-2.5">
+            <input type="hidden" id="spEditRecordIdInput" value="">
             <input type="hidden" id="spOrderIdInput" value="">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <select id="spCourseSelect" onchange="onSpCourseSelectChange()" class="sm:col-span-6 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531] min-w-0">${courseOpts}</select>

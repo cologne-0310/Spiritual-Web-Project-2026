@@ -149,6 +149,26 @@ window.renderOutcomeLearningBoard = function(weightList) {
                 </tbody>
             </table>
         </div>
+
+        <!-- 👑 總部 AI 全台去識別化營運洞察報告（週報／月報） -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#FAF8F5] to-[#FFF9EE] border border-[#F0D4A2] space-y-3 w-full">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                    <h4 class="text-sm font-extrabold text-[#3D3531]">👑 總部 AI 全台去識別化營運洞察報告（週報／月報）</h4>
+                    <p class="text-[11px] text-[#7C726A]">僅彙整去識別化統計指標（燈號、UWMS 落差、課程強化與轉介 GMV），自動產出可執行策略摘要</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <select id="hqReportPeriodSelect" class="bg-white border border-[#EAE4DC] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3D3531]">
+                        <option value="近 7 天週報">近 7 天週報</option>
+                        <option value="近 30 天月報" selected>近 30 天月報</option>
+                    </select>
+                    <button type="button" onclick="generateHqAiExecutiveReport()" class="px-3.5 py-1.5 bg-gradient-to-r from-[#D99B4E] to-[#D86979] text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap">✨ 一鍵生成 AI 洞察報告</button>
+                    <button type="button" onclick="copyHqAiReport()" class="px-2.5 py-1.5 bg-white border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">📋 複製</button>
+                    <button type="button" onclick="downloadHqAiReportMd()" class="px-2.5 py-1.5 bg-white border border-[#EAE4DC] text-[#3D3531] font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">📥 下載 .md</button>
+                </div>
+            </div>
+            <div id="hqAiReportOutput" class="p-4 rounded-xl bg-white border border-[#EAE4DC] text-xs text-[#3D3531] leading-relaxed whitespace-pre-line">${window.lastHqAiReportText ? escapeHtml(window.lastHqAiReportText) : '點擊「✨ 一鍵生成 AI 洞察報告」即可彙整目前全台去識別化資料並產出 5 大面向營運分析摘要。'}</div>
+        </div>
     `;
 };
 
@@ -214,6 +234,139 @@ window.exportOutcomeWeightsJson = function() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     window.showToast('已匯出課程實證權重歸因報告 (.json)。', 'success');
+};
+
+window.lastHqAiReportText = '';
+
+window.buildHqExecutiveStats = function() {
+    const clients = window.clientsData || [];
+    const orders = window.REFERRAL_ORDERS || [];
+    const assessments = window.UNIFIED_ASSESSMENTS || [];
+    const services = window.SERVICE_RECORDS || [];
+    const weights = window.COURSE_OUTCOME_WEIGHT_LIST || [];
+
+    const lightCounts = { red: 0, yellow: 0, green: 0 };
+    clients.forEach(c => {
+        const s = `${c.bodyLight || ''} ${c.mindLight || ''}`;
+        if (s.includes('🔴') || c.isRedLocked) lightCounts.red++;
+        else if (s.includes('🟡')) lightCounts.yellow++;
+        else lightCounts.green++;
+    });
+
+    const uwmsInsights = (typeof window.computeCrossInstrumentInsights === 'function')
+        ? window.computeCrossInstrumentInsights(assessments)
+        : { totalCount: assessments.length, distinctInstruments: 0, discrepancyCount: 0, lowestDomainLabel: '—', avgDelta: null };
+
+    const gmv = orders.reduce((sum, o) => sum + Number(o.price || 0), 0);
+    const topCourses = weights.filter(w => w.weightMultiplier > 1).slice(0, 5).map(w => ({
+        title: w.courseTitle,
+        multiplier: w.weightMultiplier,
+        dualVerified: w.dualVerifiedCount,
+        avgObjDelta: w.avgObjDelta
+    }));
+
+    return {
+        totalClients: clients.length,
+        lightCounts,
+        uwmsRecords: uwmsInsights.totalCount,
+        distinctInstruments: uwmsInsights.distinctInstruments,
+        discrepancyCount: uwmsInsights.discrepancyCount,
+        lowestDomainLabel: uwmsInsights.lowestDomainLabel,
+        avgFollowupDeltaD6: uwmsInsights.avgDelta,
+        totalServiceRecords: services.length,
+        totalReferralOrders: orders.length,
+        totalGmv: gmv,
+        topReinforcedCourses: topCourses
+    };
+};
+
+window.generateHqAiExecutiveReport = async function() {
+    const periodLabel = document.getElementById('hqReportPeriodSelect')?.value || '近 30 天月報';
+    const stats = window.buildHqExecutiveStats();
+    const outEl = document.getElementById('hqAiReportOutput');
+    if (outEl) outEl.innerText = '正在彙整全台去識別化指標並生成 AI 營運洞察報告...';
+
+    let reportMd = '';
+    let engineLabel = '本機規則統計摘要';
+
+    try {
+        const headers = (typeof window.crmGetApiAuthHeaders === 'function')
+            ? await window.crmGetApiAuthHeaders()
+            : { 'Content-Type': 'application/json' };
+        const res = await fetch('/api/crm-hq-report', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ periodLabel, summaryStats: stats })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data?.mode === 'gemini_ai' && data.reportMarkdown) {
+                reportMd = data.reportMarkdown;
+                engineLabel = `Gemini AI (${data.model || 'flash'})`;
+            }
+        }
+    } catch (_) {}
+
+    if (!reportMd) {
+        const topLines = stats.topReinforcedCourses.length > 0
+            ? stats.topReinforcedCourses.map(c => `- ${c.title}：權重 ${c.multiplier.toFixed(2)}×（雙證改善 ${c.dualVerified} 筆／客觀 ΔD6 ${c.avgObjDelta >= 0 ? '+' : ''}${c.avgObjDelta}）`).join('\n')
+            : '- 尚無足夠前後測配對樣本，建議持續累積服務後複測紀錄。';
+        reportMd = [
+            `# 一點路 (Source 31) 總部營運洞察報告（${periodLabel}）`,
+            `> 產出引擎：${engineLabel}｜產出時間：${new Date().toISOString().slice(0, 16).replace('T', ' ')}｜資料屬性：100% 去識別化統計 (Zero-PII)`,
+            '',
+            '### 1. 全台身心靈平衡概況',
+            `- 追蹤個案總數：${stats.totalClients} 位（🟢 綠燈 ${stats.lightCounts.green}／🟡 黃燈 ${stats.lightCounts.yellow}／🔴 紅燈關懷隔離 ${stats.lightCounts.red}）`,
+            '- 紅燈個案持續依原則鎖定商業推薦並優先導向外部專業資源。',
+            '',
+            '### 2. UWMS 多儀器交叉觀察',
+            `- 已標準化檢測：${stats.uwmsRecords} 筆（橫跨 ${stats.distinctInstruments} 種工具）`,
+            `- 主客觀落差警報：${stats.discrepancyCount} 筆（問卷綠燈但客觀指標偏低）`,
+            `- 跨儀器集中弱項：${stats.lowestDomainLabel}｜平均複測 ΔD6：${stats.avgFollowupDeltaD6 === null ? '待複測' : `${stats.avgFollowupDeltaD6 >= 0 ? '+' : ''}${stats.avgFollowupDeltaD6} 分`}`,
+            '',
+            '### 3. AI 實證成效最佳課程與權重強化建議',
+            topLines,
+            '',
+            '### 4. 跨據點轉介與服務履歷協作觀察',
+            `- 累計跨據點服務履歷：${stats.totalServiceRecords} 筆｜轉介工單：${stats.totalReferralOrders} 筆｜累計 GMV：NT$ ${stats.totalGmv.toLocaleString()}`,
+            '',
+            '### 5. 下期 3 項優先行動建議',
+            `1. 優先針對「${stats.lowestDomainLabel}」規劃體驗課與 4 週複測追蹤。`,
+            '2. 協助主客觀落差個案安排溫和放鬆體驗，補寫課後交接引導建議。',
+            '3. 持續清除示範測試資料並擴充合作老師帳號，提升 AI 實證權重信心度。'
+        ].join('\n');
+    }
+
+    window.lastHqAiReportText = reportMd;
+    if (outEl) outEl.innerText = reportMd;
+    window.showToast(`已生成【${periodLabel}】（${engineLabel}）。`, 'success');
+    return reportMd;
+};
+
+window.copyHqAiReport = async function() {
+    if (!window.lastHqAiReportText) {
+        window.showToast('請先生成 AI 洞察報告再複製。', 'warning');
+        return;
+    }
+    try { await navigator.clipboard.writeText(window.lastHqAiReportText); } catch (_) {}
+    window.showToast('已複製總部 AI 營運洞察報告！', 'success');
+};
+
+window.downloadHqAiReportMd = function() {
+    if (!window.lastHqAiReportText) {
+        window.showToast('請先生成 AI 洞察報告再下載。', 'warning');
+        return;
+    }
+    const blob = new Blob([window.lastHqAiReportText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `source31-hq-ai-report-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    window.showToast('已下載總部 AI 營運洞察報告 (.md)。', 'success');
 };
 
 if (window.CrmBus) {

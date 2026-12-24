@@ -3,23 +3,10 @@
 // - 呼叫 Google Gemini Interactions API (store: false 零留存) 轉譯為 D1~D6 (0~100) 共通標準分
 // - 自動剝離個資 (Zero-PII) 並執行非醫療用語淨化；未設定 GEMINI_API_KEY 或逾時則安全回傳 local_fallback
 
-const ALLOWED_ORIGINS = new Set([
-    'https://crm.source31.com',
-    'https://www.source31.com',
-    'https://source31.com',
-    'https://sajeev.source31.com'
-]);
+import { setCorsHeaders as guardCorsHeaders, verifyCrmCaller, checkRateLimit, getClientIp } from './_crm-api-guard.js';
 
 function setCorsHeaders(req, res) {
-    const origin = String(req?.headers?.origin || '').trim().replace(/\/$/, '');
-    if (ALLOWED_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-        res.setHeader('Access-Control-Allow-Origin', origin);
-        res.setHeader('Vary', 'Origin');
-    } else {
-        res.setHeader('Access-Control-Allow-Origin', 'https://crm.source31.com');
-    }
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    guardCorsHeaders(req, res);
 }
 
 function extractInteractionText(data) {
@@ -109,6 +96,19 @@ export default async function handler(req, res) {
 
     if (req.method !== 'POST') {
         res.status(405).json({ ok: false, error: 'Method Not Allowed' });
+        return;
+    }
+
+    const caller = await verifyCrmCaller(req);
+    if (!caller.ok) {
+        res.status(caller.status).json({ ok: false, error: caller.error });
+        return;
+    }
+
+    const rl = checkRateLimit(`uwms-norm:${caller.userId || caller.lineUserId || getClientIp(req)}`, 25, 300000);
+    if (!rl.ok) {
+        res.setHeader('Retry-After', String(rl.retryAfterSec));
+        res.status(429).json({ ok: false, error: 'rate_limited', retryAfterSec: rl.retryAfterSec });
         return;
     }
 

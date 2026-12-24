@@ -196,6 +196,61 @@ window.DEFAULT_UNIFIED_ASSESSMENTS = [
 window.INSTRUMENT_CATALOG = window.INSTRUMENT_CATALOG || JSON.parse(JSON.stringify(window.DEFAULT_INSTRUMENT_CATALOG));
 window.UNIFIED_ASSESSMENTS = window.UNIFIED_ASSESSMENTS || JSON.parse(JSON.stringify(window.DEFAULT_UNIFIED_ASSESSMENTS));
 window.pendingNormalizedAssessment = null;
+window.assessMaskTopPct = 14;
+window.assessLastRawImageDataUrl = null;
+window.assessLastFileName = '';
+
+window.applyPrivacyMaskToCanvas = function(canvas, maskTopPct) {
+    const pct = Math.max(0, Math.min(40, Number(maskTopPct ?? 14)));
+    if (!canvas || pct <= 0) return canvas;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    const maskH = Math.max(18, Math.round(canvas.height * (pct / 100)));
+    ctx.fillStyle = '#1F2937';
+    ctx.fillRect(0, 0, canvas.width, maskH);
+    ctx.fillStyle = '#F9FAFB';
+    const fontSize = Math.max(11, Math.min(18, Math.round(maskH * 0.36)));
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`Zero-PII 報告頂部個資遮罩區 (${pct}%)`, canvas.width / 2, maskH / 2);
+    return canvas;
+};
+
+window.updateAssessMaskPct = function(val) {
+    window.assessMaskTopPct = Math.max(0, Math.min(30, parseInt(val, 10) || 0));
+    const lbl = document.getElementById('assessMaskTopPctLabel');
+    if (lbl) lbl.innerText = `${window.assessMaskTopPct}%`;
+};
+
+window.reapplyAssessImageMask = function() {
+    if (!window.assessLastRawImageDataUrl) {
+        window.showToast('請先上傳報告圖片後再套用遮罩重辨識。', 'info');
+        return;
+    }
+    const img = new Image();
+    img.onload = () => {
+        const scale = Math.min(1, 960 / (img.width || 960));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round((img.width || 640) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || 480) * scale));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+        window.applyPrivacyMaskToCanvas(canvas, window.assessMaskTopPct);
+        const compressed = canvas.toDataURL('image/jpeg', 0.84);
+        const prevImg = document.getElementById('assessPreviewImg');
+        if (prevImg) {
+            prevImg.src = compressed;
+            prevImg.classList.remove('hidden');
+        }
+        window.runAssessmentNormalization({ imageBase64: compressed, mimeType: 'image/jpeg', fileName: window.assessLastFileName || 'report.jpg' });
+    };
+    img.src = window.assessLastRawImageDataUrl;
+};
 
 function uwmsStripPii(text) {
     return String(text || '')
@@ -520,28 +575,13 @@ window.handleAssessmentFileUpload = function(input) {
         const reader = new FileReader();
         reader.onload = (e) => {
             const dataUrl = e.target?.result;
-            const prevImg = document.getElementById('assessPreviewImg');
-            if (prevImg && dataUrl) {
-                prevImg.src = dataUrl;
-                prevImg.classList.remove('hidden');
-            }
-            if (statusEl) statusEl.innerText = `已載入報告圖片：${name}，壓縮送往 UWMS 辨識引擎...`;
-            const img = new Image();
-            img.onload = () => {
-                const scale = Math.min(1, 960 / (img.width || 960));
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round((img.width || 640) * scale));
-                canvas.height = Math.max(1, Math.round((img.height || 480) * scale));
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                }
-                const compressed = canvas.toDataURL('image/jpeg', 0.84);
-                window.runAssessmentNormalization({ imageBase64: compressed, mimeType: 'image/jpeg', fileName: name });
-            };
-            img.src = dataUrl;
+            if (!dataUrl) return;
+            window.assessLastRawImageDataUrl = dataUrl;
+            window.assessLastFileName = name;
+            const maskPctEl = document.getElementById('assessMaskTopPct');
+            if (maskPctEl) window.assessMaskTopPct = Math.max(0, Math.min(30, parseInt(maskPctEl.value, 10) || 14));
+            if (statusEl) statusEl.innerText = `已載入報告圖片：${name}，已於本機套用頂部 ${window.assessMaskTopPct}% 個資遮罩並送往 UWMS 辨識引擎...`;
+            window.reapplyAssessImageMask();
         };
         reader.readAsDataURL(file);
         return;
@@ -570,9 +610,12 @@ window.runAssessmentNormalization = async function(imageOpts = null) {
     if (statusEl) statusEl.innerText = '正在執行 UWMS v1.0 非醫療標準化轉譯...';
 
     try {
+        const headers = (typeof window.crmGetApiAuthHeaders === 'function')
+            ? await window.crmGetApiAuthHeaders()
+            : { 'Content-Type': 'application/json' };
         const res = await fetch('/api/crm-instrument-normalize', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({
                 instrumentCode,
                 instrumentName: inst.name,
@@ -818,7 +861,13 @@ window.renderUnifiedAssessmentsTable = function() {
                 <td class="py-3 px-2.5 text-center whitespace-nowrap">${uwmsLightBadge(null, r.d5)}</td>
                 <td class="py-3 px-2.5 text-center whitespace-nowrap">${uwmsLightBadge(r.overallLight, r.d6)}<div class="text-[10px] font-bold text-[#7C726A] mt-0.5">${uwmsDirectionLabel(r.directionFlag)}</div></td>
                 <td class="py-3 px-3"><div class="flex flex-wrap gap-1">${flagsHtml}</div></td>
-                <td class="py-3 px-3 text-center whitespace-nowrap"><button type="button" onclick="openAssessmentRawModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#3D3531] text-[11px] font-bold rounded-lg cursor-pointer">🔍 原始數據</button></td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                    <div class="flex items-center justify-center gap-1">
+                        <button type="button" onclick="openAssessmentRawModal('${escapeHtml(r.id)}')" class="px-2 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F0EBE1] text-[#3D3531] text-[11px] font-bold rounded-lg cursor-pointer" title="檢視原始數據">🔍</button>
+                        <button type="button" onclick="editUnifiedAssessment('${escapeHtml(r.id)}')" class="px-2 py-1 bg-white border border-[#EAE4DC] hover:bg-[#F5F0FA] text-[#684E8A] text-[11px] font-bold rounded-lg cursor-pointer" title="編輯修正誤填">✏️</button>
+                        <button type="button" onclick="deleteUnifiedAssessment('${escapeHtml(r.id)}')" class="px-2 py-1 bg-white border border-[#FFCDD2] hover:bg-[#FFEBEE] text-[#C62828] text-[11px] font-bold rounded-lg cursor-pointer" title="刪除此筆紀錄">🗑️</button>
+                    </div>
+                </td>
             </tr>
         `;
     }).join('');
@@ -870,6 +919,83 @@ window.closeAssessmentRawModal = function() {
         modal.classList.add('hidden');
         modal.setAttribute('style', 'display: none !important;');
     }
+};
+
+window.editUnifiedAssessment = function(recordId) {
+    const rec = (window.UNIFIED_ASSESSMENTS || []).find(r => r.id === recordId);
+    const modal = document.getElementById('assessmentRawModal');
+    const body = document.getElementById('assessmentRawModalBody');
+    if (!rec || !modal || !body) return;
+
+    body.innerHTML = `
+        <div class="space-y-3 text-xs">
+            <div class="pb-2 border-b border-[#F0EBE1]">
+                <div class="font-black text-sm text-[#3D3531]">✏️ 編輯修正：${escapeHtml(rec.clientCode)} × ${escapeHtml(rec.instrumentName)}</div>
+                <div class="text-[11px] text-[#7C726A] font-mono">${escapeHtml(rec.id)}（D6 與燈號會於儲存後自動重算）</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">階段</span>
+                    <select id="editAssessPhase" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold">
+                        <option value="baseline" ${rec.phase === 'baseline' ? 'selected' : ''}>初測</option>
+                        <option value="followup" ${rec.phase === 'followup' ? 'selected' : ''}>複測</option>
+                        <option value="single" ${rec.phase === 'single' ? 'selected' : ''}>單次</option>
+                    </select>
+                </label>
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">D1 放鬆力</span><input id="editAssessD1" type="number" min="0" max="100" value="${rec.d1 ?? ''}" placeholder="未測" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold"></label>
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">D2 經絡循環</span><input id="editAssessD2" type="number" min="0" max="100" value="${rec.d2 ?? ''}" placeholder="未測" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold"></label>
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">D3 活力續航</span><input id="editAssessD3" type="number" min="0" max="100" value="${rec.d3 ?? ''}" placeholder="未測" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold"></label>
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">D4 情緒穩定</span><input id="editAssessD4" type="number" min="0" max="100" value="${rec.d4 ?? ''}" placeholder="未測" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold"></label>
+                <label class="space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">D5 專注覺察</span><input id="editAssessD5" type="number" min="0" max="100" value="${rec.d5 ?? ''}" placeholder="未測" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg px-2 py-1.5 font-bold"></label>
+            </div>
+            <label class="block space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">非醫療標準摘要</span><textarea id="editAssessSummary" rows="2" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-2">${escapeHtml(rec.aiSummary || '')}</textarea></label>
+            <label class="block space-y-1"><span class="text-[10px] font-bold text-[#7C726A]">身心靈體驗建議</span><textarea id="editAssessRec" rows="2" class="w-full bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-2">${escapeHtml(rec.recommendation || '')}</textarea></label>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeAssessmentRawModal()" class="px-3 py-1.5 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl font-bold text-[#7C726A] cursor-pointer">取消</button>
+                <button type="button" onclick="saveEditedUnifiedAssessment('${escapeHtml(rec.id)}')" class="px-4 py-1.5 bg-[#2E7D32] text-white rounded-xl font-bold cursor-pointer">💾 儲存修正</button>
+            </div>
+        </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.setAttribute('style', 'display: flex !important;');
+};
+
+window.saveEditedUnifiedAssessment = function(recordId) {
+    const rec = (window.UNIFIED_ASSESSMENTS || []).find(r => r.id === recordId);
+    if (!rec) return false;
+    const readOpt = (id) => {
+        const raw = document.getElementById(id)?.value;
+        return raw === '' || raw === null || raw === undefined ? null : uwmsClamp(raw);
+    };
+    rec.phase = document.getElementById('editAssessPhase')?.value || rec.phase;
+    rec.d1 = readOpt('editAssessD1');
+    rec.d2 = readOpt('editAssessD2');
+    rec.d3 = readOpt('editAssessD3');
+    rec.d4 = readOpt('editAssessD4');
+    rec.d5 = readOpt('editAssessD5');
+    const vals = [rec.d1, rec.d2, rec.d3, rec.d4, rec.d5].filter(v => v !== null);
+    if (vals.length > 0) rec.d6 = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    rec.overallLight = uwmsLightFromScore(rec.d6);
+    rec.aiSummary = uwmsSanitizeNonMedical(uwmsStripPii(document.getElementById('editAssessSummary')?.value || rec.aiSummary));
+    rec.recommendation = uwmsSanitizeNonMedical(uwmsStripPii(document.getElementById('editAssessRec')?.value || rec.recommendation));
+
+    if (typeof window.crmCloudSaveAssessment === 'function') window.crmCloudSaveAssessment(rec);
+    if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
+    if (window.CrmBus) window.CrmBus.emit('assessments:changed', { id: rec.id, edited: true });
+    window.closeAssessmentRawModal();
+    window.showToast(`已更新檢測紀錄 ${rec.id}（D6=${rec.d6} 分）！`, 'success');
+    return true;
+};
+
+window.deleteUnifiedAssessment = function(recordId) {
+    const before = (window.UNIFIED_ASSESSMENTS || []).length;
+    window.UNIFIED_ASSESSMENTS = (window.UNIFIED_ASSESSMENTS || []).filter(r => r.id !== recordId);
+    if (window.UNIFIED_ASSESSMENTS.length === before) return false;
+    if (typeof window.crmCloudDeleteAssessment === 'function') window.crmCloudDeleteAssessment(recordId);
+    if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
+    if (window.CrmBus) window.CrmBus.emit('assessments:changed', { id: recordId, deleted: true });
+    else window.renderUnifiedAssessmentsTable();
+    window.showToast(`已刪除檢測紀錄 ${recordId}。`, 'info');
+    return true;
 };
 
 window.buildUnifiedAssessmentsCsvData = function() {

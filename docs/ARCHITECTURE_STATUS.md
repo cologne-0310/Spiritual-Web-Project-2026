@@ -9,12 +9,12 @@
 | 項目 | 目前現況 |
 | :--- | :--- |
 | **最後更新日期** | `2026-12-25` |
-| **最新本機提交** | `0257f1b`（`feat(crm): 新增主客觀實證歸因與PUCT課程權重自動強化引擎`） |
-| **前端快取版號** | `?v=20261225d` |
+| **最新本機提交** | 待本次提交（前次：`0257f1b`） |
+| **前端快取版號** | `?v=20261225e` |
 | **CRM 前端檔案** | `10` 支業務模組（`crm-site/modules/*.js`）＋ `5` 支基礎 JS ＋ `2` 支 CSS（`app_v2.js` 僅 `59` 行） |
-| **Serverless API** | `10` 支（`api/**/*.js`） |
+| **Serverless API** | `13` 支（`api/**/*.js`，含 AI 防護限流、LINE 安全寫入代理與總部 AI 月報） |
 | **Supabase 資料表** | `23` 張（`8` 張官網表 ＋ `15` 張 CRM 表）＋ `4` 組關鍵 PostgreSQL Triggers |
-| **靜態品質稽核** | `5 PASS / 0 WARN / 0 FAIL`（`run_static_audit.mjs`，25 支 JS 檔／194 個 `window.*` 函式） |
+| **靜態品質稽核** | `5 PASS / 0 WARN / 0 FAIL`（`run_static_audit.mjs`，28 支 JS 檔） |
 | **系統架構藍圖** | [source31-platform-architecture.png](./architecture/source31-platform-architecture.png) ／ [SVG 原檔](./architecture/source31-platform-architecture.svg) |
 
 ---
@@ -25,15 +25,15 @@
 
 | 編號 | 功能領域 | 狀態 | 核心能力摘要 | 實務備註 |
 | :---: | :--- | :---: | :--- | :--- |
-| **F1** | **多站路由與跨站認證** | ✅ 已完成可用 | `vercel.json` 分流 `www` / `crm` / `sajeev`；支援 Google 與 LINE OAuth，依來源網域回導不跳錯站。 | 純 LINE 登入寫入雲端表仍需綁定 Google JWT。 |
+| **F1** | **多站路由與跨站認證** | ✅ 已完成可用 | `vercel.json` 分流 `www` / `crm` / `sajeev`；支援 Google 與 LINE OAuth，並新增 `api/crm-line-write.js` 讓已核准 LINE 老師經 HMAC 驗證安全寫入雲端表。 | 正式環境需確認 Vercel 已設定 `SUPABASE_SERVICE_ROLE_KEY` 與 `LINE_LOGIN_CHANNEL_SECRET`。 |
 | **F2** | **雙層 Zero-PII 解耦架構** | ✅ 已完成可用 | 第 1 層（老師本機／私人試算表 CSV）存真實姓名電話；第 2 層雲端中台僅存加密 Token、軟標籤與三色燈號。 | 含 `crm_private_identities` 據點獨立 RLS。 |
 | **F3** | **官網 ➔ CRM 自動同步** | ✅ 已完成可用 | PostgreSQL Trigger 自動將 `courses` 同步至 `crm_courses (WEB-*)`、`orders` 剝離個資同步至 `crm_referral_orders`。 | 目前為單向（官網 ➔ CRM）；反向靠 `?ref=` 導流。 |
 | **F4** | **四方分潤、推廣連結與稽核** | ✅ 已完成可用 | 預設 `10/5/5/80%`、直客自動 `0%` 轉介費、專屬 `?ref=` 推廣連結、月結對帳 UTF-8 CSV、DB Guard Triggers、`hq_admin` 雙層鎖定、六項即時稽核面板。 | 結算為真實記帳＋CSV，非自動銀行匯款；自檢 5/6（2 筆舊示範紅燈單待清場）。 |
 | **F5** | **客戶問卷與五核心評估** | 🟡 基礎可用・可擴充 | 內建 BSRS-5、EAP、體驗前後感受、ISI 夜間休眠與五核心評量；提交後透過 `CrmBus` 自動同步入 UWMS 統一比對表。 | 尚未提供「客戶手機自助填寫連結」與動態自訂題庫。 |
-| **F6** | **AI 多模態分析與對策庫** | ✅ 已完成可用 | 支援 LINE OA 對話、15 秒語音小卡、圖卡 Vision OCR 與六維度 18 條非醫療身心靈對策庫。 | 已具備 `NON_MEDICAL_FORBIDDEN` 合規淨化防線。 |
-| **F7** | **UWMS v1.0 多儀器共通比對** | ✅ 已完成可用 | 預置 HRV、十二經絡、3D MRA、穿戴、問卷共 5 種來源（可免改碼新增新儀器）；統一轉譯 D1～D6 (0～100)、主客觀落差／共識／Δ 標記與研究長表 CSV 匯出。 | 支援圖片與文字/CSV；尚未支援多頁 PDF 整份解析。 |
-| **F8** | **跨合夥老師共享服務履歷** | ✅ 已完成可用 | 個案列表顯示「已體驗 N 次」徽章；詳情卡整合所有據點課後觀察、偏好、給下一位老師的引導建議與「複製交接摘要」，並於轉介工單完課時自動建立。 | 僅共享去識別化內容，嚴守 Zero-PII。 |
-| **F9** | **AI 實證歸因與 PUCT 權重強化** | ✅ 已完成可用 | 自動配對課後履歷與 UWMS 前後測，雙證改善給予最高獎勵；貝氏平滑護欄 `0.60×～1.50×` 回寫 PUCT 推薦排序，總部可人工鎖定／重置權重。 | 實測 `C001` 配對已自動強化 `CRS01`/`CRS02` 至 `1.12×`。 |
+| **F6** | **AI 多模態分析與對策庫** | ✅ 已完成可用 | 支援 LINE OA 對話、15 秒語音小卡、圖卡 Vision OCR（含上傳前頂部個資遮罩條）、六維度 18 條非醫療對策庫與 API 登入限流防護。 | 需確認 Vercel 設定 `GEMINI_API_KEY`。 |
+| **F7** | **UWMS v1.0 多儀器共通比對** | ✅ 已完成可用 | 預置 5 種來源（可免改碼新增新儀器）；統一轉譯 D1～D6 (0～100)、報告圖頂部個資遮罩、誤填編輯／刪除、主客觀落差標記與研究長表 CSV 匯出。 | 支援圖片與文字/CSV；尚未支援多頁 PDF 整份解析。 |
+| **F8** | **跨合夥老師共享服務履歷** | ✅ 已完成可用 | 個案列表顯示「已體驗 N 次」徽章；詳情卡整合所有據點課後觀察、偏好、修改／刪除誤填、複製交接摘要，並於轉介工單完課時自動建立。 | 僅共享去識別化內容，嚴守 Zero-PII。 |
+| **F9** | **AI 實證歸因與 PUCT 權重強化** | ✅ 已完成可用 | 自動配對課後履歷與 UWMS 前後測並以 `0.60×～1.50×` 護欄回寫 PUCT 推薦排序；附「👑 總部 AI 去識別化營運洞察報告（週報／月報）」一鍵生成與 `.md` 下載。 | 實測 `C001` 配對已自動強化 `CRS01`/`CRS02` 至 `1.12×`。 |
 | **F10** | **SITI V3.5 研發實驗室** | ✅ 已完成可用 | 100 筆 Ground Truth 評測、降時／轉介實驗追蹤、P-Value 顯著性檢定與 RO/TI/TS 貢獻審計報告匯出。 | 可獨立插拔，不影響其他營運模組。 |
 | **F11** | **模組化架構與客觀審查工具** | ✅ 已完成可用 | `crm-theme.css` 主題變數層、`CrmBus` 事件匯流排、10 支獨立模組、`app_v2.js` 啟動入口僅 59 行，搭配 `source31-objective-review` Skill 與 `run_static_audit.mjs`。 | 舊版 `app.js` 與 13 支 `.py` 修補腳本已歸檔至 `crm-site/archive/`。 |
 
@@ -72,20 +72,20 @@
 
 ## 四、 後端 API 與 Supabase 資料庫清單
 
-### 4.1 Vercel Serverless API（`api/`，共 10 檔）
+### 4.1 Vercel Serverless API（`api/`，共 13 檔）
 
-| 端點檔案 | 行數 | 用途 |
-| :--- |---:| :--- |
-| `api/crm-ai-analyze.js` | 295 | 對話／語音／單圖 Gemini AI 多模態軟標籤分析（含非醫療淨化） |
-| `api/crm-instrument-normalize.js` | 281 | UWMS v1.0 多儀器報告圖片／文字轉譯 D1～D6 標準分（Zero-PII + 零留存） |
-| `api/crm-expert-rules.js` | 489 | 六維度身心靈專家對策規則 API |
-| `api/parse-dm.js` | 279 | 課程 DM 圖片解析 |
-| `api/notify-order.js` | 108 | 官網預約結帳通知 |
-| `api/gh-proxy.js` | 43 | `sajeev.source31.com` 子站靜態資源代理 |
-| `api/auth/line.js` | 61 | LINE OAuth 登入發起 |
-| `api/auth/line-callback.js` | 139 | LINE OAuth 回呼處理（依來源網域回導） |
-| `api/auth/line-verify.js` | 72 | LINE 身分驗證檢核 |
-| `api/auth/_line-oauth-utils.js` | 72 | LINE OAuth 共用輔助函式 |
+| 端點檔案 | 用途 |
+| :--- | :--- |
+| `api/_crm-api-guard.js` | 共用安全守衛（CORS、滑動視窗限流、Google JWT 與 LINE HMAC 驗證） |
+| `api/crm-line-write.js` | LINE 已核准老師／據點雲端安全寫入與刪除代理（白名單＋Zero-PII＋RBAC＋據點隔離） |
+| `api/crm-hq-report.js` | 總部 AI 去識別化營運洞察報告（週報／月報）API |
+| `api/crm-ai-analyze.js` | 對話／語音／單圖 Gemini AI 多模態軟標籤分析（含登入限流與非醫療淨化） |
+| `api/crm-instrument-normalize.js` | UWMS v1.0 多儀器報告圖片／文字轉譯 D1～D6 標準分（含登入限流與 Zero-PII） |
+| `api/crm-expert-rules.js` | 六維度身心靈專家對策規則 API |
+| `api/parse-dm.js` | 課程 DM 圖片解析 |
+| `api/notify-order.js` | 官網預約結帳通知 |
+| `api/gh-proxy.js` | `sajeev.source31.com` 子站靜態資源代理 |
+| `api/auth/line.js` / `line-callback.js` / `line-verify.js` / `_line-oauth-utils.js` | LINE OAuth 跨站登入發起、回呼、驗簽與共用工具 |
 
 ### 4.2 Supabase `public` 資料表（共 23 張）
 
@@ -118,6 +118,7 @@
 
 | 日期 | Commit | 變更摘要 |
 | :--- | :--- | :--- |
+| `2026-12-25` | `(本次)` | 補齊優化 #1/#3/#4/#5：LINE 雲端安全寫入代理、AI API 登入限流防護、UWMS 與服務履歷誤填編刪、總部 AI 週/月報與報告圖頂部個資遮罩 |
 | `2026-12-25` | `0257f1b` | 新增主客觀實證歸因與 PUCT 課程推薦權重自動強化引擎（`crm-outcome-learning.js` ＋ `crm_course_outcome_weights`） |
 | `2026-12-25` | `819aaaa` | 新增跨合夥老師共享之客戶上課服務履歷與課後引導交接卡（`crm-service-passport.js` ＋ `crm_service_records`） |
 | `2026-12-25` | `961494a` | 新增 UWMS v1.0 多儀器共通標準化與統一跨儀器比對清單模組（`crm-assessments.js` ＋ `api/crm-instrument-normalize.js` ＋ 2 張表） |

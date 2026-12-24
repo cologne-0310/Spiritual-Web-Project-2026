@@ -114,9 +114,12 @@ async function requestCloudAiAnalysis(payload) {
         return { ok: true, mode: 'local_fallback', reason: 'static_env' };
     }
     try {
+        const headers = (typeof window.crmGetApiAuthHeaders === 'function')
+            ? await window.crmGetApiAuthHeaders()
+            : { 'Content-Type': 'application/json' };
         const res = await fetch('/api/crm-ai-analyze', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -604,7 +607,15 @@ window.handleOcrFileUpload = function(input) {
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             }
+            const maskPct = Math.max(0, Math.min(30, parseInt(document.getElementById('ocrMaskTopPct')?.value || '14', 10) || 14));
+            if (typeof window.applyPrivacyMaskToCanvas === 'function') {
+                window.applyPrivacyMaskToCanvas(canvas, maskPct);
+            }
             const compressed = canvas.toDataURL('image/jpeg', 0.84);
+            if (preview) {
+                preview.src = compressed;
+                preview.classList.remove('hidden');
+            }
             window.setAiEngineModeBadge('loading');
             requestCloudAiAnalysis({
                 mode: 'image',

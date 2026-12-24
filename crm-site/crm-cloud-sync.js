@@ -1363,34 +1363,84 @@
         refreshRbacSensitiveViews();
     };
 
+    window.crmGetApiAuthHeaders = async function() {
+        const headers = { 'Content-Type': 'application/json' };
+        try {
+            if (crmSupabase && window.crmAuthState?.provider === 'google') {
+                const { data } = await crmSupabase.auth.getSession();
+                const token = data?.session?.access_token;
+                if (token) {
+                    headers.Authorization = `Bearer ${token}`;
+                    return headers;
+                }
+            }
+            const lineSession = getStoredLineSession();
+            if (lineSession?.verified && lineSession.line_user && lineSession.line_sig) {
+                headers['X-CRM-Line-User'] = lineSession.line_user;
+                headers['X-CRM-Line-Sig'] = lineSession.line_sig;
+            }
+        } catch (_) {}
+        return headers;
+    };
+
     function checkCloudWriteAuth(needHqAdmin) {
-        if (!crmSupabase || !window.crmAuthState?.isAuthenticated) {
+        if (!window.crmAuthState?.isAuthenticated) {
             return { ok: false, reason: 'offline_or_unauth' };
-        }
-        if (window.crmAuthState.provider !== 'google') {
-            return { ok: false, reason: 'need_google_bind' };
         }
         if (needHqAdmin && window.crmAuthState.role !== 'hq_admin') {
             return { ok: false, reason: 'hq_only' };
         }
-        return { ok: true };
+        if (window.crmAuthState.provider === 'google' && crmSupabase) {
+            return { ok: true, mode: 'supabase' };
+        }
+        if (window.crmAuthState.provider === 'line' && window.crmAuthState.status === 'active') {
+            return { ok: true, mode: 'line_proxy' };
+        }
+        return { ok: false, reason: 'need_active_auth' };
     }
 
-    // ===== P0 全表 Supabase 雲端寫入 =====
+    async function cloudWriteViaLineProxy(table, action, payload, opts = {}) {
+        try {
+            const headers = await window.crmGetApiAuthHeaders();
+            const res = await fetch('/api/crm-line-write', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    table,
+                    action,
+                    payload: payload || null,
+                    onConflict: opts.onConflict || '',
+                    id: opts.id || '',
+                    requireHqAdmin: Boolean(opts.requireHqAdmin)
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data?.ok) {
+                return { ok: false, reason: data?.reason || `http_${res.status}` };
+            }
+            return { ok: true, mode: 'line_proxy' };
+        } catch (err) {
+            return { ok: false, reason: err?.message || 'proxy_unavailable' };
+        }
+    }
+
+    // ===== P0 全表 Supabase 雲端寫入（支援 Google RLS 直寫與 LINE 驗證代理） =====
     window.crmCloudSaveTenant = async function(tenant) {
         const chk = checkCloudWriteAuth(false);
         if (!chk.ok || !tenant || !tenant.id) return chk;
+        const row = {
+            id: tenant.id,
+            name: tenant.name || tenant.id,
+            leader: tenant.leader || '駐點引導師',
+            region: tenant.region || '全台',
+            specialty: tenant.specialty || '身心靈靜心',
+            description: tenant.desc || '',
+            status: tenant.status || '🟢 正常營運',
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_tenants', 'upsert', row, { onConflict: 'id' });
         try {
-            const { error } = await crmSupabase.from('crm_tenants').upsert({
-                id: tenant.id,
-                name: tenant.name || tenant.id,
-                leader: tenant.leader || '駐點引導師',
-                region: tenant.region || '全台',
-                specialty: tenant.specialty || '身心靈靜心',
-                description: tenant.desc || '',
-                status: tenant.status || '🟢 正常營運',
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+            const { error } = await crmSupabase.from('crm_tenants').upsert(row, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_tenant', tenant.id, { name: tenant.name });
             return { ok: true };
@@ -1405,22 +1455,24 @@
         const providerStr = String(course.provider || '');
         const matchTenant = providerStr.match(/^([A-Za-z0-9_-]+)/);
         const tenantId = course.tenantId || (matchTenant ? matchTenant[1] : (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1'));
+        const row = {
+            id: course.id,
+            tenant_id: tenantId || 'B1',
+            title: course.title || '未命名課程',
+            provider: course.provider || 'B1 源點身心靈',
+            price: Math.max(0, Math.round(Number(course.price || 0))),
+            referral_rate: Math.round(Number(course.referralRate ?? 10)),
+            support_rate: Math.round(Number(course.supportRate ?? 5)),
+            platform_rate: Math.round(Number(course.platformRate ?? 5)),
+            host_rate: Math.round(Number(course.hostRate ?? 80)),
+            tags: Array.isArray(course.tags) ? course.tags : [],
+            description: course.desc || '',
+            url: course.url || '',
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_courses', 'upsert', row, { onConflict: 'id', requireHqAdmin });
         try {
-            const { error } = await crmSupabase.from('crm_courses').upsert({
-                id: course.id,
-                tenant_id: tenantId || 'B1',
-                title: course.title || '未命名課程',
-                provider: course.provider || 'B1 源點身心靈',
-                price: Math.max(0, Math.round(Number(course.price || 0))),
-                referral_rate: Math.round(Number(course.referralRate ?? 10)),
-                support_rate: Math.round(Number(course.supportRate ?? 5)),
-                platform_rate: Math.round(Number(course.platformRate ?? 5)),
-                host_rate: Math.round(Number(course.hostRate ?? 80)),
-                tags: Array.isArray(course.tags) ? course.tags : [],
-                description: course.desc || '',
-                url: course.url || '',
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+            const { error } = await crmSupabase.from('crm_courses').upsert(row, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_course', course.id, { title: course.title });
             return { ok: true };
@@ -1436,27 +1488,29 @@
         const fromStr = String(order.fromTenant || '');
         const matchFrom = fromStr.match(/^([A-Za-z0-9_-]+)/);
         const tenantId = order.tenantId || (matchFrom ? matchFrom[1] : (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1'));
+        const row = {
+            id: order.id,
+            token_id: order.tokenId || (order.clientId ? `Token_${order.clientId}` : null),
+            client_code: order.clientId || '',
+            client_label: order.clientName || '',
+            from_tenant: order.fromTenant || '',
+            to_tenant: order.toTenant || '',
+            tenant_id: tenantId || 'B1',
+            course_id: order.courseId || '',
+            course_title: order.courseTitle || '',
+            price: Math.max(0, Math.round(Number(order.price || 0))),
+            referral_commission: Math.round(Number(order.referralCommission || 0)),
+            support_commission: Math.round(Number(order.supportCommission || 0)),
+            platform_fee: Math.round(Number(order.platformFee || 0)),
+            host_revenue: Math.round(Number(order.hostRevenue || 0)),
+            status: order.status || '🟡 待承接',
+            order_date: order.date || '',
+            fit_score: Math.round(Number(order.fitScore ?? 95)),
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_referral_orders', 'upsert', row, { onConflict: 'id', requireHqAdmin: needHq });
         try {
-            const { error } = await crmSupabase.from('crm_referral_orders').upsert({
-                id: order.id,
-                token_id: order.tokenId || (order.clientId ? `Token_${order.clientId}` : null),
-                client_code: order.clientId || '',
-                client_label: order.clientName || '',
-                from_tenant: order.fromTenant || '',
-                to_tenant: order.toTenant || '',
-                tenant_id: tenantId || 'B1',
-                course_id: order.courseId || '',
-                course_title: order.courseTitle || '',
-                price: Math.max(0, Math.round(Number(order.price || 0))),
-                referral_commission: Math.round(Number(order.referralCommission || 0)),
-                support_commission: Math.round(Number(order.supportCommission || 0)),
-                platform_fee: Math.round(Number(order.platformFee || 0)),
-                host_revenue: Math.round(Number(order.hostRevenue || 0)),
-                status: order.status || '🟡 待承接',
-                order_date: order.date || '',
-                fit_score: Math.round(Number(order.fitScore ?? 95)),
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+            const { error } = await crmSupabase.from('crm_referral_orders').upsert(row, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_referral_order', order.id, { status: order.status });
             return { ok: true };
@@ -1469,16 +1523,18 @@
         const chk = checkCloudWriteAuth(false);
         if (!chk.ok || !entry || !entry.id) return chk;
         const tenantId = window.crmAuthState.role === 'hq_admin' ? 'HQ' : (window.crmAuthState.tenantId || 'B1');
+        const row = {
+            id: entry.id,
+            tenant_id: tenantId,
+            target: entry.target || 'ALL',
+            target_label: entry.targetLabel || '🌐 全台所有加盟據點',
+            message: entry.message || '',
+            sender: entry.sender || window.crmAuthState.displayName || '合作夥伴',
+            display_time: entry.time || ''
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_mesh_broadcasts', 'insert', row);
         try {
-            const { error } = await crmSupabase.from('crm_mesh_broadcasts').insert({
-                id: entry.id,
-                tenant_id: tenantId,
-                target: entry.target || 'ALL',
-                target_label: entry.targetLabel || '🌐 全台所有加盟據點',
-                message: entry.message || '',
-                sender: entry.sender || window.crmAuthState.displayName || '合作夥伴',
-                display_time: entry.time || ''
-            });
+            const { error } = await crmSupabase.from('crm_mesh_broadcasts').insert(row);
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('publish_broadcast', entry.id, { target: entry.target });
             return { ok: true };
@@ -1490,17 +1546,19 @@
     window.crmCloudSaveInstrumentType = async function(inst) {
         const chk = checkCloudWriteAuth(false);
         if (!chk.ok || !inst || !inst.code) return chk;
+        const row = {
+            code: inst.code,
+            name: inst.name || inst.code,
+            category: inst.category || 'objective_instrument',
+            default_domains: Array.isArray(inst.defaultDomains) ? inst.defaultDomains : ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'],
+            metric_hints: Array.isArray(inst.metricHints) ? inst.metricHints : [],
+            description: inst.description || '',
+            is_active: true,
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_instrument_catalog', 'upsert', row, { onConflict: 'code' });
         try {
-            const { error } = await crmSupabase.from('crm_instrument_catalog').upsert({
-                code: inst.code,
-                name: inst.name || inst.code,
-                category: inst.category || 'objective_instrument',
-                default_domains: Array.isArray(inst.defaultDomains) ? inst.defaultDomains : ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'],
-                metric_hints: Array.isArray(inst.metricHints) ? inst.metricHints : [],
-                description: inst.description || '',
-                is_active: true,
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'code' });
+            const { error } = await crmSupabase.from('crm_instrument_catalog').upsert(row, { onConflict: 'code' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_instrument_type', inst.code, { name: inst.name });
             return { ok: true };
@@ -1513,34 +1571,50 @@
         const chk = checkCloudWriteAuth(false);
         if (!chk.ok || !rec || !rec.id) return chk;
         const tenantId = rec.tenantId || (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1');
+        const row = {
+            id: rec.id,
+            token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
+            client_code: rec.clientCode || '',
+            tenant_id: tenantId || 'B1',
+            instrument_code: rec.instrumentCode || 'HRV',
+            instrument_name: rec.instrumentName || rec.instrumentCode || '',
+            measured_at: rec.measuredAt || new Date().toISOString(),
+            phase: rec.phase || 'baseline',
+            source_type: rec.sourceType || 'manual',
+            d1_relaxation: rec.d1 ?? null,
+            d2_meridian_flow: rec.d2 ?? null,
+            d3_vitality: rec.d3 ?? null,
+            d4_emotion_stability: rec.d4 ?? null,
+            d5_mindfulness: rec.d5 ?? null,
+            d6_overall_score: Math.max(0, Math.min(100, Math.round(Number(rec.d6 ?? 55)))),
+            overall_light: rec.overallLight || 'yellow',
+            direction_flag: rec.directionFlag || 'balanced',
+            raw_metrics: Array.isArray(rec.rawMetrics) ? rec.rawMetrics : [],
+            tags: Array.isArray(rec.tags) ? rec.tags : [],
+            ai_summary: rec.aiSummary || '',
+            recommendation: rec.recommendation || '',
+            engine_mode: rec.engineMode || 'local_uwms',
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_standardized_assessments', 'upsert', row, { onConflict: 'id' });
         try {
-            const { error } = await crmSupabase.from('crm_standardized_assessments').upsert({
-                id: rec.id,
-                token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
-                client_code: rec.clientCode || '',
-                tenant_id: tenantId || 'B1',
-                instrument_code: rec.instrumentCode || 'HRV',
-                instrument_name: rec.instrumentName || rec.instrumentCode || '',
-                measured_at: rec.measuredAt || new Date().toISOString(),
-                phase: rec.phase || 'baseline',
-                source_type: rec.sourceType || 'manual',
-                d1_relaxation: rec.d1 ?? null,
-                d2_meridian_flow: rec.d2 ?? null,
-                d3_vitality: rec.d3 ?? null,
-                d4_emotion_stability: rec.d4 ?? null,
-                d5_mindfulness: rec.d5 ?? null,
-                d6_overall_score: Math.max(0, Math.min(100, Math.round(Number(rec.d6 ?? 55)))),
-                overall_light: rec.overallLight || 'yellow',
-                direction_flag: rec.directionFlag || 'balanced',
-                raw_metrics: Array.isArray(rec.rawMetrics) ? rec.rawMetrics : [],
-                tags: Array.isArray(rec.tags) ? rec.tags : [],
-                ai_summary: rec.aiSummary || '',
-                recommendation: rec.recommendation || '',
-                engine_mode: rec.engineMode || 'local_uwms',
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+            const { error } = await crmSupabase.from('crm_standardized_assessments').upsert(row, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_uwms_assessment', rec.tokenId, { id: rec.id, instrument: rec.instrumentCode });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudDeleteAssessment = async function(id) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !id) return chk;
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_standardized_assessments', 'delete', null, { id });
+        try {
+            const { error } = await crmSupabase.from('crm_standardized_assessments').delete().eq('id', id);
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('delete_uwms_assessment', id, {});
             return { ok: true };
         } catch (err) {
             return { ok: false, reason: err.message };
@@ -1551,26 +1625,28 @@
         const chk = checkCloudWriteAuth(false);
         if (!chk.ok || !rec || !rec.id) return chk;
         const tenantId = rec.tenantId || (window.crmAuthState.tenantId !== 'HQ' ? window.crmAuthState.tenantId : 'B1');
+        const row = {
+            id: rec.id,
+            token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
+            client_code: rec.clientCode || '',
+            tenant_id: tenantId || 'B1',
+            tenant_name: rec.tenantName || `${tenantId} 據點`,
+            practitioner_name: rec.practitionerName || '合夥引導師',
+            service_type: rec.serviceType || 'course',
+            course_id: rec.courseId || '',
+            service_title: rec.serviceTitle || '身心靈體驗服務',
+            service_date: rec.serviceDate || new Date().toISOString().slice(0, 10),
+            after_feeling: rec.afterFeeling || 'green',
+            client_preferences: rec.clientPreferences || '',
+            post_observation: rec.postObservation || '',
+            next_guidance: rec.nextGuidance || '',
+            order_id: rec.orderId || '',
+            tags: Array.isArray(rec.tags) ? rec.tags : [],
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_service_records', 'upsert', row, { onConflict: 'id' });
         try {
-            const { error } = await crmSupabase.from('crm_service_records').upsert({
-                id: rec.id,
-                token_id: rec.tokenId || `Token_${rec.clientCode || 'UNKNOWN'}`,
-                client_code: rec.clientCode || '',
-                tenant_id: tenantId || 'B1',
-                tenant_name: rec.tenantName || `${tenantId} 據點`,
-                practitioner_name: rec.practitionerName || '合夥引導師',
-                service_type: rec.serviceType || 'course',
-                course_id: rec.courseId || '',
-                service_title: rec.serviceTitle || '身心靈體驗服務',
-                service_date: rec.serviceDate || new Date().toISOString().slice(0, 10),
-                after_feeling: rec.afterFeeling || 'green',
-                client_preferences: rec.clientPreferences || '',
-                post_observation: rec.postObservation || '',
-                next_guidance: rec.nextGuidance || '',
-                order_id: rec.orderId || '',
-                tags: Array.isArray(rec.tags) ? rec.tags : [],
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+            const { error } = await crmSupabase.from('crm_service_records').upsert(row, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_service_record', rec.tokenId, { id: rec.id, serviceTitle: rec.serviceTitle });
             return { ok: true };
@@ -1579,27 +1655,43 @@
         }
     };
 
-    window.crmCloudSaveCourseOutcomeWeight = async function(row) {
+    window.crmCloudDeleteServiceRecord = async function(id) {
         const chk = checkCloudWriteAuth(false);
-        if (!chk.ok || !row || !row.courseId) return chk;
+        if (!chk.ok || !id) return chk;
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_service_records', 'delete', null, { id });
         try {
-            const { error } = await crmSupabase.from('crm_course_outcome_weights').upsert({
-                course_id: row.courseId,
-                course_title: row.courseTitle || '',
-                sample_count: Math.round(Number(row.sampleCount || 0)),
-                dual_verified_count: Math.round(Number(row.dualVerifiedCount || 0)),
-                avg_obj_delta: Number(row.avgObjDelta || 0),
-                avg_sub_delta: Number(row.avgSubDelta || 0),
-                outcome_reward: Number(row.outcomeReward ?? 0.65),
-                weight_multiplier: Number(row.weightMultiplier ?? 1.0),
-                domain_boosts: row.domainBoosts || { d1: 1, d2: 1, d3: 1, d4: 1, d5: 1 },
-                is_locked: Boolean(row.isLocked),
-                locked_multiplier: row.isLocked ? Number(row.lockedMultiplier ?? row.weightMultiplier ?? 1.0) : null,
-                ai_rationale: row.aiRationale || '',
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'course_id' });
+            const { error } = await crmSupabase.from('crm_service_records').delete().eq('id', id);
             if (error) return { ok: false, reason: error.message };
-            window.crmCloudLogAudit('upsert_outcome_weight', row.courseId, { weight: row.weightMultiplier, locked: row.isLocked });
+            window.crmCloudLogAudit('delete_service_record', id, {});
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveCourseOutcomeWeight = async function(rowInput) {
+        const chk = checkCloudWriteAuth(Boolean(rowInput?.isLocked));
+        if (!chk.ok || !rowInput || !rowInput.courseId) return chk;
+        const row = {
+            course_id: rowInput.courseId,
+            course_title: rowInput.courseTitle || '',
+            sample_count: Math.round(Number(rowInput.sampleCount || 0)),
+            dual_verified_count: Math.round(Number(rowInput.dualVerifiedCount || 0)),
+            avg_obj_delta: Number(rowInput.avgObjDelta || 0),
+            avg_sub_delta: Number(rowInput.avgSubDelta || 0),
+            outcome_reward: Number(rowInput.outcomeReward ?? 0.65),
+            weight_multiplier: Number(rowInput.weightMultiplier ?? 1.0),
+            domain_boosts: rowInput.domainBoosts || { d1: 1, d2: 1, d3: 1, d4: 1, d5: 1 },
+            is_locked: Boolean(rowInput.isLocked),
+            locked_multiplier: rowInput.isLocked ? Number(rowInput.lockedMultiplier ?? rowInput.weightMultiplier ?? 1.0) : null,
+            ai_rationale: rowInput.aiRationale || '',
+            updated_at: new Date().toISOString()
+        };
+        if (chk.mode === 'line_proxy') return cloudWriteViaLineProxy('crm_course_outcome_weights', 'upsert', row, { onConflict: 'course_id', requireHqAdmin: Boolean(rowInput.isLocked) });
+        try {
+            const { error } = await crmSupabase.from('crm_course_outcome_weights').upsert(row, { onConflict: 'course_id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_outcome_weight', rowInput.courseId, { weight: rowInput.weightMultiplier, locked: rowInput.isLocked });
             return { ok: true };
         } catch (err) {
             return { ok: false, reason: err.message };
