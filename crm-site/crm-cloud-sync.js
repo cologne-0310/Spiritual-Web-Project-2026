@@ -936,7 +936,8 @@
                 broadcastsRes,
                 instCatalogRes,
                 stdAssessRes,
-                serviceRecsRes
+                serviceRecsRes,
+                outcomeWeightsRes
             ] = await Promise.all([
                 crmSupabase.from('crm_tenants').select('*').order('id', { ascending: true }),
                 crmSupabase.from('crm_hub_profiles').select('*').order('client_code', { ascending: true }),
@@ -948,7 +949,8 @@
                 crmSupabase.from('crm_mesh_broadcasts').select('*').order('created_at', { ascending: false }).limit(50),
                 crmSupabase.from('crm_instrument_catalog').select('*').order('code', { ascending: true }),
                 crmSupabase.from('crm_standardized_assessments').select('*').order('measured_at', { ascending: false }).limit(200),
-                crmSupabase.from('crm_service_records').select('*').order('created_at', { ascending: false }).limit(300)
+                crmSupabase.from('crm_service_records').select('*').order('created_at', { ascending: false }).limit(300),
+                crmSupabase.from('crm_course_outcome_weights').select('*')
             ]);
             await window.crmLoadTenantMembers();
 
@@ -1140,6 +1142,16 @@
                     orderId: s.order_id || '',
                     tags: Array.isArray(s.tags) ? s.tags : []
                 }));
+            }
+
+            if (Array.isArray(outcomeWeightsRes?.data) && outcomeWeightsRes.data.length > 0) {
+                const locks = { ...(window.COURSE_OUTCOME_LOCKS || {}) };
+                outcomeWeightsRes.data.forEach(w => {
+                    if (w.is_locked && w.locked_multiplier !== null && w.locked_multiplier !== undefined) {
+                        locks[w.course_id] = { isLocked: true, lockedMultiplier: Number(w.locked_multiplier) };
+                    }
+                });
+                window.COURSE_OUTCOME_LOCKS = locks;
             }
 
             window.updateCloudAndAuthBadges();
@@ -1561,6 +1573,33 @@
             }, { onConflict: 'id' });
             if (error) return { ok: false, reason: error.message };
             window.crmCloudLogAudit('upsert_service_record', rec.tokenId, { id: rec.id, serviceTitle: rec.serviceTitle });
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    };
+
+    window.crmCloudSaveCourseOutcomeWeight = async function(row) {
+        const chk = checkCloudWriteAuth(false);
+        if (!chk.ok || !row || !row.courseId) return chk;
+        try {
+            const { error } = await crmSupabase.from('crm_course_outcome_weights').upsert({
+                course_id: row.courseId,
+                course_title: row.courseTitle || '',
+                sample_count: Math.round(Number(row.sampleCount || 0)),
+                dual_verified_count: Math.round(Number(row.dualVerifiedCount || 0)),
+                avg_obj_delta: Number(row.avgObjDelta || 0),
+                avg_sub_delta: Number(row.avgSubDelta || 0),
+                outcome_reward: Number(row.outcomeReward ?? 0.65),
+                weight_multiplier: Number(row.weightMultiplier ?? 1.0),
+                domain_boosts: row.domainBoosts || { d1: 1, d2: 1, d3: 1, d4: 1, d5: 1 },
+                is_locked: Boolean(row.isLocked),
+                locked_multiplier: row.isLocked ? Number(row.lockedMultiplier ?? row.weightMultiplier ?? 1.0) : null,
+                ai_rationale: row.aiRationale || '',
+                updated_at: new Date().toISOString()
+            }, { onConflict: 'course_id' });
+            if (error) return { ok: false, reason: error.message };
+            window.crmCloudLogAudit('upsert_outcome_weight', row.courseId, { weight: row.weightMultiplier, locked: row.isLocked });
             return { ok: true };
         } catch (err) {
             return { ok: false, reason: err.message };

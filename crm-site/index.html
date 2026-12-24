@@ -18,8 +18,8 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-theme.css?v=20261225c">
-    <link rel="stylesheet" href="crm-style.css?v=20261225c">
+    <link rel="stylesheet" href="crm-theme.css?v=20261225d">
+    <link rel="stylesheet" href="crm-style.css?v=20261225d">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -1128,6 +1128,9 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- AI 主客觀實證歸因與課程權重自動強化面板 -->
+                    <div id="outcomeLearningBoard" class="space-y-4 w-full pt-4 border-t border-[#F0EBE1]"></div>
                 </div>
             </div>
 
@@ -3460,20 +3463,21 @@
     </div>
 
     <!-- JS 腳本引用（依賴順序：基礎引擎 ➔ 核心與事件中心 ➔ 雲端同步 ➔ 獨立功能模組 ➔ 啟動入口） -->
-    <script src="crm-algorithms.js?v=20261225c"></script>
-    <script src="crm-local-vault.js?v=20261225c"></script>
-    <script src="wellness-diagnosis-db.js?v=20261225c"></script>
-    <script src="modules/crm-core.js?v=20261225c"></script>
-    <script src="crm-cloud-sync.js?v=20261225c"></script>
-    <script src="modules/crm-clients.js?v=20261225c"></script>
-    <script src="modules/crm-ai-wellness.js?v=20261225c"></script>
-    <script src="modules/crm-assessments.js?v=20261225c"></script>
-    <script src="modules/crm-service-passport.js?v=20261225c"></script>
-    <script src="modules/crm-commissions.js?v=20261225c"></script>
-    <script src="modules/crm-ecosystem.js?v=20261225c"></script>
-    <script src="modules/crm-ops-vault.js?v=20261225c"></script>
-    <script src="modules/crm-siti-lab.js?v=20261225c"></script>
-    <script src="app_v2.js?v=20261225c"></script>
+    <script src="crm-algorithms.js?v=20261225d"></script>
+    <script src="crm-local-vault.js?v=20261225d"></script>
+    <script src="wellness-diagnosis-db.js?v=20261225d"></script>
+    <script src="modules/crm-core.js?v=20261225d"></script>
+    <script src="crm-cloud-sync.js?v=20261225d"></script>
+    <script src="modules/crm-clients.js?v=20261225d"></script>
+    <script src="modules/crm-ai-wellness.js?v=20261225d"></script>
+    <script src="modules/crm-assessments.js?v=20261225d"></script>
+    <script src="modules/crm-service-passport.js?v=20261225d"></script>
+    <script src="modules/crm-outcome-learning.js?v=20261225d"></script>
+    <script src="modules/crm-commissions.js?v=20261225d"></script>
+    <script src="modules/crm-ecosystem.js?v=20261225d"></script>
+    <script src="modules/crm-ops-vault.js?v=20261225d"></script>
+    <script src="modules/crm-siti-lab.js?v=20261225d"></script>
+    <script src="app_v2.js?v=20261225d"></script>
 </body>
 
 </html>

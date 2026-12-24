@@ -21,14 +21,230 @@
             .filter(Boolean);
     }
 
+    function clampNum(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+    }
+
+    /**
+     * 核心四擴充：主客觀實證歸因與課程權重自動強化引擎 (Outcome-Driven Reinforcement)
+     * - 自動配對客戶服務履歷 (serviceRecords) 與前後測標準化數據 (assessments: UWMS D1~D6)
+     * - 主觀(問卷/課後感受) + 客觀(HRV/經絡/3D MRA) 雙證改善給予最高獎勵
+     * - 貝氏平滑防過擬合 (priorK=3, priorR=0.65)，權重護欄鎖定 [0.60x, 1.50x]
+     */
+    function computeCourseOutcomeWeights(courses, serviceRecords, assessments, lockMap) {
+        const listCourses = Array.isArray(courses) ? courses : [];
+        const listServices = Array.isArray(serviceRecords) ? serviceRecords : [];
+        const listAssess = Array.isArray(assessments) ? assessments : [];
+        const locks = (lockMap && typeof lockMap === 'object') ? lockMap : {};
+        const domainKeys = ['d1', 'd2', 'd3', 'd4', 'd5'];
+        const domainLabels = { d1: 'D1 放鬆力', d2: 'D2 經絡循環', d3: 'D3 活力續航', d4: 'D4 情緒穩定', d5: 'D5 專注覺察' };
+
+        // 依個案預先建立客觀／主觀檢測索引
+        const assessByClient = {};
+        listAssess.forEach(a => {
+            const code = a && a.clientCode;
+            if (!code) return;
+            if (!assessByClient[code]) assessByClient[code] = [];
+            assessByClient[code].push(a);
+        });
+        Object.keys(assessByClient).forEach(code => {
+            assessByClient[code].sort((a, b) => String(a.measuredAt || '').localeCompare(String(b.measuredAt || '')));
+        });
+
+        // 計算每位個案的客觀前後測配對差值 (同儀器 baseline -> followup 優先)
+        const objPairCache = {};
+        const subPairCache = {};
+        Object.keys(assessByClient).forEach(code => {
+            const rows = assessByClient[code];
+            const objRows = rows.filter(r => r.instrumentCode !== 'SURVEY');
+            const subRows = rows.filter(r => r.instrumentCode === 'SURVEY');
+
+            const byInst = {};
+            objRows.forEach(r => {
+                if (!byInst[r.instrumentCode]) byInst[r.instrumentCode] = [];
+                byInst[r.instrumentCode].push(r);
+            });
+
+            let bestObj = null;
+            Object.keys(byInst).forEach(inst => {
+                const grp = byInst[inst];
+                const base = grp.find(x => x.phase === 'baseline');
+                const foll = grp.slice().reverse().find(x => x.phase === 'followup' && x !== base);
+                if (base && foll) {
+                    const deltaD6 = Math.round(Number(foll.d6 || 0) - Number(base.d6 || 0));
+                    const dDeltas = {};
+                    domainKeys.forEach(k => {
+                        if (base[k] !== null && base[k] !== undefined && foll[k] !== null && foll[k] !== undefined) {
+                            dDeltas[k] = Math.round(Number(foll[k]) - Number(base[k]));
+                        }
+                    });
+                    if (!bestObj || Math.abs(deltaD6) > Math.abs(bestObj.deltaD6)) {
+                        bestObj = { deltaD6, dDeltas, instrumentCode: inst };
+                    }
+                }
+            });
+            if (!bestObj && objRows.length >= 2) {
+                const first = objRows[0];
+                const last = objRows[objRows.length - 1];
+                const dDeltas = {};
+                domainKeys.forEach(k => {
+                    if (first[k] !== null && first[k] !== undefined && last[k] !== null && last[k] !== undefined) {
+                        dDeltas[k] = Math.round(Number(last[k]) - Number(first[k]));
+                    }
+                });
+                bestObj = { deltaD6: Math.round(Number(last.d6 || 0) - Number(first.d6 || 0)), dDeltas, instrumentCode: last.instrumentCode };
+            }
+            objPairCache[code] = bestObj;
+
+            if (subRows.length >= 2) {
+                subPairCache[code] = Math.round(Number(subRows[subRows.length - 1].d6 || 0) - Number(subRows[0].d6 || 0));
+            } else {
+                subPairCache[code] = null;
+            }
+        });
+
+        const byCourseId = {};
+        const statsMap = {};
+        listCourses.forEach(c => {
+            statsMap[c.id] = {
+                course: c,
+                sampleCount: 0,
+                dualVerifiedCount: 0,
+                objDeltas: [],
+                subDeltas: [],
+                rewards: [],
+                domainSums: { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 },
+                domainCounts: { d1: 0, d2: 0, d3: 0, d4: 0, d5: 0 }
+            };
+        });
+
+        const feelingToDelta = (f) => (f === 'green' ? 15 : (f === 'yellow' ? 4 : -12));
+
+        listServices.forEach(srv => {
+            if (!srv) return;
+            let matchedId = srv.courseId && statsMap[srv.courseId] ? srv.courseId : '';
+            if (!matchedId && srv.serviceTitle) {
+                const hit = listCourses.find(c => c.title && (c.title === srv.serviceTitle || c.title.includes(srv.serviceTitle) || srv.serviceTitle.includes(c.title)));
+                if (hit) matchedId = hit.id;
+            }
+            if (!matchedId || !statsMap[matchedId]) return;
+
+            const bucket = statsMap[matchedId];
+            const objPair = objPairCache[srv.clientCode] || null;
+            const objDelta = objPair ? objPair.deltaD6 : null;
+            const subDelta = subPairCache[srv.clientCode] !== null && subPairCache[srv.clientCode] !== undefined
+                ? subPairCache[srv.clientCode]
+                : feelingToDelta(srv.afterFeeling);
+
+            let reward = 0.55;
+            let dualVerified = false;
+            if (objDelta !== null && objDelta >= 5 && subDelta >= 5) {
+                dualVerified = true;
+                reward = clampNum(0.82 + Math.min(0.16, (objDelta + subDelta) / 200), 0.82, 0.98);
+            } else if ((objDelta !== null && objDelta >= 5) || subDelta >= 5) {
+                reward = clampNum(0.62 + Math.min(0.14, Math.max(objDelta || 0, subDelta) / 180), 0.58, 0.76);
+            } else if ((objDelta !== null && objDelta <= -5) || subDelta <= -8) {
+                reward = 0.35;
+            }
+
+            bucket.sampleCount++;
+            if (dualVerified) bucket.dualVerifiedCount++;
+            if (objDelta !== null) bucket.objDeltas.push(objDelta);
+            bucket.subDeltas.push(subDelta);
+            bucket.rewards.push(reward);
+
+            if (objPair && objPair.dDeltas) {
+                domainKeys.forEach(k => {
+                    if (typeof objPair.dDeltas[k] === 'number') {
+                        bucket.domainSums[k] += objPair.dDeltas[k];
+                        bucket.domainCounts[k] += 1;
+                    }
+                });
+            }
+        });
+
+        const PRIOR_K = 3;
+        const PRIOR_R = 0.65;
+        const list = Object.keys(statsMap).map(courseId => {
+            const st = statsMap[courseId];
+            const n = st.sampleCount;
+            const sumR = st.rewards.reduce((a, b) => a + b, 0);
+            const outcomeReward = Number(((PRIOR_K * PRIOR_R + sumR) / (PRIOR_K + n)).toFixed(3));
+            const recommendedMultiplier = Number(clampNum(1.0 + (outcomeReward - PRIOR_R) * 1.45, 0.60, 1.50).toFixed(3));
+
+            const avgObjDelta = st.objDeltas.length > 0
+                ? Number((st.objDeltas.reduce((a, b) => a + b, 0) / st.objDeltas.length).toFixed(1))
+                : 0;
+            const avgSubDelta = st.subDeltas.length > 0
+                ? Number((st.subDeltas.reduce((a, b) => a + b, 0) / st.subDeltas.length).toFixed(1))
+                : 0;
+
+            const domainBoosts = {};
+            let topDomainKey = null;
+            let topDomainBoost = 1;
+            domainKeys.forEach(k => {
+                const cnt = st.domainCounts[k];
+                const avgD = cnt > 0 ? st.domainSums[k] / cnt : 0;
+                const boost = Number(clampNum(1.0 + (avgD / 80) * (cnt / (cnt + 2)), 0.75, 1.40).toFixed(2));
+                domainBoosts[k] = boost;
+                if (boost > topDomainBoost) {
+                    topDomainBoost = boost;
+                    topDomainKey = k;
+                }
+            });
+
+            const lockEntry = locks[courseId];
+            const isLocked = Boolean(lockEntry && lockEntry.isLocked);
+            const lockedMultiplier = isLocked ? Number(clampNum(Number(lockEntry.lockedMultiplier ?? 1.0), 0.60, 1.50).toFixed(3)) : null;
+            const weightMultiplier = isLocked ? lockedMultiplier : recommendedMultiplier;
+
+            let aiRationale = '尚無足夠課後與前後測配對樣本，維持基準權重 1.00×。';
+            if (n > 0) {
+                const parts = [`依據 ${n} 筆課後樣本`];
+                if (st.dualVerifiedCount > 0) parts.push(`含 ${st.dualVerifiedCount} 筆主客觀雙證改善`);
+                if (st.objDeltas.length > 0) parts.push(`平均客觀 ΔD6 ${avgObjDelta >= 0 ? '+' : ''}${avgObjDelta}`);
+                parts.push(`平均主觀 Δ ${avgSubDelta >= 0 ? '+' : ''}${avgSubDelta}`);
+                if (topDomainKey) parts.push(`最強專長：${domainLabels[topDomainKey]} (${topDomainBoost.toFixed(2)}×)`);
+                aiRationale = parts.join('｜') + (isLocked ? '（已由總部人工鎖定）' : '');
+            }
+
+            const entry = {
+                courseId,
+                courseTitle: st.course.title || courseId,
+                provider: st.course.provider || '',
+                sampleCount: n,
+                dualVerifiedCount: st.dualVerifiedCount,
+                avgObjDelta,
+                avgSubDelta,
+                outcomeReward,
+                recommendedMultiplier,
+                weightMultiplier,
+                domainBoosts,
+                topDomainKey,
+                topDomainLabel: topDomainKey ? domainLabels[topDomainKey] : '',
+                isLocked,
+                lockedMultiplier,
+                aiRationale
+            };
+            byCourseId[courseId] = entry;
+            return entry;
+        });
+
+        list.sort((a, b) => b.weightMultiplier - a.weightMultiplier || b.sampleCount - a.sampleCount);
+        return { byCourseId, list };
+    }
+
     /**
      * 核心四：MCTS / PUCT 動態資源排程與課程適配評分
-     * PUCT(s, a) = Q(s, a) + c_puct * P(s, a) * sqrt(sum_b N(b) + 1) / (1 + N(s, a))
+     * PUCT(s, a) = Q_eff(s, a) + c_puct * P(s, a) * sqrt(sum_b N(b) + 1) / (1 + N(s, a))
      */
     function computePuctResourceRanking(client, courses, orders, options) {
         const cPuct = Number(options?.cPuct ?? 1.414);
         const listCourses = Array.isArray(courses) ? courses : [];
         const listOrders = Array.isArray(orders) ? orders : [];
+        const outcomeMap = (options && options.outcomeWeights && typeof options.outcomeWeights === 'object')
+            ? options.outcomeWeights
+            : ((globalScope && globalScope.COURSE_OUTCOME_WEIGHTS) || {});
         const totalN = listOrders.length;
         const clientTags = normalizeTags(client?.tags);
         const isRedLocked = detectLightLevel(client) === 'red';
@@ -61,16 +277,27 @@
             ).length;
             const activeBonus = relatedOrders.filter(o => o.status === '🟢 進行中').length * 0.5;
             // 先驗勝率 alpha=2.1, total=3.0 (0.70 baseline)，有完課結算實績時最高可達 0.96
-            const Q = Number(Math.max(0.45, Math.min(0.96, (2.1 + completedCount + activeBonus) / (3.0 + courseN))).toFixed(3));
+            const baseQ = Number(Math.max(0.45, Math.min(0.96, (2.1 + completedCount + activeBonus) / (3.0 + courseN))).toFixed(3));
+
+            // 2.5 融合主客觀實證回饋權重 (Outcome-Driven Reinforcement)
+            const w = outcomeMap[course.id] || null;
+            const weightMultiplier = w ? Number(w.weightMultiplier ?? 1.0) : 1.0;
+            const dualVerifiedCount = w ? Number(w.dualVerifiedCount || 0) : 0;
+            const avgObjDelta = w ? Number(w.avgObjDelta || 0) : 0;
+            const outcomeLocked = Boolean(w && w.isLocked);
+            const Q = w
+                ? Number(clampNum(baseQ * 0.55 + Number(w.outcomeReward ?? 0.65) * 0.45 * weightMultiplier, 0.40, 0.99).toFixed(3))
+                : baseQ;
 
             // 3. PUCT 探索平衡項 U(s, a)
             const U = Number((cPuct * P * (Math.sqrt(totalN + 1) / (1 + courseN))).toFixed(3));
             const puctScore = Number((Q + U).toFixed(3));
             const fitPct = Math.max(68, Math.min(99, Math.round(52 + P * 30 + (Q - 0.5) * 32)));
+            const weightNote = weightMultiplier !== 1 ? `｜🔥 實證權重 ${weightMultiplier.toFixed(2)}×` : '';
 
             const reason = isRedLocked
                 ? `🔒 紅燈深度關懷隔離：建議優先對接外部專業／長照 1966 轉介，商業體驗課僅列為預備參考（PUCT=${puctScore}）`
-                : `標籤重合 ${overlapCount} 項 (先驗 P=${P}) ＋ 據點歷史達成率 Q=${Q} ＋ 負載探索 U=${U}（目前承接量 N=${courseN}）`;
+                : `標籤重合 ${overlapCount} 項 (先驗 P=${P}) ＋ 實證期望 Q=${Q} ＋ 負載探索 U=${U}（目前承接量 N=${courseN}${weightNote}）`;
 
             return {
                 course,
@@ -86,6 +313,10 @@
                 fitPct,
                 overlapCount,
                 isRedLocked,
+                weightMultiplier,
+                dualVerifiedCount,
+                avgObjDelta,
+                outcomeLocked,
                 reason
             };
         });
@@ -133,7 +364,9 @@
                     fitPct: topPick ? topPick.fitPct : 0,
                     Q: topPick ? topPick.Q : 0,
                     P: topPick ? topPick.P : 0,
-                    U: topPick ? topPick.U : 0
+                    U: topPick ? topPick.U : 0,
+                    weightMultiplier: topPick ? (topPick.weightMultiplier ?? 1.0) : 1.0,
+                    dualVerifiedCount: topPick ? (topPick.dualVerifiedCount || 0) : 0
                 };
             })
             .sort((a, b) => b.priorityScore - a.priorityScore || b.latestRisk - a.latestRisk);
@@ -591,6 +824,7 @@
     }
 
     const exported = {
+        computeCourseOutcomeWeights,
         computePuctResourceRanking,
         computeHighCarePriorityQueue,
         twoTailedStudentTPValue,

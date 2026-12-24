@@ -364,7 +364,10 @@ window.renderPuctSchedulingBoard = function() {
                     ${row.priorityScore} 分 <span class="text-[10px] font-medium text-[#8C827A]">(負荷 ${row.latestRisk}%)</span>
                 </td>
                 <td class="py-2.5 px-3.5">
-                    <div class="font-bold text-[#3D3531] line-clamp-1">${escapeHtml(row.topCourseTitle)}</div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-[#3D3531] line-clamp-1">${escapeHtml(row.topCourseTitle)}</span>
+                        ${row.weightMultiplier && row.weightMultiplier !== 1 ? `<span class="px-1.5 py-0.5 rounded-md ${row.weightMultiplier > 1 ? 'bg-[#E8F5E9] text-[#2E7D32] border border-[#C8E6C9]' : 'bg-[#FFEBEE] text-[#C62828] border border-[#FFCDD2]'} text-[10px] font-black whitespace-nowrap">${row.weightMultiplier > 1 ? '🔥 ' : ''}實證 ${row.weightMultiplier.toFixed(2)}×</span>` : ''}
+                    </div>
                     <div class="text-[10px] text-[#7C726A]">${escapeHtml(row.topProvider)} ｜ 契合 ${row.fitPct}%</div>
                 </td>
                 <td class="py-2.5 px-3.5 font-mono text-[11px] text-[#5A4634] whitespace-nowrap">
@@ -1339,6 +1342,9 @@ if (window.CrmBus) {
     window.CrmBus.on('clients:changed', () => {
         if (typeof window.renderPuctSchedulingBoard === 'function') window.renderPuctSchedulingBoard();
         if (typeof window.runCommissionAuditCheck === 'function') window.runCommissionAuditCheck(false);
+    });
+    window.CrmBus.on('weights:changed', () => {
+        if (typeof window.renderPuctSchedulingBoard === 'function') window.renderPuctSchedulingBoard();
     });
 }
 window.CRM_MODULES.commissions = true;

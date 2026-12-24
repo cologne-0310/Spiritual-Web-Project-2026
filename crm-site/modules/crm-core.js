@@ -876,6 +876,9 @@ window.saveAllToLocalStorage = function() {
         if (Array.isArray(window.SERVICE_RECORDS)) {
             localStorage.setItem('AI_CRM_SERVICE_RECORDS', JSON.stringify(window.SERVICE_RECORDS));
         }
+        if (window.COURSE_OUTCOME_LOCKS && typeof window.COURSE_OUTCOME_LOCKS === 'object') {
+            localStorage.setItem('AI_CRM_OUTCOME_WEIGHT_LOCKS', JSON.stringify(window.COURSE_OUTCOME_LOCKS));
+        }
     } catch (e) {
         console.warn('LocalStorage 保存警告:', e);
     }
@@ -943,6 +946,9 @@ window.loadAllFromLocalStorage = function() {
 
         const savedServices = localStorage.getItem('AI_CRM_SERVICE_RECORDS');
         if (savedServices) window.SERVICE_RECORDS = JSON.parse(savedServices);
+
+        const savedLocks = localStorage.getItem('AI_CRM_OUTCOME_WEIGHT_LOCKS');
+        if (savedLocks) window.COURSE_OUTCOME_LOCKS = JSON.parse(savedLocks);
     } catch (e) {
         console.warn('LocalStorage 讀取警告:', e);
     }
