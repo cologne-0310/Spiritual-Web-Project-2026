@@ -1082,17 +1082,21 @@
             if (typeof window.saveAllToLocalStorage === 'function') window.saveAllToLocalStorage();
             if (typeof window.syncTenantSelects === 'function') window.syncTenantSelects();
             if (typeof window.syncAllClientSelects === 'function') window.syncAllClientSelects();
-            if (typeof window.renderClientTable === 'function') window.renderClientTable();
-            if (typeof window.renderCoursesGrid === 'function') window.renderCoursesGrid();
-            if (typeof window.renderEcoDirectory === 'function') window.renderEcoDirectory();
-            if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
-            if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
-            if (typeof window.renderTenantsList === 'function') window.renderTenantsList();
-            if (typeof window.renderMeshBroadcasts === 'function') window.renderMeshBroadcasts();
-            if (typeof window.renderAnalyticsView === 'function') window.renderAnalyticsView();
-            if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
-            if (typeof window.renderExpertRulesList === 'function') window.renderExpertRulesList();
-            if (typeof window.updateWebSyncStatusBar === 'function') window.updateWebSyncStatusBar();
+            if (window.CrmBus && typeof window.CrmBus.emit === 'function') {
+                window.CrmBus.emit('cloud:synced', { source: 'supabase' });
+            } else {
+                if (typeof window.renderClientTable === 'function') window.renderClientTable();
+                if (typeof window.renderCoursesGrid === 'function') window.renderCoursesGrid();
+                if (typeof window.renderEcoDirectory === 'function') window.renderEcoDirectory();
+                if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
+                if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
+                if (typeof window.renderTenantsList === 'function') window.renderTenantsList();
+                if (typeof window.renderMeshBroadcasts === 'function') window.renderMeshBroadcasts();
+                if (typeof window.renderAnalyticsView === 'function') window.renderAnalyticsView();
+                if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
+                if (typeof window.renderExpertRulesList === 'function') window.renderExpertRulesList();
+                if (typeof window.updateWebSyncStatusBar === 'function') window.updateWebSyncStatusBar();
+            }
 
             return true;
         } catch (err) {
@@ -1214,9 +1218,13 @@
         const tenantId = st.tenantId || 'HQ';
 
         const refreshRbacSensitiveViews = () => {
-            if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
-            if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
-            if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
+            if (window.CrmBus && typeof window.CrmBus.emit === 'function') {
+                window.CrmBus.emit('auth:changed', { role, tenantId, isAuthenticated: isActiveMember });
+            } else {
+                if (typeof window.renderIncentiveView === 'function') window.renderIncentiveView();
+                if (typeof window.renderPractitionerReferralEarnings === 'function') window.renderPractitionerReferralEarnings();
+                if (typeof window.renderMatchingView === 'function') window.renderMatchingView();
+            }
         };
 
         if (!isActiveMember) {

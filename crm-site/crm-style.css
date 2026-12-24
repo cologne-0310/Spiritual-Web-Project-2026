@@ -6,9 +6,9 @@
 
 /* 引入優雅字體 */
 body {
-    font-family: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #FAF8F5;
-    color: #3E3832;
+    font-family: var(--crm-font-sans, 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    background-color: var(--crm-bg-canvas, #FAF8F5);
+    color: var(--crm-text-primary, #3E3832);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -23,27 +23,27 @@ body {
 
 /* 專業毛玻璃效果 (Premium Glassmorphism) */
 .glass-warm { 
-    background: rgba(255, 255, 255, 0.82); 
+    background: var(--crm-bg-glass, rgba(255, 255, 255, 0.82)); 
     backdrop-filter: blur(20px); 
     -webkit-backdrop-filter: blur(20px); 
-    border: 1px solid rgba(234, 228, 220, 0.7); 
-    box-shadow: 0 4px 30px rgba(62, 56, 50, 0.03);
+    border: 1px solid var(--crm-border-soft, rgba(234, 228, 220, 0.7)); 
+    box-shadow: var(--crm-shadow-soft, 0 4px 30px rgba(62, 56, 50, 0.03));
 }
 
 .glass-card { 
-    background: rgba(255, 255, 255, 0.96); 
+    background: var(--crm-bg-card, rgba(255, 255, 255, 0.96)); 
     backdrop-filter: blur(16px); 
     -webkit-backdrop-filter: blur(16px); 
-    border: 1px solid rgba(206, 196, 182, 0.9); /* 明確且較深的暖沙色邊框，區隔明顯 */
-    box-shadow: 0 4px 20px rgba(74, 62, 61, 0.06); /* 清晰的暖灰柔和陰影 */
+    border: 1px solid var(--crm-border-card, rgba(206, 196, 182, 0.9)); /* 明確且較深的暖沙色邊框，區隔明顯 */
+    box-shadow: var(--crm-shadow-card, 0 4px 20px rgba(74, 62, 61, 0.06)); /* 清晰的暖灰柔和陰影 */
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card:hover {
     transform: translateY(-4px);
     background: rgba(255, 255, 255, 0.88); 
-    border-color: rgba(201, 122, 117, 0.5);
-    box-shadow: 0 20px 40px rgba(201, 122, 117, 0.08);
+    border-color: var(--crm-brand-rose-warm, rgba(201, 122, 117, 0.5));
+    box-shadow: var(--crm-shadow-card-hover, 0 20px 40px rgba(201, 122, 117, 0.08));
 }
 
 .glass-modal { 
@@ -51,7 +51,7 @@ body {
     backdrop-filter: blur(24px); 
     -webkit-backdrop-filter: blur(24px); 
     border: 1px solid rgba(212, 146, 142, 0.25); 
-    box-shadow: 0 25px 60px rgba(62, 56, 50, 0.12);
+    box-shadow: var(--crm-shadow-modal, 0 25px 60px rgba(62, 56, 50, 0.12));
 }
 
 /* 狀態脈衝發光陰影 (Pulse Glow Lights) */
@@ -160,15 +160,15 @@ body {
     height: 6px;
 }
 ::-webkit-scrollbar-track {
-    background: #FAF8F5;
+    background: var(--crm-bg-canvas, #FAF8F5);
 }
 ::-webkit-scrollbar-thumb {
-    background: #C97A75;
+    background: var(--crm-brand-rose-warm, #C97A75);
     border-radius: 10px;
     opacity: 0.5;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #9C8BB5;
+    background: var(--crm-brand-lavender, #9C8BB5);
 }
 
 /* 數值進度條 */

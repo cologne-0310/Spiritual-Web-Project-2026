@@ -1,0 +1,76 @@
+/*
+   ==========================================================================
+   一點路 (Source 31) AI CRM 主題視覺變數層 (crm-theme.css)
+   --------------------------------------------------------------------------
+   集中管理品牌色票、字體、圓角與陰影變數。
+   調整整體風格或切換主題（預設暖玫 / zen-sage / warm-gold）只需修改本檔，
+   無需動到任何 JavaScript 模組。
+   ==========================================================================
+*/
+
+:root {
+    /* 字體系統 */
+    --crm-font-sans: 'Noto Sans TC', 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* 畫布與表面底色 */
+    --crm-bg-canvas: #FAF8F5;
+    --crm-bg-surface: #FFFFFF;
+    --crm-bg-subtle: #FAF8F5;
+    --crm-bg-glass: rgba(255, 255, 255, 0.82);
+    --crm-bg-card: rgba(255, 255, 255, 0.96);
+
+    /* 邊框色系 */
+    --crm-border-soft: #EAE4DC;
+    --crm-border-warm: #F0EBE1;
+    --crm-border-card: rgba(206, 196, 182, 0.9);
+
+    /* 文字色系 */
+    --crm-text-primary: #3D3531;
+    --crm-text-secondary: #5A4F48;
+    --crm-text-muted: #7C726A;
+
+    /* 品牌主題色 */
+    --crm-brand-rose: #D86979;
+    --crm-brand-rose-warm: #C97A75;
+    --crm-brand-lavender: #8C76A6;
+    --crm-brand-sage: #2E7D32;
+    --crm-brand-amber: #D99B4E;
+    --crm-brand-danger: #C62828;
+
+    /* 狀態光暈色 */
+    --crm-glow-green: rgba(118, 191, 166, 0.6);
+    --crm-glow-yellow: rgba(217, 155, 78, 0.6);
+    --crm-glow-red: rgba(201, 122, 117, 0.6);
+
+    /* 圓角與陰影 */
+    --crm-radius-card: 1.5rem;
+    --crm-radius-btn: 0.75rem;
+    --crm-shadow-soft: 0 4px 30px rgba(62, 56, 50, 0.03);
+    --crm-shadow-card: 0 4px 20px rgba(74, 62, 61, 0.06);
+    --crm-shadow-card-hover: 0 20px 40px rgba(201, 122, 117, 0.08);
+    --crm-shadow-modal: 0 25px 60px rgba(62, 56, 50, 0.12);
+}
+
+/* 可選主題 1：森系靜心綠 (document.documentElement.dataset.crmTheme = 'zen-sage') */
+[data-crm-theme="zen-sage"] {
+    --crm-bg-canvas: #F4F7F4;
+    --crm-border-soft: #D7E2D8;
+    --crm-border-warm: #E3ECE4;
+    --crm-brand-rose: #3B8263;
+    --crm-brand-rose-warm: #4D9078;
+    --crm-brand-lavender: #5D7E8C;
+    --crm-brand-sage: #1E6B45;
+    --crm-brand-amber: #B88B4A;
+}
+
+/* 可選主題 2：暖陽金沙 (document.documentElement.dataset.crmTheme = 'warm-gold') */
+[data-crm-theme="warm-gold"] {
+    --crm-bg-canvas: #FBF7F0;
+    --crm-border-soft: #E8DEC8;
+    --crm-border-warm: #F0E8D7;
+    --crm-brand-rose: #C87D4B;
+    --crm-brand-rose-warm: #B86F3E;
+    --crm-brand-lavender: #7D6B5D;
+    --crm-brand-sage: #4B7A54;
+    --crm-brand-amber: #D49A2A;
+}

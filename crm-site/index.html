@@ -18,7 +18,8 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
     <!-- 系統客製樣式與相容層 -->
-    <link rel="stylesheet" href="crm-style.css?v=20261223a">
+    <link rel="stylesheet" href="crm-theme.css?v=20261225a">
+    <link rel="stylesheet" href="crm-style.css?v=20261225a">
     <style>
         body {
             font-family: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
@@ -3270,12 +3271,19 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none">
     </div>
 
-    <!-- JS 腳本引用（依賴順序：演算法核心 ➔ 本機零知識對照庫 ➔ 身心靈對策對照庫 ➔ 雲端同步模組 ➔ 主控應用程式） -->
-    <script src="crm-algorithms.js?v=20261223a"></script>
-    <script src="crm-local-vault.js?v=20261223a"></script>
-    <script src="wellness-diagnosis-db.js?v=20261223a"></script>
-    <script src="crm-cloud-sync.js?v=20261223a"></script>
-    <script src="app_v2.js?v=20261223a"></script>
+    <!-- JS 腳本引用（依賴順序：基礎引擎 ➔ 核心與事件中心 ➔ 雲端同步 ➔ 獨立功能模組 ➔ 啟動入口） -->
+    <script src="crm-algorithms.js?v=20261225a"></script>
+    <script src="crm-local-vault.js?v=20261225a"></script>
+    <script src="wellness-diagnosis-db.js?v=20261225a"></script>
+    <script src="modules/crm-core.js?v=20261225a"></script>
+    <script src="crm-cloud-sync.js?v=20261225a"></script>
+    <script src="modules/crm-clients.js?v=20261225a"></script>
+    <script src="modules/crm-ai-wellness.js?v=20261225a"></script>
+    <script src="modules/crm-commissions.js?v=20261225a"></script>
+    <script src="modules/crm-ecosystem.js?v=20261225a"></script>
+    <script src="modules/crm-ops-vault.js?v=20261225a"></script>
+    <script src="modules/crm-siti-lab.js?v=20261225a"></script>
+    <script src="app_v2.js?v=20261225a"></script>
 </body>
 
 </html>
